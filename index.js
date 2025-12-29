@@ -1,0 +1,306 @@
+const {
+  Client,
+  GatewayIntentBits,
+  Collection,
+  ChannelType,
+  PermissionFlagsBits,
+  ActionRowBuilder,
+  ButtonBuilder,
+  ButtonStyle
+} = require("discord.js");
+
+const fs = require("fs");
+const path = require("path");
+require("dotenv").config();
+
+// ===============================
+// 🤖 CLIENT
+// ===============================
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent
+  ],
+});
+
+// ===============================
+// 🧠 IA
+// ===============================
+const { psychologistReply } = require("./utils/aiPsychologist");
+const { generateEmotionalSummary } = require("./utils/emotionalSummary");
+
+// ===============================
+// ⚙️ CONFIG (PAINEL)
+// ===============================
+const CONFIG_FILE = "./config.json";
+const STAFF_LOG_CHANNEL_ID = "1437675778161774633";
+
+function loadConfig() {
+  if (!fs.existsSync(CONFIG_FILE)) {
+    fs.writeFileSync(
+      CONFIG_FILE,
+      JSON.stringify(
+        {
+          default: {
+            atendimentoAtivo: true,
+            autoCloseTime: 15,
+            logChannel: STAFF_LOG_CHANNEL_ID
+          }
+        },
+        null,
+        2
+      )
+    );
+  }
+
+  return JSON.parse(fs.readFileSync(CONFIG_FILE, "utf8"));
+}
+
+// ===============================
+// 📌 XP (opcional)
+// ===============================
+const XP_FILE = "./xp.json";
+const xpCooldown = new Map();
+
+function loadXP() {
+  if (!fs.existsSync(XP_FILE)) fs.writeFileSync(XP_FILE, "{}");
+  return JSON.parse(fs.readFileSync(XP_FILE, "utf8"));
+}
+
+function saveXP(db) {
+  fs.writeFileSync(XP_FILE, JSON.stringify(db, null, 2));
+}
+
+client.on("messageCreate", (message) => {
+  if (message.author.bot || !message.guild) return;
+
+  const key = `${message.guild.id}:${message.author.id}`;
+  const now = Date.now();
+  if (now - (xpCooldown.get(key) || 0) < 30000) return;
+  xpCooldown.set(key, now);
+
+  const db = loadXP();
+  if (!db[message.guild.id]) db[message.guild.id] = {};
+  if (!db[message.guild.id][message.author.id]) {
+    db[message.guild.id][message.author.id] = { xp: 0, level: 1 };
+  }
+
+  db[message.guild.id][message.author.id].xp += 10;
+  saveXP(db);
+});
+
+// ===============================
+// 🧠 ATENDIMENTO EMOCIONAL
+// ===============================
+const conversations = new Map();
+const ticketTimeouts = new Map();
+
+const palavrasRisco = [
+  "quero morrer",
+  "me matar",
+  "suicídio",
+  "não aguento mais",
+  "me machucar"
+];
+
+function scheduleAutoClose(channel, guildConfig) {
+  if (ticketTimeouts.has(channel.id)) {
+    clearTimeout(ticketTimeouts.get(channel.id));
+    ticketTimeouts.delete(channel.id);
+  }
+
+  const timeout = setTimeout(async () => {
+    try {
+      const history = conversations.get(channel.id);
+      const summary = await generateEmotionalSummary(history);
+
+      const logChannelId =
+        guildConfig.logChannel || STAFF_LOG_CHANNEL_ID;
+
+      const log = channel.guild.channels.cache.get(logChannelId);
+      if (summary && log) {
+        await log.send(
+          `🧠 **Resumo emocional (auto-fechado)** — ${channel.name}\n\n` +
+          "```" + summary + "```"
+        );
+      }
+
+      conversations.delete(channel.id);
+      await channel.delete();
+    } catch (err) {
+      console.error("Erro auto-fechar:", err);
+    }
+  }, (guildConfig.autoCloseTime || 15) * 60 * 1000);
+
+  ticketTimeouts.set(channel.id, timeout);
+}
+
+// ===============================
+// 🤖 IA RESPONDE
+// ===============================
+client.on("messageCreate", async (message) => {
+  if (
+    message.author.bot ||
+    !message.guild ||
+    !message.channel.name?.startsWith("atendimento-") ||
+    message.content.length < 2
+  ) return;
+
+  const config = loadConfig();
+  const guildConfig = config[message.guild.id] || config.default;
+
+  if (!guildConfig.atendimentoAtivo) return;
+
+  scheduleAutoClose(message.channel, guildConfig);
+
+  if (!conversations.has(message.channel.id)) {
+    conversations.set(message.channel.id, []);
+  }
+
+  const texto = message.content.toLowerCase();
+  if (palavrasRisco.some(p => texto.includes(p))) {
+    return message.channel.send(
+      "💙 Sinto muito que você esteja passando por isso.\n\n" +
+      "📞 **CVV – 188 (24h)**\n🌐 https://www.cvv.org.br"
+    );
+  }
+
+  const history = conversations.get(message.channel.id);
+  history.push({ role: "user", content: message.content });
+  if (history.length > 12) history.shift();
+
+  const reply = await psychologistReply(message.content, history);
+  history.push({ role: "assistant", content: reply });
+
+  await message.channel.send(reply);
+});
+
+// ===============================
+// 📌 SLASH COMMANDS
+// ===============================
+client.commands = new Collection();
+
+function loadCommands(dir) {
+  for (const file of fs.readdirSync(dir)) {
+    const full = path.join(dir, file);
+    if (fs.lstatSync(full).isDirectory()) loadCommands(full);
+    else if (file.endsWith(".js")) {
+      const cmd = require(full);
+      if (cmd?.data?.name) client.commands.set(cmd.data.name, cmd);
+    }
+  }
+}
+
+loadCommands(path.join(__dirname, "commands"));
+
+// ===============================
+// 🎯 INTERACTIONS
+// ===============================
+client.on("interactionCreate", async (interaction) => {
+  try {
+    // SLASH
+    if (interaction.isChatInputCommand()) {
+      const cmd = client.commands.get(interaction.commandName);
+      if (cmd) await cmd.execute(interaction);
+      return;
+    }
+
+    // ABRIR ATENDIMENTO
+    if (
+      interaction.isButton() &&
+      interaction.customId === "abrir_ticket_atendimento"
+    ) {
+      await interaction.deferReply({ ephemeral: true });
+
+      const config = loadConfig();
+      const guildConfig =
+        config[interaction.guild.id] || config.default;
+
+      if (!guildConfig.atendimentoAtivo) {
+        return interaction.editReply({
+          content: "❌ Atendimento desativado neste servidor."
+        });
+      }
+
+      const existing = interaction.guild.channels.cache.find(
+        c => c.name === `atendimento-${interaction.user.id}`
+      );
+      if (existing) {
+        return interaction.editReply({
+          content: "❌ Você já tem um atendimento aberto."
+        });
+      }
+
+      const channel = await interaction.guild.channels.create({
+        name: `atendimento-${interaction.user.id}`,
+        type: ChannelType.GuildText,
+        permissionOverwrites: [
+          { id: interaction.guild.roles.everyone, deny: [PermissionFlagsBits.ViewChannel] },
+          { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] },
+          { id: client.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] }
+        ]
+      });
+
+      const row = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId("fechar_ticket")
+          .setLabel("🔒 Fechar atendimento")
+          .setStyle(ButtonStyle.Danger)
+      );
+
+      conversations.set(channel.id, []);
+      scheduleAutoClose(channel, guildConfig);
+
+      await channel.send({
+        content:
+          `💙 Olá ${interaction.user}, este é seu atendimento privado.\n` +
+          `⚠️ *Não substituo um profissional de saúde mental.*`,
+        components: [row]
+      });
+
+      await interaction.editReply({
+        content: `✅ Atendimento criado: ${channel}`
+      });
+    }
+
+    // FECHAR ATENDIMENTO
+    if (
+      interaction.isButton() &&
+      interaction.customId === "fechar_ticket"
+    ) {
+      await interaction.reply({
+        content: "🔒 Encerrando atendimento...",
+        ephemeral: true
+      });
+
+      if (ticketTimeouts.has(interaction.channel.id)) {
+        clearTimeout(ticketTimeouts.get(interaction.channel.id));
+        ticketTimeouts.delete(interaction.channel.id);
+      }
+
+      setTimeout(async () => {
+        conversations.delete(interaction.channel.id);
+        await interaction.channel.delete();
+      }, 3000);
+    }
+
+  } catch (err) {
+    console.error("Erro interaction:", err);
+    if (!interaction.replied && !interaction.deferred) {
+      await interaction.reply({
+        content: "❌ Erro inesperado.",
+        ephemeral: true
+      });
+    }
+  }
+});
+
+// ===============================
+// 🚀 READY
+// ===============================
+client.once("clientReady", () => {
+  console.log(`🤖 Bot online como ${client.user.tag}`);
+});
+
+client.login(process.env.TOKEN);

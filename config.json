@@ -1,0 +1,6 @@
+{
+  "default": {
+    "atendimentoAtivo": true,
+    "autoCloseTime": 1
+  }
+}
