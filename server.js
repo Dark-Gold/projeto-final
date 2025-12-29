@@ -12,8 +12,8 @@ app.set('trust proxy', 1);
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "segredo",
-    resave: true,
-    saveUninitialized: true,
+    resave: false, // Alterado para false para evitar loops de escrita
+    saveUninitialized: false, // Alterado para false
     name: 'discord_session',
     proxy: true,
     cookie: {
@@ -134,12 +134,14 @@ app.get("/auth", async (req, res) => {
       avatar: user.avatar
     };
 
+    console.log("Sessão criada no objeto req.sessionID:", req.sessionID);
+
     req.session.save((err) => {
       if (err) {
         console.error("Erro ao salvar sessão:", err);
         return res.status(500).send("Erro ao salvar sessão");
       }
-      console.log("Sessão salva com sucesso para", user.username, ". Redirecionando...");
+      console.log("Sessão salva no banco de sessões. ID:", req.sessionID);
       res.redirect("/?login=success");
     });
   } catch (err) {
