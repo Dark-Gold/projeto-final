@@ -7,14 +7,17 @@ require("dotenv").config();
 const app = express();
 const PORT = 5000;
 
+app.set('trust proxy', 1);
+
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "segredo",
-    resave: false,
-    saveUninitialized: false,
+    resave: true,
+    saveUninitialized: true,
     cookie: {
-      secure: true, // Necessário para HTTPS do Replit
-      sameSite: 'none' // Necessário para iframes/proxies do Replit
+      secure: true,
+      sameSite: 'none',
+      maxAge: 24 * 60 * 60 * 1000 // 24 horas
     }
   })
 );
