@@ -2,6 +2,7 @@ const express = require("express");
 const path = require("path");
 const fetch = require("node-fetch");
 const session = require("express-session");
+const FileStore = require("session-file-store")(session);
 require("dotenv").config();
 
 const app = express();
@@ -11,6 +12,11 @@ app.set('trust proxy', 1);
 
 app.use(
   session({
+    store: new FileStore({
+      path: './sessions',
+      ttl: 86400,
+      retries: 0
+    }),
     secret: process.env.SESSION_SECRET || "segredo",
     resave: false,
     saveUninitialized: false,
@@ -162,6 +168,7 @@ app.get("/auth", async (req, res) => {
         console.error("Erro ao salvar sessão:", err);
         return res.status(500).send("Erro ao salvar sessão");
       }
+      console.log("Sessão salva com sucesso, redirecionando...");
       res.redirect("/");
     });
   } catch (err) {
