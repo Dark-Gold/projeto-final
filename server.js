@@ -10,6 +10,7 @@ const PORT = 5000;
 
 const TOKENS_FILE = "./tokens.json";
 const CONFIG_FILE = "./config.json";
+const BOT_GUILDS_FILE = "./bot_guilds.json";
 
 app.use(express.json());
 
@@ -37,6 +38,15 @@ function loadConfig() {
 
 function saveConfig(config) {
   fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2));
+}
+
+function loadBotGuilds() {
+  try {
+    if (fs.existsSync(BOT_GUILDS_FILE)) {
+      return JSON.parse(fs.readFileSync(BOT_GUILDS_FILE, "utf8"));
+    }
+  } catch (e) {}
+  return [];
 }
 
 function generateToken() {
@@ -155,7 +165,7 @@ app.get("/auth", async (req, res) => {
         avatar: user.avatar
       },
       accessToken: tokenData.access_token,
-      expiresAt: Date.now() + (24 * 60 * 60 * 1000)
+      expiresAt: Date.now() + (2 * 60 * 60 * 1000)
     };
     saveTokens(tokens);
 
@@ -182,10 +192,15 @@ app.get("/api/guilds", authMiddleware, async (req, res) => {
       return res.status(500).json({ error: "Erro ao buscar servidores" });
     }
     
+    const botGuilds = loadBotGuilds();
+    const botGuildIds = new Set(botGuilds.map(g => g.id));
+    
     const manageableGuilds = userGuilds.filter(g => {
       const permissions = BigInt(g.permissions);
       const MANAGE_GUILD = BigInt(0x20);
-      return (permissions & MANAGE_GUILD) === MANAGE_GUILD;
+      const hasPermission = (permissions & MANAGE_GUILD) === MANAGE_GUILD;
+      const botIsPresent = botGuildIds.has(g.id);
+      return hasPermission && botIsPresent;
     });
     
     const config = loadConfig();
@@ -205,6 +220,13 @@ app.get("/api/guilds", authMiddleware, async (req, res) => {
 
 // ================= API: OBTER CONFIG DE UM SERVIDOR =================
 app.get("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
+  const botGuilds = loadBotGuilds();
+  const botGuildIds = new Set(botGuilds.map(g => g.id));
+  
+  if (!botGuildIds.has(req.params.guildId)) {
+    return res.status(403).json({ error: "Bot não está neste servidor" });
+  }
+  
   const config = loadConfig();
   const guildConfig = config[req.params.guildId] || config.default;
   res.json(guildConfig);
@@ -213,6 +235,13 @@ app.get("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
 // ================= API: SALVAR CONFIG DE UM SERVIDOR =================
 app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
   try {
+    const botGuilds = loadBotGuilds();
+    const botGuildIds = new Set(botGuilds.map(g => g.id));
+    
+    if (!botGuildIds.has(req.params.guildId)) {
+      return res.status(403).json({ error: "Bot não está neste servidor" });
+    }
+    
     const config = loadConfig();
     const guildId = req.params.guildId;
     
@@ -344,7 +373,7 @@ function getDashboardHTML(user, token) {
             <div class="user-info">
                 <img class="avatar" src="${avatarUrl}" alt="Avatar">
                 <span class="username">${user.username}</span>
-                <button class="logout-btn" onclick="location.href='/logout?token=${token}'">Sair</button>
+                <button class="logout-btn" onclick="logout()">Sair</button>
             </div>
         </div>
         
@@ -356,13 +385,29 @@ function getDashboardHTML(user, token) {
         <script>
             const TOKEN = '${token}';
             
+            if (window.location.search.includes('token=')) {
+                const cleanUrl = window.location.origin + window.location.pathname;
+                window.history.replaceState({}, document.title, cleanUrl);
+                sessionStorage.setItem('denoxis_token', TOKEN);
+            }
+            
+            function getToken() {
+                return sessionStorage.getItem('denoxis_token') || TOKEN;
+            }
+            
+            function logout() {
+                const t = getToken();
+                sessionStorage.removeItem('denoxis_token');
+                window.location.href = '/logout?token=' + t;
+            }
+            
             async function loadServers() {
                 try {
-                    const res = await fetch('/api/guilds?token=' + TOKEN);
+                    const res = await fetch('/api/guilds?token=' + getToken());
                     const servers = await res.json();
                     
                     if (!Array.isArray(servers) || servers.length === 0) {
-                        document.getElementById('servers-container').innerHTML = '<div class="no-servers">Nenhum servidor encontrado onde você tem permissão de gerenciar.</div>';
+                        document.getElementById('servers-container').innerHTML = '<div class="no-servers">Nenhum servidor encontrado onde o bot Denoxis esteja presente e você tenha permissão de gerenciar.</div>';
                         return;
                     }
                     
@@ -427,7 +472,7 @@ function getDashboardHTML(user, token) {
                 };
                 
                 try {
-                    const res = await fetch('/api/guilds/' + guildId + '/config?token=' + TOKEN, {
+                    const res = await fetch('/api/guilds/' + guildId + '/config?token=' + getToken(), {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(config)

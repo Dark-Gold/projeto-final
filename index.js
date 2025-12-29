@@ -299,8 +299,23 @@ client.on("interactionCreate", async (interaction) => {
 // ===============================
 // 🚀 READY
 // ===============================
+const BOT_GUILDS_FILE = "./bot_guilds.json";
+
+function saveBotGuilds() {
+  const guilds = client.guilds.cache.map(g => ({
+    id: g.id,
+    name: g.name
+  }));
+  fs.writeFileSync(BOT_GUILDS_FILE, JSON.stringify(guilds, null, 2));
+  console.log(`📁 Lista de servidores salva (${guilds.length} servidores)`);
+}
+
 client.once("clientReady", () => {
   console.log(`🤖 Bot online como ${client.user.tag}`);
+  saveBotGuilds();
 });
+
+client.on("guildCreate", () => saveBotGuilds());
+client.on("guildDelete", () => saveBotGuilds());
 
 client.login(process.env.TOKEN);
