@@ -12,8 +12,8 @@ app.set('trust proxy', 1);
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "segredo",
-    resave: false,
-    saveUninitialized: false,
+    resave: true,
+    saveUninitialized: true,
     name: 'discord_session',
     proxy: true,
     cookie: {
@@ -69,7 +69,7 @@ app.get("/", (req, res) => {
     `);
   }
   
-  res.send(`
+  return res.send(`
     <!DOCTYPE html>
     <html lang="pt-BR">
     <head>
@@ -101,13 +101,12 @@ app.get("/login", (req, res) => {
     ? process.env.REDIRECT_URI 
     : process.env.REDIRECT_URI + "/auth";
     
-  const url =
-    "https://discord.com/oauth2/authorize" +
-    `?client_id=${process.env.CLIENT_ID}` +
+  const url = "https://discord.com/oauth2/authorize" +
+    "?client_id=" + process.env.CLIENT_ID +
     "&response_type=code" +
     "&scope=identify" +
     "&prompt=consent" +
-    `&redirect_uri=${encodeURIComponent(redirectUri)}`;
+    "&redirect_uri=" + encodeURIComponent(redirectUri);
 
   res.redirect(url);
 });
@@ -140,12 +139,12 @@ app.get("/auth", async (req, res) => {
 
     if (!token.access_token) {
       console.log("Erro no token:", token);
-      return res.send(`Erro ao obter token: ${token.error_description || token.error || 'Erro desconhecido'}`);
+      return res.send("Erro ao obter token do Discord.");
     }
 
     const userRes = await fetch("https://discord.com/api/users/@me", {
       headers: {
-        Authorization: `Bearer ${token.access_token}`
+          Authorization: "Bearer " + token.access_token
       }
     });
 
@@ -167,7 +166,7 @@ app.get("/auth", async (req, res) => {
     });
   } catch (err) {
     console.error("Erro no processo de Auth:", err);
-    res.status(500).send("Erro interno no OAuth: " + err.message);
+    res.status(500).send("Erro interno no OAuth.");
   }
 });
 
@@ -176,6 +175,6 @@ app.get("/logout", (req, res) => {
   req.session.destroy(() => res.redirect("/"));
 });
 
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
   console.log("Servidor OAuth rodando na porta " + PORT);
 });
