@@ -80,13 +80,18 @@ app.get("/", (req, res) => {
 // ================= LOGIN =================
 app.get("/login", (req, res) => {
   console.log("Iniciando fluxo de login...");
+  // Garante que o redirect_uri termine com /auth
+  const redirectUri = process.env.REDIRECT_URI.endsWith("/auth") 
+    ? process.env.REDIRECT_URI 
+    : process.env.REDIRECT_URI + "/auth";
+    
   const url =
     "https://discord.com/oauth2/authorize" +
     `?client_id=${process.env.CLIENT_ID}` +
     "&response_type=code" +
     "&scope=identify" +
     "&prompt=consent" +
-    `&redirect_uri=${encodeURIComponent(process.env.REDIRECT_URI)}`;
+    `&redirect_uri=${encodeURIComponent(redirectUri)}`;
 
   res.redirect(url);
 });
