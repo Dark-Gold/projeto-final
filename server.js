@@ -1,45 +1,59 @@
 const express = require("express");
 const path = require("path");
 const fetch = require("node-fetch");
-const session = require("express-session");
-const FileStore = require("session-file-store")(session);
+const fs = require("fs");
+const crypto = require("crypto");
 require("dotenv").config();
 
 const app = express();
 const PORT = 5000;
 
-app.set('trust proxy', 1);
+const TOKENS_FILE = "./tokens.json";
 
-app.use(
-  session({
-    store: new FileStore({
-      path: './sessions',
-      ttl: 86400,
-      retries: 0
-    }),
-    secret: process.env.SESSION_SECRET || "segredo",
-    resave: false,
-    saveUninitialized: false,
-    name: 'discord_session',
-    proxy: true,
-    cookie: {
-      secure: true,
-      sameSite: 'none',
-      httpOnly: false,
-      maxAge: 24 * 60 * 60 * 1000,
-      path: '/'
+function loadTokens() {
+  try {
+    if (fs.existsSync(TOKENS_FILE)) {
+      return JSON.parse(fs.readFileSync(TOKENS_FILE, "utf8"));
     }
-  })
-);
+  } catch (e) {}
+  return {};
+}
+
+function saveTokens(tokens) {
+  fs.writeFileSync(TOKENS_FILE, JSON.stringify(tokens, null, 2));
+}
+
+function generateToken() {
+  return crypto.randomBytes(32).toString("hex");
+}
+
+function cleanExpiredTokens(tokens) {
+  const now = Date.now();
+  const cleaned = {};
+  for (const [token, data] of Object.entries(tokens)) {
+    if (data.expiresAt > now) {
+      cleaned[token] = data;
+    }
+  }
+  return cleaned;
+}
 
 app.use(express.static(path.join(__dirname, "public")));
 
 // ================= HOME =================
 app.get("/", (req, res) => {
-  console.log("Acessando / - ID da Sessão:", req.sessionID);
-  console.log("Acessando / - Usuário na Sessão:", req.session.user ? "Logado" : "Deslogado");
-  
-  if (req.session.user) {
+  const token = req.query.token;
+  let user = null;
+
+  if (token) {
+    const tokens = cleanExpiredTokens(loadTokens());
+    saveTokens(tokens);
+    if (tokens[token]) {
+      user = tokens[token].user;
+    }
+  }
+
+  if (user) {
     return res.send(`
       <!DOCTYPE html>
       <html lang="pt-BR">
@@ -64,11 +78,11 @@ app.get("/", (req, res) => {
           <div class="container">
               <h1>✅ Autenticado</h1>
               <div class="user-info">
-                  ${req.session.user.avatar ? `<img class="avatar" src="https://cdn.discordapp.com/avatars/${req.session.user.id}/${req.session.user.avatar}.png" alt="Avatar">` : ''}
-                  <strong>${req.session.user.username}</strong>
+                  ${user.avatar ? `<img class="avatar" src="https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png" alt="Avatar">` : ''}
+                  <strong>${user.username}</strong>
               </div>
               <p>O seu login foi concluído com sucesso!</p>
-              <button onclick="location.href='/logout'" class="logout-btn">Sair da Conta</button>
+              <button onclick="location.href='/logout?token=${token}'" class="logout-btn">Sair da Conta</button>
           </div>
       </body>
       </html>
@@ -141,36 +155,36 @@ app.get("/auth", async (req, res) => {
       body: params
     });
 
-    const token = await tokenRes.json();
+    const tokenData = await tokenRes.json();
 
-    if (!token.access_token) {
-      console.log("Erro no token:", token);
+    if (!tokenData.access_token) {
+      console.log("Erro no token:", tokenData);
       return res.send("Erro ao obter token do Discord.");
     }
 
     const userRes = await fetch("https://discord.com/api/users/@me", {
       headers: {
-          Authorization: "Bearer " + token.access_token
+          Authorization: "Bearer " + tokenData.access_token
       }
     });
 
     const user = await userRes.json();
     console.log("Usuário Discord obtido:", user.username);
 
-    req.session.user = {
-      id: user.id,
-      username: user.username,
-      avatar: user.avatar
+    const sessionToken = generateToken();
+    const tokens = cleanExpiredTokens(loadTokens());
+    tokens[sessionToken] = {
+      user: {
+        id: user.id,
+        username: user.username,
+        avatar: user.avatar
+      },
+      expiresAt: Date.now() + (24 * 60 * 60 * 1000)
     };
+    saveTokens(tokens);
 
-    req.session.save((err) => {
-      if (err) {
-        console.error("Erro ao salvar sessão:", err);
-        return res.status(500).send("Erro ao salvar sessão");
-      }
-      console.log("Sessão salva com sucesso, redirecionando...");
-      res.redirect("/");
-    });
+    console.log("Token gerado, redirecionando...");
+    res.redirect("/?token=" + sessionToken);
   } catch (err) {
     console.error("Erro no processo de Auth:", err);
     res.status(500).send("Erro interno no OAuth.");
@@ -179,7 +193,13 @@ app.get("/auth", async (req, res) => {
 
 // ================= LOGOUT =================
 app.get("/logout", (req, res) => {
-  req.session.destroy(() => res.redirect("/"));
+  const token = req.query.token;
+  if (token) {
+    const tokens = loadTokens();
+    delete tokens[token];
+    saveTokens(tokens);
+  }
+  res.redirect("/");
 });
 
 app.listen(PORT, "0.0.0.0", () => {
