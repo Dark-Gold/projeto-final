@@ -11,7 +11,11 @@ app.use(
   session({
     secret: process.env.SESSION_SECRET || "segredo",
     resave: false,
-    saveUninitialized: false
+    saveUninitialized: false,
+    cookie: {
+      secure: true, // Necessário para HTTPS do Replit
+      sameSite: 'none' // Necessário para iframes/proxies do Replit
+    }
   })
 );
 
