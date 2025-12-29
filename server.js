@@ -12,8 +12,8 @@ app.set('trust proxy', 1);
 app.use(
   session({
     secret: process.env.SESSION_SECRET || "segredo",
-    resave: false, // Alterado para false para evitar loops de escrita
-    saveUninitialized: false, // Alterado para false
+    resave: false,
+    saveUninitialized: false,
     name: 'discord_session',
     proxy: true,
     cookie: {
@@ -32,7 +32,6 @@ app.use(express.static(path.join(__dirname, "public")));
 app.get("/", (req, res) => {
   console.log("Acessando / - ID da Sessão:", req.sessionID);
   console.log("Acessando / - Usuário na Sessão:", req.session.user ? "Logado" : "Deslogado");
-  console.log("Acessando / - Query params:", req.query);
   
   if (req.session.user) {
     return res.send(`
@@ -62,25 +61,42 @@ app.get("/", (req, res) => {
                   ${req.session.user.avatar ? `<img class="avatar" src="https://cdn.discordapp.com/avatars/${req.session.user.id}/${req.session.user.avatar}.png" alt="Avatar">` : ''}
                   <strong>${req.session.user.username}</strong>
               </div>
-              <p>O seu login foi concluído com sucesso e a sessão está ativa.</p>
+              <p>O seu login foi concluído com sucesso!</p>
               <button onclick="location.href='/logout'" class="logout-btn">Sair da Conta</button>
           </div>
-          <script>
-            if (window.location.search.includes('login=success')) {
-              window.history.replaceState({}, document.title, "/");
-            }
-          </script>
       </body>
       </html>
     `);
   }
-  res.sendFile(path.join(__dirname, "public", "index.html"));
+  
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Login</title>
+        <style>
+            body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background-color: #2c2f33; color: white; margin: 0; }
+            .container { background: #23272a; padding: 2.5rem; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.4); text-align: center; max-width: 400px; width: 90%; }
+            button { background: #5865f2; color: white; border: none; padding: 12px 24px; border-radius: 4px; cursor: pointer; font-size: 16px; font-weight: 500; width: 100%; }
+            button:hover { background: #4752c4; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h2>Bem-vindo ao Denoxis</h2>
+            <p>Clique abaixo para entrar com sua conta do Discord.</p>
+            <button onclick="location.href='/login'">Autorizar com Discord</button>
+        </div>
+    </body>
+    </html>
+  `);
 });
 
 // ================= LOGIN =================
 app.get("/login", (req, res) => {
   console.log("Iniciando fluxo de login...");
-  // Garante que o redirect_uri termine com /auth
   const redirectUri = process.env.REDIRECT_URI.endsWith("/auth") 
     ? process.env.REDIRECT_URI 
     : process.env.REDIRECT_URI + "/auth";
@@ -100,15 +116,19 @@ app.get("/login", (req, res) => {
 app.get("/auth", async (req, res) => {
   const code = req.query.code;
   console.log("Callback recebido, código:", code ? "Sim" : "Não");
-  if (!code) return res.send("Código não recebido");
+  if (!code) return res.send("Código não recebido. Você deve iniciar o login pela página inicial.");
 
   try {
+    const redirectUri = process.env.REDIRECT_URI.endsWith("/auth") 
+      ? process.env.REDIRECT_URI 
+      : process.env.REDIRECT_URI + "/auth";
+
     const params = new URLSearchParams();
     params.append('client_id', process.env.CLIENT_ID);
     params.append('client_secret', process.env.CLIENT_SECRET);
     params.append('grant_type', 'authorization_code');
     params.append('code', code);
-    params.append('redirect_uri', process.env.REDIRECT_URI);
+    params.append('redirect_uri', redirectUri);
 
     const tokenRes = await fetch("https://discord.com/api/oauth2/token", {
       method: "POST",
@@ -117,7 +137,6 @@ app.get("/auth", async (req, res) => {
     });
 
     const token = await tokenRes.json();
-    console.log("Resposta do Token:", JSON.stringify(token));
 
     if (!token.access_token) {
       console.log("Erro no token:", token);
@@ -139,15 +158,12 @@ app.get("/auth", async (req, res) => {
       avatar: user.avatar
     };
 
-    console.log("Sessão criada no objeto req.sessionID:", req.sessionID);
-
     req.session.save((err) => {
       if (err) {
         console.error("Erro ao salvar sessão:", err);
         return res.status(500).send("Erro ao salvar sessão");
       }
-      console.log("Sessão salva no banco de sessões. ID:", req.sessionID);
-      res.redirect("/?login=success");
+      res.redirect("/");
     });
   } catch (err) {
     console.error("Erro no processo de Auth:", err);
