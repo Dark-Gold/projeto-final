@@ -77,7 +77,13 @@ app.get("/auth", async (req, res) => {
       avatar: user.avatar
     };
 
-    res.redirect("/");
+    req.session.save((err) => {
+      if (err) {
+        console.error("Erro ao salvar sessão:", err);
+        return res.status(500).send("Erro ao salvar sessão");
+      }
+      res.redirect("/");
+    });
   } catch (err) {
     console.error(err);
     res.status(500).send("Erro interno no OAuth");
