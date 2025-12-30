@@ -917,6 +917,14 @@ function getDashboardHTML(user, token) {
             
             .save-profile-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 1rem; transition: all 0.3s; }
             .save-profile-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(88, 101, 242, 0.4); }
+            .inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+            .inventory-item { background: rgba(88, 101, 242, 0.1); border: 1px solid rgba(88, 101, 242, 0.3); border-radius: 12px; padding: 1rem; display: flex; align-items: center; gap: 0.75rem; transition: all 0.3s; }
+            .inventory-item:hover { background: rgba(88, 101, 242, 0.2); transform: translateY(-2px); }
+            .inventory-item-icon { font-size: 2rem; }
+            .inventory-item-info { flex: 1; }
+            .inventory-item-name { font-weight: 600; color: white; }
+            .inventory-item-type { font-size: 0.8rem; color: rgba(255,255,255,0.6); text-transform: uppercase; }
+            .inventory-empty { text-align: center; color: rgba(255,255,255,0.5); padding: 2rem; grid-column: 1 / -1; }
             .profile-status { text-align: center; margin-top: 1rem; font-size: 0.9rem; min-height: 24px; }
             .profile-status.success { color: #10b981; }
             .profile-status.error { color: #ef4444; }
@@ -1208,6 +1216,13 @@ function getDashboardHTML(user, token) {
                                     <div class="banner-option" data-banner="gradient6" onclick="selectBanner('gradient6')">
                                         <div class="banner-preview" style="background: linear-gradient(135deg, #0f172a, #1e3a5f);"></div>
                                     </div>
+                                </div>
+                            </div>
+                            
+                            <div class="option-card" id="inventory-section">
+                                <div class="option-title">&#127873; Meus Itens</div>
+                                <div id="profile-inventory" class="inventory-grid">
+                                    <div class="loading-spinner"></div>
                                 </div>
                             </div>
                             
@@ -2420,8 +2435,33 @@ function getDashboardHTML(user, token) {
                 setTimeout(() => { status.textContent = ''; }, 3000);
             }
             
+            async function loadInventory() {
+                try {
+                    const res = await fetch('/api/inventory?token=' + getToken());
+                    const data = await res.json();
+                    const container = document.getElementById('profile-inventory');
+                    
+                    if (data.items && data.items.length > 0) {
+                        container.innerHTML = data.items.map(item => \`
+                            <div class="inventory-item">
+                                <div class="inventory-item-icon">\${item.icon}</div>
+                                <div class="inventory-item-info">
+                                    <div class="inventory-item-name">\${item.name}</div>
+                                    <div class="inventory-item-type">\${item.type}</div>
+                                </div>
+                            </div>
+                        \`).join('');
+                    } else {
+                        container.innerHTML = '<div class="inventory-empty">Você ainda não possui itens. Visite a Loja para comprar!</div>';
+                    }
+                } catch (err) {
+                    document.getElementById('profile-inventory').innerHTML = '<div class="inventory-empty">Erro ao carregar inventário</div>';
+                }
+            }
+            
             loadServers();
             loadProfile();
+            loadInventory();
             
             async function loadStats() {
                 try {
@@ -2838,6 +2878,26 @@ app.post("/api/shop/buy", authMiddleware, (req, res) => {
     res.json({ success: true, newBalance: economy[userId].money, item: item.name });
   } catch (err) {
     res.status(500).json({ error: "Erro ao comprar item" });
+  }
+});
+
+// ================= API: INVENTÁRIO =================
+app.get("/api/inventory", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    let inventory = {};
+    try { inventory = JSON.parse(fs.readFileSync("./inventory.json", "utf8") || "{}"); } catch(e) {}
+    
+    const userInventory = inventory[userId] || [];
+    
+    const items = userInventory.map(itemId => {
+      const shopItem = SHOP_ITEMS.find(i => i.id === itemId);
+      return shopItem ? { ...shopItem, owned: true } : null;
+    }).filter(Boolean);
+    
+    res.json({ items });
+  } catch (err) {
+    res.json({ items: [] });
   }
 });
 
