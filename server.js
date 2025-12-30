@@ -275,7 +275,13 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
       autoRoleAtivo, autoRoleId,
       economiaAtiva, workMin, workMax, workCooldown, robChance,
       xpAtivo, levelUpChannel, xpBase, xpMultiplier, levelNotify,
-      levelUpMessage, ticketOpenMessage
+      levelUpMessage, ticketOpenMessage,
+      starboardAtivo, starboardChannel, starboardEmoji, starboardMin,
+      suggestAtivo, suggestChannel, suggestVote,
+      countingAtivo, countingChannel, countingReset,
+      afkAtivo, afkNick,
+      giveawayAtivo, giveawayRole, giveawayEmoji,
+      embedColor, embedFooter, embedTimestamp
     } = req.body;
     
     // Atendimento Emocional
@@ -335,6 +341,36 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     if (typeof xpMultiplier === 'number' && xpMultiplier >= 0.5 && xpMultiplier <= 5) config[guildId].xpMultiplier = xpMultiplier;
     if (typeof levelNotify === 'boolean') config[guildId].levelNotify = levelNotify;
     if (typeof levelUpMessage === 'string') config[guildId].levelUpMessage = levelUpMessage;
+    
+    // Starboard
+    if (typeof starboardAtivo === 'boolean') config[guildId].starboardAtivo = starboardAtivo;
+    if (typeof starboardChannel === 'string') config[guildId].starboardChannel = starboardChannel;
+    if (typeof starboardEmoji === 'string') config[guildId].starboardEmoji = starboardEmoji;
+    if (typeof starboardMin === 'number' && starboardMin >= 1 && starboardMin <= 50) config[guildId].starboardMin = starboardMin;
+    
+    // Sugestões
+    if (typeof suggestAtivo === 'boolean') config[guildId].suggestAtivo = suggestAtivo;
+    if (typeof suggestChannel === 'string') config[guildId].suggestChannel = suggestChannel;
+    if (typeof suggestVote === 'boolean') config[guildId].suggestVote = suggestVote;
+    
+    // Contagem
+    if (typeof countingAtivo === 'boolean') config[guildId].countingAtivo = countingAtivo;
+    if (typeof countingChannel === 'string') config[guildId].countingChannel = countingChannel;
+    if (typeof countingReset === 'boolean') config[guildId].countingReset = countingReset;
+    
+    // AFK
+    if (typeof afkAtivo === 'boolean') config[guildId].afkAtivo = afkAtivo;
+    if (typeof afkNick === 'boolean') config[guildId].afkNick = afkNick;
+    
+    // Sorteios
+    if (typeof giveawayAtivo === 'boolean') config[guildId].giveawayAtivo = giveawayAtivo;
+    if (typeof giveawayRole === 'string') config[guildId].giveawayRole = giveawayRole;
+    if (typeof giveawayEmoji === 'string') config[guildId].giveawayEmoji = giveawayEmoji;
+    
+    // Embed Padrão
+    if (typeof embedColor === 'string') config[guildId].embedColor = embedColor;
+    if (typeof embedFooter === 'string') config[guildId].embedFooter = embedFooter;
+    if (typeof embedTimestamp === 'boolean') config[guildId].embedTimestamp = embedTimestamp;
     
     saveConfig(config);
     res.json({ success: true, config: config[guildId] });
@@ -1647,6 +1683,201 @@ function getDashboardHTML(user, token) {
                                     </div>
                                 </div>
                                 
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#11088;</span>
+                                        Starboard
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Ativar Starboard</div>
+                                            <div class="config-hint">Destacar mensagens populares</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="starboard-\${server.id}" \${cfg.starboardAtivo ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Canal Starboard</div>
+                                            <div class="config-hint">ID do canal de destaque</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="starboardchannel-\${server.id}" value="\${cfg.starboardChannel || ''}" placeholder="ID do canal">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Emoji Starboard</div>
+                                            <div class="config-hint">Emoji para destacar</div>
+                                        </div>
+                                        <input type="text" class="input-field" id="starboardemoji-\${server.id}" value="\${cfg.starboardEmoji || '⭐'}" placeholder="⭐">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Mínimo de Reações</div>
+                                            <div class="config-hint">Quantas para destacar</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="starboardmin-\${server.id}" value="\${cfg.starboardMin || 3}" min="1" max="50">
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#128161;</span>
+                                        Sugestões
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Ativar Sugestões</div>
+                                            <div class="config-hint">Sistema de ideias</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="suggest-\${server.id}" \${cfg.suggestAtivo ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Canal Sugestões</div>
+                                            <div class="config-hint">ID do canal</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="suggestchannel-\${server.id}" value="\${cfg.suggestChannel || ''}" placeholder="ID do canal">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Votos Automáticos</div>
+                                            <div class="config-hint">Adicionar 👍 👎 auto</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="suggestvote-\${server.id}" \${cfg.suggestVote !== false ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#128290;</span>
+                                        Contagem
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Ativar Contagem</div>
+                                            <div class="config-hint">Jogo de contar números</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="counting-\${server.id}" \${cfg.countingAtivo ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Canal Contagem</div>
+                                            <div class="config-hint">ID do canal</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="countingchannel-\${server.id}" value="\${cfg.countingChannel || ''}" placeholder="ID do canal">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Resetar ao Errar</div>
+                                            <div class="config-hint">Voltar ao 0 se errar</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="countingreset-\${server.id}" \${cfg.countingReset !== false ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#128164;</span>
+                                        Sistema AFK
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Ativar AFK</div>
+                                            <div class="config-hint">Comando /afk disponível</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="afk-\${server.id}" \${cfg.afkAtivo !== false ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Alterar Nick AFK</div>
+                                            <div class="config-hint">Adicionar [AFK] no nome</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="afknick-\${server.id}" \${cfg.afkNick ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#127918;</span>
+                                        Sorteios
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Ativar Sorteios</div>
+                                            <div class="config-hint">Comandos de giveaway</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="giveaway-\${server.id}" \${cfg.giveawayAtivo !== false ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Cargo para Criar</div>
+                                            <div class="config-hint">Quem pode criar sorteios</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="giveawayrole-\${server.id}" value="\${cfg.giveawayRole || ''}" placeholder="ID do cargo">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Emoji do Sorteio</div>
+                                            <div class="config-hint">Emoji para participar</div>
+                                        </div>
+                                        <input type="text" class="input-field" id="giveawayemoji-\${server.id}" value="\${cfg.giveawayEmoji || '🎉'}" placeholder="🎉">
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#127912;</span>
+                                        Embed Padrão
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Cor Principal</div>
+                                            <div class="config-hint">Cor dos embeds do bot</div>
+                                        </div>
+                                        <input type="color" class="input-field" id="embedcolor-\${server.id}" value="\${cfg.embedColor || '#5865f2'}" style="width: 60px; height: 35px; padding: 2px;">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Footer Personalizado</div>
+                                            <div class="config-hint">Texto no rodapé</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="embedfooter-\${server.id}" value="\${cfg.embedFooter || ''}" placeholder="Texto do footer">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Mostrar Timestamp</div>
+                                            <div class="config-hint">Data/hora nos embeds</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="embedtimestamp-\${server.id}" \${cfg.embedTimestamp !== false ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
                                 <div class="config-card config-card-wide">
                                     <div class="config-card-title">
                                         <span class="config-card-icon">&#128232;</span>
@@ -1724,7 +1955,25 @@ function getDashboardHTML(user, token) {
                     xpMultiplier: parseFloat(document.getElementById('xpmult-' + guildId).value) || 1,
                     levelNotify: document.getElementById('levelnotify-' + guildId).checked,
                     levelUpMessage: document.getElementById('levelmsg-' + guildId).value || '',
-                    ticketOpenMessage: document.getElementById('ticketmsg-' + guildId).value || ''
+                    ticketOpenMessage: document.getElementById('ticketmsg-' + guildId).value || '',
+                    starboardAtivo: document.getElementById('starboard-' + guildId).checked,
+                    starboardChannel: document.getElementById('starboardchannel-' + guildId).value || '',
+                    starboardEmoji: document.getElementById('starboardemoji-' + guildId).value || '⭐',
+                    starboardMin: parseInt(document.getElementById('starboardmin-' + guildId).value) || 3,
+                    suggestAtivo: document.getElementById('suggest-' + guildId).checked,
+                    suggestChannel: document.getElementById('suggestchannel-' + guildId).value || '',
+                    suggestVote: document.getElementById('suggestvote-' + guildId).checked,
+                    countingAtivo: document.getElementById('counting-' + guildId).checked,
+                    countingChannel: document.getElementById('countingchannel-' + guildId).value || '',
+                    countingReset: document.getElementById('countingreset-' + guildId).checked,
+                    afkAtivo: document.getElementById('afk-' + guildId).checked,
+                    afkNick: document.getElementById('afknick-' + guildId).checked,
+                    giveawayAtivo: document.getElementById('giveaway-' + guildId).checked,
+                    giveawayRole: document.getElementById('giveawayrole-' + guildId).value || '',
+                    giveawayEmoji: document.getElementById('giveawayemoji-' + guildId).value || '🎉',
+                    embedColor: document.getElementById('embedcolor-' + guildId).value || '#5865f2',
+                    embedFooter: document.getElementById('embedfooter-' + guildId).value || '',
+                    embedTimestamp: document.getElementById('embedtimestamp-' + guildId).checked
                 };
                 
                 try {
