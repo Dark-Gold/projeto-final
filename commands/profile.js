@@ -30,6 +30,24 @@ function loadProfiles() {
   return JSON.parse(fs.readFileSync(PROFILES_FILE, "utf8"));
 }
 
+function loadInventory() {
+  try {
+    if (fs.existsSync("./inventory.json")) {
+      return JSON.parse(fs.readFileSync("./inventory.json", "utf8"));
+    }
+  } catch (e) {}
+  return {};
+}
+
+const SHOP_ITEMS = {
+  title_vip: { name: 'VIP', icon: '👑', type: 'title' },
+  title_legend: { name: 'Lendário', icon: '🌟', type: 'title' },
+  badge_fire: { name: 'Fogo', icon: '🔥', type: 'badge' },
+  badge_diamond: { name: 'Diamante', icon: '💎', type: 'badge' },
+  xp_boost: { name: 'XP Boost', icon: '⚡', type: 'boost' },
+  lottery_ticket: { name: 'Loteria', icon: '🎰', type: 'consumable' }
+};
+
 function getTitle(level) {
   if (level >= 200) return { name: "Lenda Viva", color: "#FFD700" };
   if (level >= 140) return { name: "Mestre Supremo", color: "#9B59B6" };
@@ -76,7 +94,7 @@ function roundRect(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
-async function createProfileCard(user, userData, economyData, rank, guildName, profileData, totalMembers) {
+async function createProfileCard(user, userData, economyData, rank, guildName, profileData, totalMembers, userItems = []) {
   const width = 700;
   const height = 400;
   const canvas = createCanvas(width, height);
@@ -253,6 +271,32 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   ctx.fillText(`${currentXP} / ${xpNeeded} XP`, barX + barWidth / 2, barY + 13);
   ctx.textAlign = "left";
 
+  const badgeItems = userItems.filter(id => SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type));
+  if (badgeItems.length > 0) {
+    const badgeStartX = width - 30 - (badgeItems.length * 35);
+    const badgeY = 140;
+    
+    badgeItems.forEach((itemId, i) => {
+      const item = SHOP_ITEMS[itemId];
+      const bx = badgeStartX + (i * 40);
+      
+      ctx.fillStyle = "rgba(30, 30, 50, 0.9)";
+      ctx.beginPath();
+      ctx.arc(bx, badgeY, 18, 0, Math.PI * 2);
+      ctx.fill();
+      
+      ctx.strokeStyle = item.type === 'title' ? "#FFD700" : "#5865f2";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      
+      ctx.font = "18px Arial";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(item.icon, bx, badgeY + 6);
+      ctx.textAlign = "left";
+    });
+  }
+
   ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
   ctx.font = "10px Arial";
   ctx.fillText("DENOXIS", width - 65, height - 12);
@@ -279,11 +323,13 @@ module.exports = {
     const xpData = loadXP();
     const economyData = loadEconomy();
     const profiles = loadProfiles();
+    const inventory = loadInventory();
     
     const guildXP = xpData[interaction.guild.id] || {};
     const userXP = guildXP[targetUser.id] || { xp: 0, level: 1 };
     const userEconomy = economyData[targetUser.id] || { money: 0, balance: 0 };
     const userProfile = profiles[targetUser.id] || {};
+    const userItems = inventory[targetUser.id] || [];
     
     const rank = getRankInGuild(guildXP, targetUser.id);
     const totalMembers = interaction.guild.memberCount;
@@ -296,7 +342,8 @@ module.exports = {
         rank,
         interaction.guild.name,
         userProfile,
-        totalMembers
+        totalMembers,
+        userItems
       );
 
       const attachment = new AttachmentBuilder(buffer, { name: "profile.png" });
