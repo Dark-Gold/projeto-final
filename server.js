@@ -268,7 +268,10 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     const { 
       atendimentoAtivo, autoCloseTime, logChannel,
       welcomeAtivo, welcomeChannel, welcomeMessage, goodbyeAtivo, goodbyeMessage,
-      antiLink, antiSpam, spamLimit, antiBadWords, modLogChannel,
+      antiLink, antiInvite, antiSpam, spamLimit, antiCaps, antiBadWords, modLogChannel,
+      modAction, warnLimit, muteTime, muteRole,
+      logJoin, logDelete, logEdit, logChannelGeneral,
+      immuneRole, modRole, ignoredChannel,
       autoRoleAtivo, autoRoleId,
       economiaAtiva, workMin, workMax, workCooldown, robChance,
       xpAtivo, levelUpChannel, xpBase, xpMultiplier, levelNotify,
@@ -290,10 +293,29 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     
     // Moderação
     if (typeof antiLink === 'boolean') config[guildId].antiLink = antiLink;
+    if (typeof antiInvite === 'boolean') config[guildId].antiInvite = antiInvite;
     if (typeof antiSpam === 'boolean') config[guildId].antiSpam = antiSpam;
     if (typeof spamLimit === 'number' && spamLimit >= 3 && spamLimit <= 15) config[guildId].spamLimit = spamLimit;
+    if (typeof antiCaps === 'boolean') config[guildId].antiCaps = antiCaps;
     if (typeof antiBadWords === 'boolean') config[guildId].antiBadWords = antiBadWords;
     if (typeof modLogChannel === 'string') config[guildId].modLogChannel = modLogChannel;
+    
+    // Punições automáticas
+    if (typeof modAction === 'string') config[guildId].modAction = modAction;
+    if (typeof warnLimit === 'number' && warnLimit >= 1 && warnLimit <= 10) config[guildId].warnLimit = warnLimit;
+    if (typeof muteTime === 'number' && muteTime >= 1 && muteTime <= 1440) config[guildId].muteTime = muteTime;
+    if (typeof muteRole === 'string') config[guildId].muteRole = muteRole;
+    
+    // Logs do servidor
+    if (typeof logJoin === 'boolean') config[guildId].logJoin = logJoin;
+    if (typeof logDelete === 'boolean') config[guildId].logDelete = logDelete;
+    if (typeof logEdit === 'boolean') config[guildId].logEdit = logEdit;
+    if (typeof logChannelGeneral === 'string') config[guildId].logChannel = logChannelGeneral;
+    
+    // Permissões
+    if (typeof immuneRole === 'string') config[guildId].immuneRole = immuneRole;
+    if (typeof modRole === 'string') config[guildId].modRole = modRole;
+    if (typeof ignoredChannel === 'string') config[guildId].ignoredChannel = ignoredChannel;
     
     // Auto-Role
     if (typeof autoRoleAtivo === 'boolean') config[guildId].autoRoleAtivo = autoRoleAtivo;
@@ -1342,6 +1364,16 @@ function getDashboardHTML(user, token) {
                                     </div>
                                     <div class="config-row">
                                         <div>
+                                            <div class="config-label">Anti-Invite</div>
+                                            <div class="config-hint">Bloquear convites Discord</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="antiinvite-\${server.id}" \${cfg.antiInvite ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
                                             <div class="config-label">Anti-Spam</div>
                                             <div class="config-hint">Prevenir flood de mensagens</div>
                                         </div>
@@ -1359,6 +1391,16 @@ function getDashboardHTML(user, token) {
                                     </div>
                                     <div class="config-row">
                                         <div>
+                                            <div class="config-label">Anti-Caps</div>
+                                            <div class="config-hint">Bloquear CAPS excessivo</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="anticaps-\${server.id}" \${cfg.antiCaps ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
                                             <div class="config-label">Anti-Palavrões</div>
                                             <div class="config-hint">Filtrar palavras ofensivas</div>
                                         </div>
@@ -1373,6 +1415,118 @@ function getDashboardHTML(user, token) {
                                             <div class="config-hint">Logs de moderação</div>
                                         </div>
                                         <input type="text" class="input-field wide" id="modlog-\${server.id}" value="\${cfg.modLogChannel || ''}" placeholder="ID do canal">
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#9888;</span>
+                                        Punições Automáticas
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Ação para Infrações</div>
+                                            <div class="config-hint">O que fazer após violar regras</div>
+                                        </div>
+                                        <select class="input-field wide" id="modaction-\${server.id}">
+                                            <option value="warn" \${cfg.modAction === 'warn' ? 'selected' : ''}>Avisar</option>
+                                            <option value="mute" \${cfg.modAction === 'mute' ? 'selected' : ''}>Silenciar</option>
+                                            <option value="kick" \${cfg.modAction === 'kick' ? 'selected' : ''}>Expulsar</option>
+                                            <option value="ban" \${cfg.modAction === 'ban' ? 'selected' : ''}>Banir</option>
+                                        </select>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Avisos para Punir</div>
+                                            <div class="config-hint">Quantos warns antes de punir</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="warnlimit-\${server.id}" value="\${cfg.warnLimit || 3}" min="1" max="10">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Tempo Mute (min)</div>
+                                            <div class="config-hint">Duração do silenciamento</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="mutetime-\${server.id}" value="\${cfg.muteTime || 10}" min="1" max="1440">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Cargo Mute</div>
+                                            <div class="config-hint">ID do cargo de mute</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="muterole-\${server.id}" value="\${cfg.muteRole || ''}" placeholder="ID do cargo">
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#128220;</span>
+                                        Logs do Servidor
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Logs de Entrada/Saída</div>
+                                            <div class="config-hint">Registrar membros</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="logjoin-\${server.id}" \${cfg.logJoin ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Logs de Msgs Deletadas</div>
+                                            <div class="config-hint">Registrar exclusões</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="logdelete-\${server.id}" \${cfg.logDelete ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Logs de Msgs Editadas</div>
+                                            <div class="config-hint">Registrar edições</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="logedit-\${server.id}" \${cfg.logEdit ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Canal de Logs</div>
+                                            <div class="config-hint">ID do canal de logs gerais</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="logchannel-\${server.id}" value="\${cfg.logChannel || ''}" placeholder="ID do canal">
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#128274;</span>
+                                        Permissões
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Cargo Imune</div>
+                                            <div class="config-hint">Cargo que ignora moderação</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="immunerole-\${server.id}" value="\${cfg.immuneRole || ''}" placeholder="ID do cargo">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Cargo Moderador</div>
+                                            <div class="config-hint">Cargo com acesso à mod</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="modrole-\${server.id}" value="\${cfg.modRole || ''}" placeholder="ID do cargo">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Canal Ignorado</div>
+                                            <div class="config-hint">Canal sem moderação automática</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="ignoredchannel-\${server.id}" value="\${cfg.ignoredChannel || ''}" placeholder="ID do canal">
                                     </div>
                                 </div>
                                 
@@ -1540,10 +1694,23 @@ function getDashboardHTML(user, token) {
                     goodbyeAtivo: document.getElementById('goodbye-' + guildId).checked,
                     goodbyeMessage: document.getElementById('goodbyemsg-' + guildId).value || '',
                     antiLink: document.getElementById('antilink-' + guildId).checked,
+                    antiInvite: document.getElementById('antiinvite-' + guildId).checked,
                     antiSpam: document.getElementById('antispam-' + guildId).checked,
                     spamLimit: parseInt(document.getElementById('spamlimit-' + guildId).value) || 5,
+                    antiCaps: document.getElementById('anticaps-' + guildId).checked,
                     antiBadWords: document.getElementById('badwords-' + guildId).checked,
                     modLogChannel: document.getElementById('modlog-' + guildId).value || '',
+                    modAction: document.getElementById('modaction-' + guildId).value || 'warn',
+                    warnLimit: parseInt(document.getElementById('warnlimit-' + guildId).value) || 3,
+                    muteTime: parseInt(document.getElementById('mutetime-' + guildId).value) || 10,
+                    muteRole: document.getElementById('muterole-' + guildId).value || '',
+                    logJoin: document.getElementById('logjoin-' + guildId).checked,
+                    logDelete: document.getElementById('logdelete-' + guildId).checked,
+                    logEdit: document.getElementById('logedit-' + guildId).checked,
+                    logChannelGeneral: document.getElementById('logchannel-' + guildId).value || '',
+                    immuneRole: document.getElementById('immunerole-' + guildId).value || '',
+                    modRole: document.getElementById('modrole-' + guildId).value || '',
+                    ignoredChannel: document.getElementById('ignoredchannel-' + guildId).value || '',
                     autoRoleAtivo: document.getElementById('autorole-' + guildId).checked,
                     autoRoleId: document.getElementById('autoroleid-' + guildId).value || '',
                     economiaAtiva: document.getElementById('economia-' + guildId).checked,
