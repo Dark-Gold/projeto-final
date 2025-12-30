@@ -2,5 +2,10 @@
   "default": {
     "atendimentoAtivo": true,
     "autoCloseTime": 1
+  },
+  "1023357445063581776": {
+    "atendimentoAtivo": true,
+    "autoCloseTime": 1,
+    "logChannel": "1437675778161774633"
   }
 }

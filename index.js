@@ -279,6 +279,27 @@ client.on("interactionCreate", async (interaction) => {
         ticketTimeouts.delete(interaction.channel.id);
       }
 
+      const config = loadConfig();
+      const guildConfig = config[interaction.guild.id] || config.default;
+      const history = conversations.get(interaction.channel.id);
+      
+      if (history && history.length > 0) {
+        try {
+          const summary = await generateEmotionalSummary(history);
+          const logChannelId = guildConfig.logChannel || STAFF_LOG_CHANNEL_ID;
+          const logChannel = interaction.guild.channels.cache.get(logChannelId);
+          
+          if (summary && logChannel) {
+            await logChannel.send(
+              `🧠 **Resumo emocional (fechado manualmente)** — ${interaction.channel.name}\n\n` +
+              "```" + summary + "```"
+            );
+          }
+        } catch (err) {
+          console.error("Erro ao gerar resumo:", err);
+        }
+      }
+
       setTimeout(async () => {
         conversations.delete(interaction.channel.id);
         await interaction.channel.delete();
