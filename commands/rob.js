@@ -25,12 +25,12 @@ module.exports = {
       removeMoney(target.id, stolen);
       addMoney(interaction.user.id, stolen);
 
-      return interaction.reply(`<:emoji_38:1324220356910301307> Você roubou **${stolen} Noxis** de **${target.username}**!`);
+      return interaction.reply(`<:emoji_38:1455384604419686411> Você roubou **${stolen} Noxis** de **${target.username}**!`);
     } else {
       const penalty = 100;
       removeMoney(interaction.user.id, penalty);
 
-      return interaction.reply(`<:emoji_38:1324220356910301307> Você foi pego! Perdeu **${penalty} Noxis**.`);
+      return interaction.reply(`<:emoji_38:1455384604419686411> Você foi pego! Perdeu **${penalty} Noxis**.`);
     }
   }
 };

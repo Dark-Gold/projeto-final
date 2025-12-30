@@ -22,7 +22,7 @@ module.exports = {
 
     await interaction.reply({
       content:
-        "<:emoji_36:1324220318419304459> **Atendimento emocional**\n\n" +
+        "<:emoji_36:1455384544072040488> **Atendimento emocional**\n\n" +
         "Clique no botão abaixo para iniciar um atendimento privado com o assistente emocional.",
       components: [row]
     });

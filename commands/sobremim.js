@@ -38,7 +38,7 @@ module.exports = {
     saveProfiles(profiles);
     
     await interaction.reply({
-      content: `<:emoji_37:1324220335842299935> Seu "Sobre Mim" foi atualizado!\n\n**Novo texto:** ${texto}`,
+      content: `<:emoji_37:1455384578196766760> Seu "Sobre Mim" foi atualizado!\n\n**Novo texto:** ${texto}`,
       ephemeral: true
     });
   }
