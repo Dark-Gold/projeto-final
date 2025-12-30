@@ -636,25 +636,34 @@ function getDashboardHTML(user, token) {
             .no-servers p { color: #6b6b80; font-size: 0.9rem; }
             
             @media (max-width: 768px) {
-                .sidebar { width: 100%; height: auto; position: relative; display: flex; flex-wrap: wrap; align-items: center; padding: 0.5rem; gap: 0.5rem; }
-                .sidebar-header { display: none; }
+                .sidebar { width: 100%; height: auto; position: relative; padding: 0; }
+                .sidebar-header { padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; }
+                .sidebar-logo { font-size: 1.2rem; }
+                .sidebar-subtitle { display: none; }
+                .mobile-logout { display: block; background: rgba(239, 68, 68, 0.15); color: #ef4444; border: none; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
                 .user-card { display: none; }
-                .sidebar-nav { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0; width: 100%; }
-                .nav-item { padding: 0.6rem 1rem; border-left: none; flex: 1; justify-content: center; min-width: fit-content; }
-                .logout-btn { width: auto; margin: 0; padding: 0.6rem 1rem; }
+                .sidebar-nav { display: flex; overflow-x: auto; gap: 0; padding: 0; border-top: 1px solid rgba(255,255,255,0.1); }
+                .nav-item { padding: 0.75rem 1rem; border-left: none; flex: 1; justify-content: center; text-align: center; white-space: nowrap; font-size: 0.85rem; }
+                .nav-item .nav-icon { display: none; }
+                .logout-btn { display: none; }
                 .main-content { margin-left: 0; }
                 body { flex-direction: column; }
                 .config-grid { grid-template-columns: 1fr; }
                 .top-bar { padding: 1rem; }
                 .content { padding: 1rem; }
+                .server-card { min-width: 280px; max-width: 280px; }
             }
+            .mobile-logout { display: none; }
         </style>
     </head>
     <body>
         <aside class="sidebar">
             <div class="sidebar-header">
-                <div class="sidebar-logo">DENOXIS</div>
-                <div class="sidebar-subtitle">Painel de Controle</div>
+                <div>
+                    <div class="sidebar-logo">DENOXIS</div>
+                    <div class="sidebar-subtitle">Painel de Controle</div>
+                </div>
+                <button class="mobile-logout" onclick="logout()">Sair</button>
             </div>
             
             <div class="user-card">
