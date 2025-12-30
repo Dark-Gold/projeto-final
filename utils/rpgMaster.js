@@ -194,11 +194,11 @@ Personagem: ${character.name} (${character.class.name}) | HP: ${character.hp}/${
 REGRAS IMPORTANTES:
 1. Seja BREVE: máximo 3-4 frases curtas por cena
 2. Vá direto ao ponto, sem enrolação
-3. Opções de ação: máximo 6 palavras cada
+3. NÃO liste opções no texto da cena - as escolhas vão em "choices"
 4. Em combate: descreva apenas a ação e resultado
 5. Use a classe do personagem
 
-Formato JSON:
+Formato JSON (retorne APENAS o JSON, nada mais):
 {
   "scene": "cena curta (3-4 frases)",
   "choices": ["ação curta 1", "ação curta 2", "ação curta 3"],

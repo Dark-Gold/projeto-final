@@ -100,9 +100,17 @@
       {
         "role": "assistant",
         "content": "Você ignora o goblin e decide continuar explorando as ruínas, focando nos mistérios que elas possam esconder. Enquanto avança, você descobre um corredor estreito que leva a uma sala secreta. A sala está repleta de artefatos antigos, livros empoeirados e um globo luminoso flutuando no centro.\n\nO globo emite uma luz suave e parece pulsar com um poder mágico. Você sente a energia arcana ao seu redor, sugerindo que este pode ser um local de grande importância. Contudo, o goblin, furioso por você ignorá-lo, se aproxima novamente, pronto para o combate.\n\nVocê está em combate!\n\n1. Lançar um feitiço de gelo.\n2. Usar um feitiço de proteção.\n3. Tentar desviar e fugir para a sala secreta.\n\nEscolha sua ação:"
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você decide ignorar o goblin mais uma vez e avança em direção à sala secreta. O globo flutuante emite uma luz cada vez mais intensa, e ao se aproximar, você percebe que ele contém um mapa mágico. O mapa revela a localização de um antigo templo, onde se diz que um poderoso artefato está escondido.\n\nEnquanto você examina o globo, o goblin, em um acesso de fúria, tenta atacá-lo, mas erra o golpe. O globo brilha ainda mais intensamente, sugerindo que ele pode estar reagindo à presença de magia.\n\nVocê deve decidir sua próxima ação:\n\n1. Tentar interagir com o globo.\n2. Lançar um feitiço contra o goblin.\n3. Fugir da sala e buscar uma saída.\n\nEscolha sua ação:"
       }
     ],
-    "currentScene": "Você ignora o goblin e decide continuar explorando as ruínas, focando nos mistérios que elas possam esconder. Enquanto avança, você descobre um corredor estreito que leva a uma sala secreta. A sala está repleta de artefatos antigos, livros empoeirados e um globo luminoso flutuando no centro.\n\nO globo emite uma luz suave e parece pulsar com um poder mágico. Você sente a energia arcana ao seu redor, sugerindo que este pode ser um local de grande importância. Contudo, o goblin, furioso por você ignorá-lo, se aproxima novamente, pronto para o combate.\n\nVocê está em combate!\n\n1. Lançar um feitiço de gelo.\n2. Usar um feitiço de proteção.\n3. Tentar desviar e fugir para a sala secreta.\n\nEscolha sua ação:",
+    "currentScene": "Você decide ignorar o goblin mais uma vez e avança em direção à sala secreta. O globo flutuante emite uma luz cada vez mais intensa, e ao se aproximar, você percebe que ele contém um mapa mágico. O mapa revela a localização de um antigo templo, onde se diz que um poderoso artefato está escondido.\n\nEnquanto você examina o globo, o goblin, em um acesso de fúria, tenta atacá-lo, mas erra o golpe. O globo brilha ainda mais intensamente, sugerindo que ele pode estar reagindo à presença de magia.\n\nVocê deve decidir sua próxima ação:\n\n1. Tentar interagir com o globo.\n2. Lançar um feitiço contra o goblin.\n3. Fugir da sala e buscar uma saída.\n\nEscolha sua ação:",
     "createdAt": 1767116897643,
     "lastChoices": [
       "Continuar explorando",

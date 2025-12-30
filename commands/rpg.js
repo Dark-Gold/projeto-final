@@ -47,9 +47,13 @@ function getActionEmoji(choice, index, inBattle) {
 function createChoiceButtons(choices, userId, inBattle = false) {
   const rows = [];
   
-  const choiceButtons = choices.slice(0, 4).map((choice, i) => {
+  const cleanChoices = choices.slice(0, 3).map(c => 
+    c.replace(/^\d+[\.\)\-\s]+/, '').trim()
+  );
+  
+  const choiceButtons = cleanChoices.map((choice, i) => {
     const emoji = getActionEmoji(choice, i, inBattle);
-    const label = choice.length > 45 ? choice.substring(0, 42) + "..." : choice;
+    const label = choice.length > 25 ? choice.substring(0, 22) + "..." : choice;
     
     return new ButtonBuilder()
       .setCustomId(`rpg_choice_${userId}_${i}`)
@@ -58,13 +62,8 @@ function createChoiceButtons(choices, userId, inBattle = false) {
       .setStyle(inBattle ? ButtonStyle.Danger : ButtonStyle.Success);
   });
   
-  if (choiceButtons.length <= 2) {
+  if (choiceButtons.length > 0) {
     rows.push(new ActionRowBuilder().addComponents(choiceButtons));
-  } else {
-    rows.push(new ActionRowBuilder().addComponents(choiceButtons.slice(0, 2)));
-    if (choiceButtons.length > 2) {
-      rows.push(new ActionRowBuilder().addComponents(choiceButtons.slice(2)));
-    }
   }
   
   const utilityRow = new ActionRowBuilder().addComponents(
@@ -72,12 +71,12 @@ function createChoiceButtons(choices, userId, inBattle = false) {
       .setCustomId(`rpg_status_${userId}`)
       .setLabel("Status")
       .setEmoji("📊")
-      .setStyle(ButtonStyle.Primary),
+      .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(`rpg_inventory_${userId}`)
       .setLabel("Inventário")
       .setEmoji("🎒")
-      .setStyle(ButtonStyle.Primary),
+      .setStyle(ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(`rpg_end_${userId}`)
       .setLabel("Pausar")
