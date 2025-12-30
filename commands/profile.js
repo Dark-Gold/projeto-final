@@ -1,10 +1,10 @@
 const { SlashCommandBuilder, AttachmentBuilder } = require("discord.js");
-const { createCanvas, loadImage, registerFont } = require("canvas");
+const { createCanvas, loadImage } = require("canvas");
 const fs = require("fs");
-const path = require("path");
 
 const XP_FILE = "./xp.json";
 const ECONOMY_FILE = "./economy.json";
+const PROFILES_FILE = "./data/profiles.json";
 
 function loadXP() {
   if (!fs.existsSync(XP_FILE)) return {};
@@ -16,17 +16,22 @@ function loadEconomy() {
   return JSON.parse(fs.readFileSync(ECONOMY_FILE, "utf8"));
 }
 
+function loadProfiles() {
+  if (!fs.existsSync(PROFILES_FILE)) return {};
+  return JSON.parse(fs.readFileSync(PROFILES_FILE, "utf8"));
+}
+
 function getTitle(level) {
-  if (level >= 200) return { name: "Lenda Viva", emoji: "👑" };
-  if (level >= 140) return { name: "Mestre Supremo", emoji: "⚜️" };
-  if (level >= 110) return { name: "Grande Sábio", emoji: "🔮" };
-  if (level >= 90) return { name: "Guerreiro", emoji: "⚔️" };
-  if (level >= 70) return { name: "Guardião", emoji: "🛡️" };
-  if (level >= 40) return { name: "Aventureiro", emoji: "🗺️" };
-  if (level >= 20) return { name: "Aprendiz", emoji: "📚" };
-  if (level >= 10) return { name: "Explorador", emoji: "🧭" };
-  if (level >= 5) return { name: "Novato", emoji: "🌱" };
-  return { name: "Iniciante", emoji: "✨" };
+  if (level >= 200) return { name: "Lenda Viva", color: "#FFD700" };
+  if (level >= 140) return { name: "Mestre Supremo", color: "#9B59B6" };
+  if (level >= 110) return { name: "Grande Sábio", color: "#8E44AD" };
+  if (level >= 90) return { name: "Guerreiro", color: "#E74C3C" };
+  if (level >= 70) return { name: "Guardião", color: "#3498DB" };
+  if (level >= 40) return { name: "Aventureiro", color: "#2ECC71" };
+  if (level >= 20) return { name: "Aprendiz", color: "#F39C12" };
+  if (level >= 10) return { name: "Explorador", color: "#1ABC9C" };
+  if (level >= 5) return { name: "Novato", color: "#95A5A6" };
+  return { name: "Iniciante", color: "#7289DA" };
 }
 
 function calculateXPForLevel(level) {
@@ -42,22 +47,44 @@ function getRankInGuild(guildXP, userId) {
   return rank || sorted.length + 1;
 }
 
-async function createProfileCard(user, userData, economyData, rank, guildName) {
-  const width = 600;
-  const height = 300;
+function formatNumber(num) {
+  if (num >= 1000000) return (num / 1000000).toFixed(1) + "M";
+  if (num >= 1000) return (num / 1000).toFixed(1) + "K";
+  return num.toString();
+}
+
+function roundRect(ctx, x, y, width, height, radius) {
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + width - radius, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+  ctx.lineTo(x + width, y + height - radius);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  ctx.lineTo(x + radius, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+async function createProfileCard(user, userData, economyData, rank, guildName, aboutMe, totalMembers) {
+  const width = 700;
+  const height = 400;
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
 
-  const gradient = ctx.createLinearGradient(0, 0, width, height);
-  gradient.addColorStop(0, "#1a1a2e");
-  gradient.addColorStop(0.5, "#16213e");
-  gradient.addColorStop(1, "#0f0f23");
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, width, height);
+  const bgGradient = ctx.createLinearGradient(0, 0, width, height);
+  bgGradient.addColorStop(0, "#0d0d1a");
+  bgGradient.addColorStop(0.5, "#1a1a2e");
+  bgGradient.addColorStop(1, "#0d0d1a");
+  ctx.fillStyle = bgGradient;
+  roundRect(ctx, 0, 0, width, height, 20);
+  ctx.fill();
 
-  ctx.strokeStyle = "#5865f2";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(10, 10, width - 20, height - 20);
+  ctx.strokeStyle = "rgba(88, 101, 242, 0.3)";
+  ctx.lineWidth = 2;
+  roundRect(ctx, 5, 5, width - 10, height - 10, 18);
+  ctx.stroke();
 
   const level = userData.level || 1;
   const currentXP = userData.xp || 0;
@@ -65,92 +92,156 @@ async function createProfileCard(user, userData, economyData, rank, guildName) {
   const title = getTitle(level);
   const totalMoney = (economyData.money || 0) + (economyData.balance || 0);
 
+  const bannerGradient = ctx.createLinearGradient(0, 0, width, 120);
+  bannerGradient.addColorStop(0, "#5865f2");
+  bannerGradient.addColorStop(1, "#3498db");
+  ctx.fillStyle = bannerGradient;
+  roundRect(ctx, 15, 15, width - 30, 110, 15);
+  ctx.fill();
+
+  for (let i = 0; i < 5; i++) {
+    ctx.fillStyle = `rgba(255, 255, 255, ${0.03 + i * 0.01})`;
+    ctx.beginPath();
+    ctx.arc(100 + i * 150, 70, 40 + i * 10, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   try {
-    const avatarURL = user.displayAvatarURL({ extension: "png", size: 128 });
+    const avatarURL = user.displayAvatarURL({ extension: "png", size: 256 });
     const avatar = await loadImage(avatarURL);
     
     ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+    ctx.shadowBlur = 15;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 5;
+    
     ctx.beginPath();
-    ctx.arc(90, 100, 55, 0, Math.PI * 2);
-    ctx.closePath();
-    ctx.clip();
-    ctx.drawImage(avatar, 35, 45, 110, 110);
+    ctx.arc(85, 140, 58, 0, Math.PI * 2);
+    ctx.fillStyle = "#0d0d1a";
+    ctx.fill();
     ctx.restore();
 
-    ctx.strokeStyle = "#5865f2";
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(85, 140, 52, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.clip();
+    ctx.drawImage(avatar, 33, 88, 104, 104);
+    ctx.restore();
+
+    ctx.strokeStyle = title.color;
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(90, 100, 57, 0, Math.PI * 2);
+    ctx.arc(85, 140, 54, 0, Math.PI * 2);
     ctx.stroke();
-  } catch (e) {
-    ctx.fillStyle = "#5865f2";
+
+    ctx.fillStyle = "#43b581";
     ctx.beginPath();
-    ctx.arc(90, 100, 55, 0, Math.PI * 2);
+    ctx.arc(120, 175, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#0d0d1a";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+  } catch (e) {
+    ctx.fillStyle = title.color;
+    ctx.beginPath();
+    ctx.arc(85, 140, 52, 0, Math.PI * 2);
+    ctx.fill();
+    
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 36px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText(user.username.charAt(0).toUpperCase(), 85, 152);
+    ctx.textAlign = "left";
+  }
+
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 26px Arial";
+  ctx.fillText(user.username, 155, 160);
+
+  ctx.fillStyle = title.color;
+  ctx.font = "bold 14px Arial";
+  ctx.fillText(title.name.toUpperCase(), 155, 180);
+
+  ctx.fillStyle = "#b9bbbe";
+  ctx.font = "12px Arial";
+  ctx.fillText(`#${rank} de ${totalMembers} membros`, 155, 198);
+
+  ctx.fillStyle = "rgba(30, 30, 50, 0.8)";
+  roundRect(ctx, 15, 215, width - 30, 70, 12);
+  ctx.fill();
+
+  ctx.fillStyle = "#72767d";
+  ctx.font = "bold 11px Arial";
+  ctx.fillText("SOBRE MIM", 30, 235);
+
+  ctx.fillStyle = "#dcddde";
+  ctx.font = "14px Arial";
+  const displayAbout = aboutMe || "Use /sobremim para adicionar uma descrição!";
+  ctx.fillText(displayAbout, 30, 260);
+
+  const statsY = 300;
+  const statWidth = 200;
+  const statsData = [
+    { label: "NÍVEL", value: level.toString(), icon: "⭐" },
+    { label: "MOEDAS", value: formatNumber(totalMoney), icon: "💰" },
+    { label: "XP TOTAL", value: formatNumber(currentXP), icon: "✨" }
+  ];
+
+  statsData.forEach((stat, i) => {
+    const x = 25 + i * (statWidth + 20);
+    
+    ctx.fillStyle = "rgba(30, 30, 50, 0.6)";
+    roundRect(ctx, x, statsY, statWidth, 75, 10);
+    ctx.fill();
+    
+    ctx.strokeStyle = "rgba(88, 101, 242, 0.2)";
+    ctx.lineWidth = 1;
+    roundRect(ctx, x, statsY, statWidth, 75, 10);
+    ctx.stroke();
+
+    ctx.fillStyle = "#72767d";
+    ctx.font = "bold 10px Arial";
+    ctx.fillText(stat.label, x + 15, statsY + 22);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 24px Arial";
+    ctx.fillText(stat.value, x + 15, statsY + 52);
+
+    ctx.font = "20px Arial";
+    ctx.fillText(stat.icon, x + statWidth - 35, statsY + 45);
+  });
+
+  const barX = 155;
+  const barY = 85;
+  const barWidth = 500;
+  const barHeight = 18;
+  const progress = Math.min(currentXP / xpNeeded, 1);
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
+  roundRect(ctx, barX, barY, barWidth, barHeight, 9);
+  ctx.fill();
+
+  if (progress > 0) {
+    const progressGradient = ctx.createLinearGradient(barX, barY, barX + barWidth * progress, barY);
+    progressGradient.addColorStop(0, "#43b581");
+    progressGradient.addColorStop(1, "#2ecc71");
+    ctx.fillStyle = progressGradient;
+    roundRect(ctx, barX, barY, barWidth * progress, barHeight, 9);
     ctx.fill();
   }
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 28px Arial";
-  ctx.fillText(user.username, 170, 60);
-
-  ctx.fillStyle = "#b9bbbe";
-  ctx.font = "16px Arial";
-  ctx.fillText(`${title.name}`, 170, 85);
-
-  ctx.fillStyle = "#43b581";
-  ctx.font = "bold 18px Arial";
-  ctx.fillText(`Nível ${level}`, 170, 120);
-
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "14px Arial";
-  ctx.fillText(`${currentXP} / ${xpNeeded} XP`, 270, 120);
-
-  const barX = 170;
-  const barY = 135;
-  const barWidth = 380;
-  const barHeight = 20;
-  const progress = Math.min(currentXP / xpNeeded, 1);
-
-  ctx.fillStyle = "#40444b";
-  ctx.beginPath();
-  ctx.roundRect(barX, barY, barWidth, barHeight, 10);
-  ctx.fill();
-
-  const progressGradient = ctx.createLinearGradient(barX, barY, barX + barWidth * progress, barY);
-  progressGradient.addColorStop(0, "#5865f2");
-  progressGradient.addColorStop(1, "#43b581");
-  ctx.fillStyle = progressGradient;
-  ctx.beginPath();
-  ctx.roundRect(barX, barY, barWidth * progress, barHeight, 10);
-  ctx.fill();
-
-  ctx.fillStyle = "#faa61a";
-  ctx.font = "bold 20px Arial";
-  ctx.fillText(`💰 ${totalMoney.toLocaleString()} moedas`, 170, 195);
-
-  ctx.fillStyle = "#5865f2";
-  ctx.font = "bold 20px Arial";
-  ctx.fillText(`🏆 #${rank} no servidor`, 400, 195);
-
-  ctx.fillStyle = "#72767d";
-  ctx.font = "12px Arial";
-  ctx.fillText(guildName, 170, 220);
-
-  ctx.fillStyle = "#23272a";
-  ctx.fillRect(30, 175, 120, 35);
-  ctx.strokeStyle = "#5865f2";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(30, 175, 120, 35);
-  
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 14px Arial";
+  ctx.font = "bold 11px Arial";
   ctx.textAlign = "center";
-  ctx.fillText("Sobre Mim", 90, 197);
+  ctx.fillText(`${currentXP} / ${xpNeeded} XP`, barX + barWidth / 2, barY + 13);
   ctx.textAlign = "left";
 
-  ctx.fillStyle = "#5865f2";
-  ctx.font = "bold 16px Arial";
-  ctx.fillText("DENOXIS", width - 90, height - 20);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+  ctx.font = "10px Arial";
+  ctx.fillText("DENOXIS", width - 65, height - 12);
 
   return canvas.toBuffer("image/png");
 }
@@ -173,12 +264,15 @@ module.exports = {
     
     const xpData = loadXP();
     const economyData = loadEconomy();
+    const profiles = loadProfiles();
     
     const guildXP = xpData[interaction.guild.id] || {};
     const userXP = guildXP[targetUser.id] || { xp: 0, level: 1 };
     const userEconomy = economyData[targetUser.id] || { money: 0, balance: 0 };
+    const userProfile = profiles[targetUser.id] || {};
     
     const rank = getRankInGuild(guildXP, targetUser.id);
+    const totalMembers = interaction.guild.memberCount;
 
     try {
       const buffer = await createProfileCard(
@@ -186,7 +280,9 @@ module.exports = {
         userXP,
         userEconomy,
         rank,
-        interaction.guild.name
+        interaction.guild.name,
+        userProfile.aboutMe,
+        totalMembers
       );
 
       const attachment = new AttachmentBuilder(buffer, { name: "profile.png" });
