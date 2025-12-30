@@ -1,9 +1,18 @@
 {
   "default": {
     "atendimentoAtivo": true,
-    "autoCloseTime": 1,
+    "autoCloseTime": 15,
+    "logChannel": "",
+    "welcomeAtivo": false,
+    "welcomeChannel": "",
+    "goodbyeAtivo": false,
+    "antiLink": false,
+    "antiSpam": false,
+    "modLogChannel": "",
     "economiaAtiva": true,
-    "xpAtivo": true
+    "xpAtivo": true,
+    "levelUpChannel": "",
+    "xpBase": 15
   },
   "1023357445063581776": {
     "atendimentoAtivo": true,

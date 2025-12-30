@@ -249,23 +249,26 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
       config[guildId] = { ...config.default };
     }
     
-    const { atendimentoAtivo, autoCloseTime, logChannel, economiaAtiva, xpAtivo } = req.body;
+    const { 
+      atendimentoAtivo, autoCloseTime, logChannel,
+      welcomeAtivo, welcomeChannel, goodbyeAtivo,
+      antiLink, antiSpam, modLogChannel,
+      economiaAtiva, xpAtivo, levelUpChannel, xpBase
+    } = req.body;
     
-    if (typeof atendimentoAtivo === 'boolean') {
-      config[guildId].atendimentoAtivo = atendimentoAtivo;
-    }
-    if (typeof autoCloseTime === 'number' && autoCloseTime >= 1 && autoCloseTime <= 60) {
-      config[guildId].autoCloseTime = autoCloseTime;
-    }
-    if (typeof logChannel === 'string') {
-      config[guildId].logChannel = logChannel;
-    }
-    if (typeof economiaAtiva === 'boolean') {
-      config[guildId].economiaAtiva = economiaAtiva;
-    }
-    if (typeof xpAtivo === 'boolean') {
-      config[guildId].xpAtivo = xpAtivo;
-    }
+    if (typeof atendimentoAtivo === 'boolean') config[guildId].atendimentoAtivo = atendimentoAtivo;
+    if (typeof autoCloseTime === 'number' && autoCloseTime >= 1 && autoCloseTime <= 60) config[guildId].autoCloseTime = autoCloseTime;
+    if (typeof logChannel === 'string') config[guildId].logChannel = logChannel;
+    if (typeof welcomeAtivo === 'boolean') config[guildId].welcomeAtivo = welcomeAtivo;
+    if (typeof welcomeChannel === 'string') config[guildId].welcomeChannel = welcomeChannel;
+    if (typeof goodbyeAtivo === 'boolean') config[guildId].goodbyeAtivo = goodbyeAtivo;
+    if (typeof antiLink === 'boolean') config[guildId].antiLink = antiLink;
+    if (typeof antiSpam === 'boolean') config[guildId].antiSpam = antiSpam;
+    if (typeof modLogChannel === 'string') config[guildId].modLogChannel = modLogChannel;
+    if (typeof economiaAtiva === 'boolean') config[guildId].economiaAtiva = economiaAtiva;
+    if (typeof xpAtivo === 'boolean') config[guildId].xpAtivo = xpAtivo;
+    if (typeof levelUpChannel === 'string') config[guildId].levelUpChannel = levelUpChannel;
+    if (typeof xpBase === 'number' && xpBase >= 1 && xpBase <= 100) config[guildId].xpBase = xpBase;
     
     saveConfig(config);
     res.json({ success: true, config: config[guildId] });
@@ -431,15 +434,20 @@ function getDashboardHTML(user, token) {
             .nav-item.active { background: rgba(88, 101, 242, 0.15); color: #5865f2; border-left-color: #5865f2; }
             .nav-icon { font-size: 1.1rem; width: 24px; text-align: center; }
             
-            .wallet-card { margin: 1rem 1.25rem; padding: 1.25rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.1) 100%); border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.3); text-align: center; }
-            .wallet-title { font-size: 0.75rem; color: #10b981; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
-            .wallet-balance { font-size: 2rem; font-weight: 700; color: white; }
-            .wallet-noxis { font-size: 0.8rem; color: #6b6b80; margin-bottom: 1rem; }
-            .daily-btn { width: 100%; padding: 0.75rem; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 0.9rem; transition: all 0.3s; }
-            .daily-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3); }
-            .daily-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; background: #3a3a5a; }
-            .daily-status { font-size: 0.75rem; margin-top: 0.5rem; min-height: 18px; }
-            .daily-status.success { color: #10b981; }
+            .page { display: none; }
+            .page.active { display: block; }
+            
+            .daily-page { display: flex; justify-content: center; align-items: center; min-height: 60vh; }
+            .daily-card { background: linear-gradient(135deg, rgba(30, 30, 60, 0.9) 0%, rgba(20, 20, 45, 0.9) 100%); border-radius: 24px; padding: 3rem; text-align: center; border: 1px solid rgba(88, 101, 242, 0.3); max-width: 400px; width: 100%; }
+            .daily-icon { font-size: 4rem; margin-bottom: 1rem; }
+            .daily-card h2 { font-size: 1.5rem; margin-bottom: 0.5rem; color: white; }
+            .daily-card p { color: #8080a0; margin-bottom: 2rem; font-size: 0.95rem; }
+            .daily-card p strong { color: #10b981; }
+            .daily-claim-btn { width: 100%; padding: 1rem 2rem; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 1.1rem; transition: all 0.3s; }
+            .daily-claim-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4); }
+            .daily-claim-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; background: #3a3a5a; }
+            .daily-status { font-size: 0.9rem; margin-top: 1rem; min-height: 24px; }
+            .daily-status.success { color: #10b981; font-weight: 600; }
             .daily-status.error { color: #ef4444; }
             .daily-status.cooldown { color: #f59e0b; }
             
@@ -530,21 +538,25 @@ function getDashboardHTML(user, token) {
                 </div>
             </div>
             
-            <div class="wallet-card">
-                <div class="wallet-title">&#128176; Minha Carteira</div>
-                <div class="wallet-balance" id="wallet-balance">Carregando...</div>
-                <div class="wallet-noxis">Noxis</div>
-                <button class="daily-btn" id="daily-btn" onclick="claimDaily()">
-                    <span id="daily-btn-text">&#127873; Pegar Daily</span>
-                </button>
-                <div class="daily-status" id="daily-status"></div>
-            </div>
-            
             <nav class="sidebar-nav">
-                <div class="nav-section">Menu</div>
-                <div class="nav-item active">
+                <div class="nav-section">Navegação</div>
+                <div class="nav-item active" onclick="showPage('servers')">
                     <span class="nav-icon">&#127968;</span>
                     <span>Servidores</span>
+                </div>
+                <div class="nav-item" onclick="showPage('daily')">
+                    <span class="nav-icon">&#127873;</span>
+                    <span>Recompensa Diária</span>
+                </div>
+                
+                <div class="nav-section">Recursos</div>
+                <div class="nav-item" onclick="window.open('https://discord.gg/seu-servidor', '_blank')">
+                    <span class="nav-icon">&#128172;</span>
+                    <span>Suporte</span>
+                </div>
+                <div class="nav-item" onclick="window.open('/commands', '_blank')">
+                    <span class="nav-icon">&#128196;</span>
+                    <span>Comandos</span>
                 </div>
             </nav>
             
@@ -552,15 +564,36 @@ function getDashboardHTML(user, token) {
         </aside>
         
         <main class="main-content">
-            <div class="top-bar">
-                <h1>Seus Servidores</h1>
-                <div class="top-bar-subtitle">Gerencie as configurações do Denoxis em cada servidor</div>
+            <div id="page-servers" class="page active">
+                <div class="top-bar">
+                    <h1>Seus Servidores</h1>
+                    <div class="top-bar-subtitle">Gerencie as configurações do Denoxis em cada servidor</div>
+                </div>
+                <div class="content">
+                    <div id="servers-container" class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>Carregando servidores...</p>
+                    </div>
+                </div>
             </div>
             
-            <div class="content">
-                <div id="servers-container" class="loading">
-                    <div class="loading-spinner"></div>
-                    <p>Carregando servidores...</p>
+            <div id="page-daily" class="page">
+                <div class="top-bar">
+                    <h1>Recompensa Diária</h1>
+                    <div class="top-bar-subtitle">Colete sua recompensa diária de Noxis</div>
+                </div>
+                <div class="content">
+                    <div class="daily-page">
+                        <div class="daily-card">
+                            <div class="daily-icon">&#127873;</div>
+                            <h2>Recompensa Diária</h2>
+                            <p>Colete entre <strong>300 e 700 Noxis</strong> a cada 24 horas!</p>
+                            <button class="daily-claim-btn" id="daily-btn" onclick="claimDaily()">
+                                <span id="daily-btn-text">Coletar Recompensa</span>
+                            </button>
+                            <div class="daily-status" id="daily-status"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </main>
@@ -582,6 +615,37 @@ function getDashboardHTML(user, token) {
                 const t = getToken();
                 sessionStorage.removeItem('denoxis_token');
                 window.location.href = '/logout?token=' + t;
+            }
+            
+            function showPage(pageName) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.getElementById('page-' + pageName).classList.add('active');
+                event.currentTarget.classList.add('active');
+                
+                if (pageName === 'daily') {
+                    checkDailyStatus();
+                }
+            }
+            
+            async function checkDailyStatus() {
+                try {
+                    const res = await fetch('/api/balance?token=' + getToken());
+                    const data = await res.json();
+                    const btn = document.getElementById('daily-btn');
+                    const status = document.getElementById('daily-status');
+                    
+                    if (data.canClaimDaily) {
+                        btn.disabled = false;
+                        document.getElementById('daily-btn-text').textContent = 'Coletar Recompensa';
+                        status.textContent = '';
+                    } else {
+                        btn.disabled = true;
+                        document.getElementById('daily-btn-text').textContent = 'Aguarde...';
+                        status.className = 'daily-status cooldown';
+                        status.textContent = 'Disponível em ' + data.hoursRemaining + ' horas';
+                    }
+                } catch (err) {}
             }
             
             function toggleServer(id) {
@@ -673,6 +737,74 @@ function getDashboardHTML(user, token) {
                                 
                                 <div class="config-card">
                                     <div class="config-card-title">
+                                        <span class="config-card-icon">&#128075;</span>
+                                        Boas-vindas
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Ativar Boas-vindas</div>
+                                            <div class="config-hint">Mensagem ao entrar</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="welcome-\${server.id}" \${cfg.welcomeAtivo ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Canal de Boas-vindas</div>
+                                            <div class="config-hint">ID do canal</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="welcomechannel-\${server.id}" value="\${cfg.welcomeChannel || ''}" placeholder="ID do canal">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Ativar Despedida</div>
+                                            <div class="config-hint">Mensagem ao sair</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="goodbye-\${server.id}" \${cfg.goodbyeAtivo ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#128737;</span>
+                                        Moderação
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Anti-Link</div>
+                                            <div class="config-hint">Bloquear links externos</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="antilink-\${server.id}" \${cfg.antiLink ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Anti-Spam</div>
+                                            <div class="config-hint">Prevenir flood de mensagens</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="antispam-\${server.id}" \${cfg.antiSpam ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Canal de Logs Mod</div>
+                                            <div class="config-hint">Logs de moderação</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="modlog-\${server.id}" value="\${cfg.modLogChannel || ''}" placeholder="ID do canal">
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
                                         <span class="config-card-icon">&#128176;</span>
                                         Economia
                                     </div>
@@ -703,6 +835,20 @@ function getDashboardHTML(user, token) {
                                             <span class="toggle-slider"></span>
                                         </label>
                                     </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Canal Level Up</div>
+                                            <div class="config-hint">Anúncio de níveis</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="levelchannel-\${server.id}" value="\${cfg.levelUpChannel || ''}" placeholder="ID do canal">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">XP por Mensagem</div>
+                                            <div class="config-hint">Quantidade base</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="xpbase-\${server.id}" value="\${cfg.xpBase || 15}" min="1" max="100">
+                                    </div>
                                 </div>
                             </div>
                             
@@ -727,8 +873,16 @@ function getDashboardHTML(user, token) {
                     atendimentoAtivo: document.getElementById('atendimento-' + guildId).checked,
                     autoCloseTime: parseInt(document.getElementById('autoclose-' + guildId).value) || 15,
                     logChannel: document.getElementById('logchannel-' + guildId).value || '',
+                    welcomeAtivo: document.getElementById('welcome-' + guildId).checked,
+                    welcomeChannel: document.getElementById('welcomechannel-' + guildId).value || '',
+                    goodbyeAtivo: document.getElementById('goodbye-' + guildId).checked,
+                    antiLink: document.getElementById('antilink-' + guildId).checked,
+                    antiSpam: document.getElementById('antispam-' + guildId).checked,
+                    modLogChannel: document.getElementById('modlog-' + guildId).value || '',
                     economiaAtiva: document.getElementById('economia-' + guildId).checked,
-                    xpAtivo: document.getElementById('xp-' + guildId).checked
+                    xpAtivo: document.getElementById('xp-' + guildId).checked,
+                    levelUpChannel: document.getElementById('levelchannel-' + guildId).value || '',
+                    xpBase: parseInt(document.getElementById('xpbase-' + guildId).value) || 15
                 };
                 
                 try {
@@ -757,31 +911,6 @@ function getDashboardHTML(user, token) {
                 setTimeout(() => { statusEl.textContent = ''; }, 4000);
             }
             
-            async function loadBalance() {
-                try {
-                    const res = await fetch('/api/balance?token=' + getToken());
-                    const data = await res.json();
-                    
-                    document.getElementById('wallet-balance').textContent = data.balance.toLocaleString();
-                    
-                    const btn = document.getElementById('daily-btn');
-                    const status = document.getElementById('daily-status');
-                    
-                    if (data.canClaimDaily) {
-                        btn.disabled = false;
-                        document.getElementById('daily-btn-text').innerHTML = '&#127873; Pegar Daily';
-                        status.textContent = '';
-                    } else {
-                        btn.disabled = true;
-                        document.getElementById('daily-btn-text').textContent = 'Aguarde...';
-                        status.className = 'daily-status cooldown';
-                        status.textContent = 'Disponível em ' + data.hoursRemaining + 'h';
-                    }
-                } catch (err) {
-                    document.getElementById('wallet-balance').textContent = '0';
-                }
-            }
-            
             async function claimDaily() {
                 const btn = document.getElementById('daily-btn');
                 const status = document.getElementById('daily-status');
@@ -794,31 +923,30 @@ function getDashboardHTML(user, token) {
                     const data = await res.json();
                     
                     if (data.success) {
-                        document.getElementById('wallet-balance').textContent = data.newBalance.toLocaleString();
                         status.className = 'daily-status success';
-                        status.textContent = '+' + data.amount + ' Noxis!';
-                        document.getElementById('daily-btn-text').textContent = 'Aguarde...';
+                        status.textContent = '+' + data.amount + ' Noxis coletados!';
+                        document.getElementById('daily-btn-text').textContent = 'Coletado!';
                         
                         setTimeout(() => {
+                            document.getElementById('daily-btn-text').textContent = 'Aguarde...';
                             status.className = 'daily-status cooldown';
-                            status.textContent = 'Disponível em 24h';
+                            status.textContent = 'Disponível em 24 horas';
                         }, 3000);
                     } else {
                         btn.disabled = true;
                         document.getElementById('daily-btn-text').textContent = 'Aguarde...';
                         status.className = 'daily-status cooldown';
-                        status.textContent = 'Disponível em ' + data.hoursRemaining + 'h';
+                        status.textContent = 'Disponível em ' + data.hoursRemaining + ' horas';
                     }
                 } catch (err) {
                     btn.disabled = false;
-                    document.getElementById('daily-btn-text').innerHTML = '&#127873; Pegar Daily';
+                    document.getElementById('daily-btn-text').textContent = 'Coletar Recompensa';
                     status.className = 'daily-status error';
                     status.textContent = 'Erro ao coletar';
                 }
             }
             
             loadServers();
-            loadBalance();
         </script>
     </body>
     </html>
