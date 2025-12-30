@@ -3,9 +3,7 @@
     "atendimentoAtivo": true,
     "autoCloseTime": 1,
     "economiaAtiva": true,
-    "xpAtivo": true,
-    "dailyMin": 300,
-    "dailyMax": 700
+    "xpAtivo": true
   },
   "1023357445063581776": {
     "atendimentoAtivo": true,
@@ -16,5 +14,23 @@
     "dailyAmount": 500,
     "workMin": 50,
     "workMax": 250
+  },
+  "1024120761419575336": {
+    "atendimentoAtivo": true,
+    "autoCloseTime": 1,
+    "economiaAtiva": true,
+    "xpAtivo": true,
+    "dailyMin": 300,
+    "dailyMax": 700,
+    "logChannel": ""
+  },
+  "1022679451210887208": {
+    "atendimentoAtivo": true,
+    "autoCloseTime": 1,
+    "economiaAtiva": true,
+    "xpAtivo": true,
+    "dailyMin": 300,
+    "dailyMax": 700,
+    "logChannel": ""
   }
 }

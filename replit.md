@@ -45,7 +45,10 @@ Preferred communication style: Simple, everyday language.
 - Static files served from `/public`
 
 ### Economy & Leveling
-- Virtual currency system with commands: balance, daily, work, pay, rob
+- Virtual currency (Noxis) system with commands: balance, work, pay, rob
+- **Daily rewards are claimed exclusively through the web dashboard** (not Discord commands)
+- Daily values are random between 300-700 Noxis (not configurable)
+- Dashboard shows wallet with current balance and daily claim button with cooldown timer
 - XP system with per-server tracking and title progression
 - Leaderboard and rank display commands
 - Titles unlock at level milestones (1, 20, 40, 70, 90, 110, 140, 200)

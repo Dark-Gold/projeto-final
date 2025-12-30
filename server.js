@@ -249,7 +249,7 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
       config[guildId] = { ...config.default };
     }
     
-    const { atendimentoAtivo, autoCloseTime, logChannel, economiaAtiva, xpAtivo, dailyMin, dailyMax } = req.body;
+    const { atendimentoAtivo, autoCloseTime, logChannel, economiaAtiva, xpAtivo } = req.body;
     
     if (typeof atendimentoAtivo === 'boolean') {
       config[guildId].atendimentoAtivo = atendimentoAtivo;
@@ -266,18 +266,88 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     if (typeof xpAtivo === 'boolean') {
       config[guildId].xpAtivo = xpAtivo;
     }
-    if (typeof dailyMin === 'number' && dailyMin >= 1 && dailyMin <= 5000) {
-      config[guildId].dailyMin = dailyMin;
-    }
-    if (typeof dailyMax === 'number' && dailyMax >= 1 && dailyMax <= 10000) {
-      config[guildId].dailyMax = dailyMax;
-    }
     
     saveConfig(config);
     res.json({ success: true, config: config[guildId] });
   } catch (err) {
     console.error("Erro ao salvar config:", err);
     res.status(500).json({ error: "Erro ao salvar configuração" });
+  }
+});
+
+// ================= API: PEGAR DAILY =================
+const ECONOMY_FILE = "./economy.json";
+
+function loadEconomy() {
+  try {
+    if (fs.existsSync(ECONOMY_FILE)) {
+      return JSON.parse(fs.readFileSync(ECONOMY_FILE, "utf8"));
+    }
+  } catch (e) {}
+  return {};
+}
+
+function saveEconomy(data) {
+  fs.writeFileSync(ECONOMY_FILE, JSON.stringify(data, null, 2));
+}
+
+app.post("/api/daily", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const economy = loadEconomy();
+    
+    if (!economy[userId]) {
+      economy[userId] = { money: 0, lastDaily: 0 };
+    }
+    
+    const user = economy[userId];
+    const now = Date.now();
+    const cooldown = 24 * 60 * 60 * 1000;
+    
+    if (now - user.lastDaily < cooldown) {
+      const remaining = Math.ceil((cooldown - (now - user.lastDaily)) / 3600000);
+      return res.json({ 
+        success: false, 
+        error: "cooldown", 
+        hoursRemaining: remaining 
+      });
+    }
+    
+    const amount = Math.floor(Math.random() * 401) + 300;
+    user.money = (user.money || 0) + amount;
+    user.lastDaily = now;
+    
+    saveEconomy(economy);
+    
+    res.json({ 
+      success: true, 
+      amount: amount, 
+      newBalance: user.money 
+    });
+  } catch (err) {
+    console.error("Erro no daily:", err);
+    res.status(500).json({ error: "Erro interno" });
+  }
+});
+
+app.get("/api/balance", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const economy = loadEconomy();
+    const user = economy[userId] || { money: 0, lastDaily: 0 };
+    
+    const now = Date.now();
+    const cooldown = 24 * 60 * 60 * 1000;
+    const canClaimDaily = now - (user.lastDaily || 0) >= cooldown;
+    const hoursRemaining = canClaimDaily ? 0 : Math.ceil((cooldown - (now - user.lastDaily)) / 3600000);
+    
+    res.json({ 
+      balance: user.money || 0,
+      canClaimDaily: canClaimDaily,
+      hoursRemaining: hoursRemaining
+    });
+  } catch (err) {
+    res.status(500).json({ error: "Erro interno" });
   }
 });
 
@@ -360,6 +430,18 @@ function getDashboardHTML(user, token) {
             .nav-item:hover { background: rgba(88, 101, 242, 0.1); color: white; }
             .nav-item.active { background: rgba(88, 101, 242, 0.15); color: #5865f2; border-left-color: #5865f2; }
             .nav-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+            
+            .wallet-card { margin: 1rem 1.25rem; padding: 1.25rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(5, 150, 105, 0.1) 100%); border-radius: 12px; border: 1px solid rgba(16, 185, 129, 0.3); text-align: center; }
+            .wallet-title { font-size: 0.75rem; color: #10b981; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; }
+            .wallet-balance { font-size: 2rem; font-weight: 700; color: white; }
+            .wallet-noxis { font-size: 0.8rem; color: #6b6b80; margin-bottom: 1rem; }
+            .daily-btn { width: 100%; padding: 0.75rem; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 0.9rem; transition: all 0.3s; }
+            .daily-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3); }
+            .daily-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; background: #3a3a5a; }
+            .daily-status { font-size: 0.75rem; margin-top: 0.5rem; min-height: 18px; }
+            .daily-status.success { color: #10b981; }
+            .daily-status.error { color: #ef4444; }
+            .daily-status.cooldown { color: #f59e0b; }
             
             .logout-btn { margin: 1rem 1.25rem; padding: 0.75rem; background: rgba(239, 68, 68, 0.15); color: #ef4444; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 500; width: calc(100% - 2.5rem); transition: all 0.2s; }
             .logout-btn:hover { background: rgba(239, 68, 68, 0.25); }
@@ -446,6 +528,16 @@ function getDashboardHTML(user, token) {
                     <div class="user-name">${user.username}</div>
                     <div class="user-tag">Administrador</div>
                 </div>
+            </div>
+            
+            <div class="wallet-card">
+                <div class="wallet-title">&#128176; Minha Carteira</div>
+                <div class="wallet-balance" id="wallet-balance">Carregando...</div>
+                <div class="wallet-noxis">Noxis</div>
+                <button class="daily-btn" id="daily-btn" onclick="claimDaily()">
+                    <span id="daily-btn-text">&#127873; Pegar Daily</span>
+                </button>
+                <div class="daily-status" id="daily-status"></div>
             </div>
             
             <nav class="sidebar-nav">
@@ -594,20 +686,6 @@ function getDashboardHTML(user, token) {
                                             <span class="toggle-slider"></span>
                                         </label>
                                     </div>
-                                    <div class="config-row">
-                                        <div>
-                                            <div class="config-label">Daily Mínimo</div>
-                                            <div class="config-hint">Valor mínimo do /daily</div>
-                                        </div>
-                                        <input type="number" class="input-field" id="dailymin-\${server.id}" value="\${cfg.dailyMin || 300}" min="1" max="5000">
-                                    </div>
-                                    <div class="config-row">
-                                        <div>
-                                            <div class="config-label">Daily Máximo</div>
-                                            <div class="config-hint">Valor máximo do /daily</div>
-                                        </div>
-                                        <input type="number" class="input-field" id="dailymax-\${server.id}" value="\${cfg.dailyMax || 700}" min="1" max="10000">
-                                    </div>
                                 </div>
                                 
                                 <div class="config-card">
@@ -650,9 +728,7 @@ function getDashboardHTML(user, token) {
                     autoCloseTime: parseInt(document.getElementById('autoclose-' + guildId).value) || 15,
                     logChannel: document.getElementById('logchannel-' + guildId).value || '',
                     economiaAtiva: document.getElementById('economia-' + guildId).checked,
-                    xpAtivo: document.getElementById('xp-' + guildId).checked,
-                    dailyMin: parseInt(document.getElementById('dailymin-' + guildId).value) || 300,
-                    dailyMax: parseInt(document.getElementById('dailymax-' + guildId).value) || 700
+                    xpAtivo: document.getElementById('xp-' + guildId).checked
                 };
                 
                 try {
@@ -681,7 +757,68 @@ function getDashboardHTML(user, token) {
                 setTimeout(() => { statusEl.textContent = ''; }, 4000);
             }
             
+            async function loadBalance() {
+                try {
+                    const res = await fetch('/api/balance?token=' + getToken());
+                    const data = await res.json();
+                    
+                    document.getElementById('wallet-balance').textContent = data.balance.toLocaleString();
+                    
+                    const btn = document.getElementById('daily-btn');
+                    const status = document.getElementById('daily-status');
+                    
+                    if (data.canClaimDaily) {
+                        btn.disabled = false;
+                        document.getElementById('daily-btn-text').innerHTML = '&#127873; Pegar Daily';
+                        status.textContent = '';
+                    } else {
+                        btn.disabled = true;
+                        document.getElementById('daily-btn-text').textContent = 'Aguarde...';
+                        status.className = 'daily-status cooldown';
+                        status.textContent = 'Disponível em ' + data.hoursRemaining + 'h';
+                    }
+                } catch (err) {
+                    document.getElementById('wallet-balance').textContent = '0';
+                }
+            }
+            
+            async function claimDaily() {
+                const btn = document.getElementById('daily-btn');
+                const status = document.getElementById('daily-status');
+                
+                btn.disabled = true;
+                document.getElementById('daily-btn-text').textContent = 'Coletando...';
+                
+                try {
+                    const res = await fetch('/api/daily?token=' + getToken(), { method: 'POST' });
+                    const data = await res.json();
+                    
+                    if (data.success) {
+                        document.getElementById('wallet-balance').textContent = data.newBalance.toLocaleString();
+                        status.className = 'daily-status success';
+                        status.textContent = '+' + data.amount + ' Noxis!';
+                        document.getElementById('daily-btn-text').textContent = 'Aguarde...';
+                        
+                        setTimeout(() => {
+                            status.className = 'daily-status cooldown';
+                            status.textContent = 'Disponível em 24h';
+                        }, 3000);
+                    } else {
+                        btn.disabled = true;
+                        document.getElementById('daily-btn-text').textContent = 'Aguarde...';
+                        status.className = 'daily-status cooldown';
+                        status.textContent = 'Disponível em ' + data.hoursRemaining + 'h';
+                    }
+                } catch (err) {
+                    btn.disabled = false;
+                    document.getElementById('daily-btn-text').innerHTML = '&#127873; Pegar Daily';
+                    status.className = 'daily-status error';
+                    status.textContent = 'Erro ao coletar';
+                }
+            }
+            
             loadServers();
+            loadBalance();
         </script>
     </body>
     </html>
