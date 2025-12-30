@@ -242,6 +242,25 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   ctx.font = "bold 11px Arial";
   ctx.fillText("SOBRE MIM", 30, 235);
 
+  const allBadgesSmall = [];
+  discordBadges.forEach(badge => {
+    allBadgesSmall.push({ symbol: badge.symbol, color: badge.color });
+  });
+  const badgeItemsSmall = userItems.filter(id => SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type));
+  badgeItemsSmall.forEach(itemId => {
+    const item = SHOP_ITEMS[itemId];
+    allBadgesSmall.push({ symbol: item.symbol, color: item.color });
+  });
+  
+  if (allBadgesSmall.length > 0) {
+    let badgeX = 105;
+    allBadgesSmall.forEach((badge, i) => {
+      ctx.fillStyle = badge.color;
+      ctx.font = "bold 14px Arial";
+      ctx.fillText(badge.symbol, badgeX + (i * 22), 235);
+    });
+  }
+
   ctx.fillStyle = "#dcddde";
   ctx.font = "14px Arial";
   const displayAbout = aboutMe || "Use /sobremim para adicionar uma descrição!";
@@ -303,46 +322,6 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   ctx.textAlign = "center";
   ctx.fillText(`${currentXP} / ${xpNeeded} XP`, barX + barWidth / 2, barY + 13);
   ctx.textAlign = "left";
-
-  const allBadges = [];
-  
-  discordBadges.forEach(badge => {
-    allBadges.push({ symbol: badge.symbol, color: badge.color, isDiscord: true });
-  });
-  
-  const badgeItems = userItems.filter(id => SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type));
-  badgeItems.forEach(itemId => {
-    const item = SHOP_ITEMS[itemId];
-    allBadges.push({ symbol: item.symbol, color: item.color, isDiscord: false });
-  });
-  
-  if (allBadges.length > 0) {
-    const badgeSize = 20;
-    const badgeSpacing = 45;
-    const badgeStartX = width - 50 - ((allBadges.length - 1) * badgeSpacing);
-    const badgeY = 160;
-    
-    allBadges.forEach((badge, i) => {
-      const bx = badgeStartX + (i * badgeSpacing);
-      
-      ctx.fillStyle = "rgba(20, 20, 40, 0.95)";
-      ctx.beginPath();
-      ctx.arc(bx, badgeY, badgeSize, 0, Math.PI * 2);
-      ctx.fill();
-      
-      ctx.strokeStyle = badge.color;
-      ctx.lineWidth = badge.isDiscord ? 2 : 3;
-      ctx.stroke();
-      
-      ctx.font = `bold ${badge.isDiscord ? 18 : 22}px Arial`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = badge.color;
-      ctx.fillText(badge.symbol, bx, badgeY);
-      ctx.textAlign = "left";
-      ctx.textBaseline = "alphabetic";
-    });
-  }
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
   ctx.font = "10px Arial";
