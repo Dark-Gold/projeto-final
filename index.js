@@ -639,6 +639,15 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
 
+    // SELECT MENUS DO RPG
+    if (interaction.isStringSelectMenu() && interaction.customId.startsWith("rpg_")) {
+      const rpgCommand = client.commands.get("rpg");
+      if (rpgCommand && rpgCommand.handleSelectMenu) {
+        await rpgCommand.handleSelectMenu(interaction);
+      }
+      return;
+    }
+
     // NAVEGAÇÃO DO RANKING RANK
     if (interaction.isButton() && interaction.customId.startsWith("rank_")) {
       const parts = interaction.customId.split("_");

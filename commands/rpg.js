@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder, StringSelectMenuBuilder } = require("discord.js");
 const { startAdventure, continueAdventure, getSession, endSession, SCENARIOS, CLASSES } = require("../utils/rpgMaster");
 const { generateBattleImage } = require("../utils/battleCanvas");
 const fs = require("fs");
@@ -7,6 +7,8 @@ const CONFIG_FILE = "./config.json";
 
 const BATTLE_EMOJIS = ["⚔️", "🗡️", "💥", "🔥"];
 const EXPLORE_EMOJIS = ["🚶", "👁️", "🔍", "💬", "🏃"];
+
+const pendingCharacters = new Map();
 
 function loadConfig() {
   try {
@@ -120,6 +122,76 @@ function formatStats(char) {
   return `**❤️ Vida:** ${hpBar} \`${char.hp}/${char.maxHp}\`\n**✨ XP:** ${xpBar} \`${char.xp}/${char.level * 100}\``;
 }
 
+function createCharacterCreationMenus(userId) {
+  const genderMenu = new StringSelectMenuBuilder()
+    .setCustomId(`rpg_gender_${userId}`)
+    .setPlaceholder("👤 Escolha o gênero")
+    .addOptions([
+      { label: "Masculino", value: "masculino", emoji: "👨" },
+      { label: "Feminino", value: "feminino", emoji: "👩" },
+      { label: "Outro", value: "outro", emoji: "🧑" }
+    ]);
+
+  const skinMenu = new StringSelectMenuBuilder()
+    .setCustomId(`rpg_skin_${userId}`)
+    .setPlaceholder("🎨 Escolha o tom de pele")
+    .addOptions([
+      { label: "Pálido", value: "palido", emoji: "🤍" },
+      { label: "Claro", value: "claro", emoji: "🏻" },
+      { label: "Médio", value: "medio", emoji: "🏽" },
+      { label: "Moreno", value: "moreno", emoji: "🏾" },
+      { label: "Escuro", value: "escuro", emoji: "🏿" }
+    ]);
+
+  const hairColorMenu = new StringSelectMenuBuilder()
+    .setCustomId(`rpg_haircolor_${userId}`)
+    .setPlaceholder("💇 Escolha a cor do cabelo")
+    .addOptions([
+      { label: "Preto", value: "preto", emoji: "⬛" },
+      { label: "Castanho", value: "castanho", emoji: "🟫" },
+      { label: "Loiro", value: "loiro", emoji: "🟨" },
+      { label: "Ruivo", value: "ruivo", emoji: "🟧" },
+      { label: "Branco", value: "branco", emoji: "⬜" },
+      { label: "Azul", value: "azul", emoji: "🟦" },
+      { label: "Rosa", value: "rosa", emoji: "💗" },
+      { label: "Roxo", value: "roxo", emoji: "🟪" },
+      { label: "Verde", value: "verde", emoji: "🟩" }
+    ]);
+
+  const hairStyleMenu = new StringSelectMenuBuilder()
+    .setCustomId(`rpg_hairstyle_${userId}`)
+    .setPlaceholder("✂️ Escolha o estilo do cabelo")
+    .addOptions([
+      { label: "Curto", value: "curto", emoji: "💈" },
+      { label: "Longo", value: "longo", emoji: "💇" },
+      { label: "Cacheado", value: "cacheado", emoji: "🌀" },
+      { label: "Rabo de Cavalo", value: "rabo", emoji: "🎀" },
+      { label: "Moicano", value: "moicano", emoji: "🦔" },
+      { label: "Careca", value: "careca", emoji: "🧑‍🦲" }
+    ]);
+
+  const eyeColorMenu = new StringSelectMenuBuilder()
+    .setCustomId(`rpg_eyecolor_${userId}`)
+    .setPlaceholder("👁️ Escolha a cor dos olhos")
+    .addOptions([
+      { label: "Castanho", value: "castanho", emoji: "🟤" },
+      { label: "Azul", value: "azul", emoji: "🔵" },
+      { label: "Verde", value: "verde", emoji: "🟢" },
+      { label: "Preto", value: "preto", emoji: "⚫" },
+      { label: "Vermelho", value: "vermelho", emoji: "🔴" },
+      { label: "Dourado", value: "dourado", emoji: "🟡" },
+      { label: "Roxo", value: "roxo", emoji: "🟣" }
+    ]);
+
+  return [
+    new ActionRowBuilder().addComponents(genderMenu),
+    new ActionRowBuilder().addComponents(skinMenu),
+    new ActionRowBuilder().addComponents(hairColorMenu),
+    new ActionRowBuilder().addComponents(hairStyleMenu),
+    new ActionRowBuilder().addComponents(eyeColorMenu)
+  ];
+}
+
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("rpg")
@@ -136,23 +208,23 @@ module.exports = {
             .setDescription("Escolha sua classe")
             .setRequired(true)
             .addChoices(
-              { name: "⚔️ Guerreiro - Mestre do combate corpo a corpo", value: "guerreiro" },
-              { name: "🔮 Mago - Controlador das artes arcanas", value: "mago" },
-              { name: "🗡️ Ladino - Especialista em furtividade", value: "ladino" },
+              { name: "⚔️ Guerreiro - Mestre do combate", value: "guerreiro" },
+              { name: "🔮 Mago - Artes arcanas", value: "mago" },
+              { name: "🗡️ Ladino - Furtividade", value: "ladino" },
               { name: "💚 Curandeiro - Guardião da vida", value: "curandeiro" },
               { name: "🏹 Arqueiro - Atirador de elite", value: "arqueiro" },
               { name: "🛡️ Paladino - Cavaleiro sagrado", value: "paladino" }
             ))
         .addStringOption(opt =>
           opt.setName("cenario")
-            .setDescription("Escolha o mundo da sua aventura")
+            .setDescription("Escolha o mundo da aventura")
             .setRequired(true)
             .addChoices(
-              { name: "🏰 Reino de Eldoria - Fantasia Medieval", value: "medieval" },
-              { name: "🚀 Galáxia Nexus - Ficção Científica", value: "espacial" },
-              { name: "☢️ Terra Devastada - Pós-Apocalíptico", value: "apocalipse" },
+              { name: "🏰 Reino de Eldoria - Medieval", value: "medieval" },
+              { name: "🚀 Galáxia Nexus - Espacial", value: "espacial" },
+              { name: "☢️ Terra Devastada - Apocalipse", value: "apocalipse" },
               { name: "🌃 Neo Tokyo 2099 - Cyberpunk", value: "cyberpunk" },
-              { name: "🏴‍☠️ Mar das Almas - Piratas e Tesouros", value: "pirata" }
+              { name: "🏴‍☠️ Mar das Almas - Piratas", value: "pirata" }
             )))
     .addSubcommand(sub =>
       sub.setName("status")
@@ -195,55 +267,56 @@ module.exports = {
       const classe = interaction.options.getString("classe");
       const cenario = interaction.options.getString("cenario");
 
-      await interaction.deferReply();
-
-      const result = await startAdventure(userId, nome, classe, cenario);
-
-      if (!result.success) {
-        return interaction.editReply({
-          content: `❌ ${result.error}`,
-          ephemeral: true
-        });
-      }
+      pendingCharacters.set(userId, {
+        nome,
+        classe,
+        cenario,
+        appearance: {
+          gender: null,
+          skinColor: null,
+          hairColor: null,
+          hairStyle: null,
+          eyeColor: null
+        }
+      });
 
       const charClass = CLASSES[classe];
       const scenario = SCENARIOS[cenario];
 
-      const headerEmbed = new EmbedBuilder()
-        .setTitle(`${scenario.emoji} Nova Aventura em ${scenario.name}`)
-        .setDescription(`*Uma jornada épica está prestes a começar...*`)
-        .setColor(0x8b5cf6)
-        .setThumbnail(interaction.user.displayAvatarURL());
-
-      const charEmbed = new EmbedBuilder()
-        .setTitle(`${charClass.emoji} ${nome}`)
-        .setDescription(`**Classe:** ${charClass.name}\n**Especialidade:** ${charClass.bonus}`)
+      const embed = new EmbedBuilder()
+        .setTitle("🎨 Personalize seu Herói!")
+        .setDescription(`**${charClass.emoji} ${nome}** - ${charClass.name}\n**Cenário:** ${scenario.emoji} ${scenario.name}\n\n*Escolha a aparência do seu personagem nos menus abaixo.*\n*Depois de escolher tudo, clique em **Criar Personagem**!*`)
         .addFields(
-          { name: "❤️ Vida", value: `\`${result.character.hp}/${result.character.maxHp}\``, inline: true },
-          { name: "⭐ Nível", value: `\`${result.character.level}\``, inline: true },
-          { name: "💰 Ouro", value: `\`${result.character.gold}\``, inline: true }
+          { name: "👤 Gênero", value: "*Não selecionado*", inline: true },
+          { name: "🎨 Pele", value: "*Não selecionado*", inline: true },
+          { name: "💇 Cabelo", value: "*Não selecionado*", inline: true },
+          { name: "✂️ Estilo", value: "*Não selecionado*", inline: true },
+          { name: "👁️ Olhos", value: "*Não selecionado*", inline: true }
         )
-        .setColor(0x10b981);
+        .setColor(0x8b5cf6)
+        .setThumbnail(interaction.user.displayAvatarURL())
+        .setFooter({ text: "Dica: Suas escolhas aparecerão nas batalhas!" });
 
-      const sceneEmbed = new EmbedBuilder()
-        .setTitle("📜 Capítulo 1: O Início")
-        .setDescription(result.scene)
-        .setColor(0x3b82f6)
-        .setFooter({ text: "💡 Dica: Escolha suas ações com sabedoria! Cada decisão tem consequências." });
+      const menus = createCharacterCreationMenus(userId);
+      
+      const confirmRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`rpg_confirm_create_${userId}`)
+          .setLabel("Criar Personagem")
+          .setEmoji("✨")
+          .setStyle(ButtonStyle.Success),
+        new ButtonBuilder()
+          .setCustomId(`rpg_cancel_create_${userId}`)
+          .setLabel("Cancelar")
+          .setEmoji("❌")
+          .setStyle(ButtonStyle.Secondary)
+      );
 
-      const components = result.choices && result.choices.length > 0 
-        ? createChoiceButtons(result.choices, userId)
-        : [];
-
-      const updatedSession = getSession(userId);
-      if (updatedSession) {
-        updatedSession.lastChoices = result.choices;
-        const sessions = JSON.parse(fs.readFileSync("./data/rpg_sessions.json", "utf8"));
-        sessions[userId] = updatedSession;
-        fs.writeFileSync("./data/rpg_sessions.json", JSON.stringify(sessions, null, 2));
-      }
-
-      return interaction.editReply({ embeds: [headerEmbed, charEmbed, sceneEmbed], components });
+      return interaction.reply({ 
+        embeds: [embed], 
+        components: [...menus.slice(0, 4), confirmRow],
+        ephemeral: false 
+      });
     }
 
     if (subcommand === "status") {
@@ -261,6 +334,14 @@ module.exports = {
       }
 
       const char = session.character;
+      const appearance = char.appearance || {};
+      
+      const appearanceText = [
+        `👤 ${appearance.gender || "?"} | 🎨 ${appearance.skinColor || "?"}`,
+        `💇 ${appearance.hairColor || "?"} ${appearance.hairStyle || "?"}`,
+        `👁️ ${appearance.eyeColor || "?"}`
+      ].join("\n");
+      
       const embed = new EmbedBuilder()
         .setTitle(`📊 Ficha de ${char.name}`)
         .setDescription(`${char.class.emoji} **${char.class.name}** em ${session.scenario.name}`)
@@ -269,6 +350,7 @@ module.exports = {
           { name: "⭐ Nível", value: `\`${char.level}\``, inline: true },
           { name: "💰 Ouro", value: `\`${char.gold}\``, inline: true },
           { name: "🎯 Bônus", value: char.class.bonus || "Nenhum", inline: true },
+          { name: "🎭 Aparência", value: appearanceText, inline: false },
           { name: "🎒 Inventário", value: char.inventory.length > 0 ? char.inventory.map(i => `• ${i}`).join("\n") : "*Vazio*", inline: false }
         )
         .setColor(0x8b5cf6)
@@ -312,10 +394,89 @@ module.exports = {
         embeds: [
           new EmbedBuilder()
             .setTitle("❌ Acesso Negado")
-            .setDescription("Esses controles pertencem a outro jogador!\n\nUse `/rpg iniciar` para começar sua própria aventura.")
+            .setDescription("Esses controles pertencem a outro jogador!")
             .setColor(0xef4444)
         ],
         ephemeral: true
+      });
+    }
+
+    if (customId.startsWith("rpg_confirm_create_")) {
+      const pending = pendingCharacters.get(userId);
+      if (!pending) {
+        return interaction.reply({
+          content: "❌ Sessão expirada. Use `/rpg iniciar` novamente.",
+          ephemeral: true
+        });
+      }
+
+      const appearance = {
+        gender: pending.appearance.gender || "masculino",
+        skinColor: pending.appearance.skinColor || "medio",
+        hairColor: pending.appearance.hairColor || "castanho",
+        hairStyle: pending.appearance.hairStyle || "curto",
+        eyeColor: pending.appearance.eyeColor || "castanho"
+      };
+
+      await interaction.deferUpdate();
+
+      const result = await startAdventure(userId, pending.nome, pending.classe, pending.cenario, appearance);
+      pendingCharacters.delete(userId);
+
+      if (!result.success) {
+        return interaction.editReply({
+          content: `❌ ${result.error}`,
+          embeds: [],
+          components: []
+        });
+      }
+
+      const charClass = CLASSES[pending.classe];
+      const scenario = SCENARIOS[pending.cenario];
+
+      const headerEmbed = new EmbedBuilder()
+        .setTitle(`${scenario.emoji} Nova Aventura em ${scenario.name}`)
+        .setDescription(`*Uma jornada épica está prestes a começar...*`)
+        .setColor(0x8b5cf6)
+        .setThumbnail(interaction.user.displayAvatarURL());
+
+      const charEmbed = new EmbedBuilder()
+        .setTitle(`${charClass.emoji} ${pending.nome}`)
+        .setDescription(`**Classe:** ${charClass.name}\n**Especialidade:** ${charClass.bonus}`)
+        .addFields(
+          { name: "❤️ Vida", value: `\`${result.character.hp}/${result.character.maxHp}\``, inline: true },
+          { name: "⭐ Nível", value: `\`${result.character.level}\``, inline: true },
+          { name: "💰 Ouro", value: `\`${result.character.gold}\``, inline: true }
+        )
+        .setColor(0x10b981);
+
+      const sceneEmbed = new EmbedBuilder()
+        .setTitle("📜 Capítulo 1: O Início")
+        .setDescription(result.scene)
+        .setColor(0x3b82f6)
+        .setFooter({ text: "💡 Dica: Seu avatar aparecerá nas batalhas!" });
+
+      const components = result.choices && result.choices.length > 0 
+        ? createChoiceButtons(result.choices, userId)
+        : [];
+
+      const updatedSession = getSession(userId);
+      if (updatedSession) {
+        updatedSession.lastChoices = result.choices;
+        const sessions = JSON.parse(fs.readFileSync("./data/rpg_sessions.json", "utf8"));
+        sessions[userId] = updatedSession;
+        fs.writeFileSync("./data/rpg_sessions.json", JSON.stringify(sessions, null, 2));
+      }
+
+      return interaction.editReply({ embeds: [headerEmbed, charEmbed, sceneEmbed], components });
+    }
+
+    if (customId.startsWith("rpg_cancel_create_")) {
+      pendingCharacters.delete(userId);
+      return interaction.update({
+        content: "❌ Criação de personagem cancelada.",
+        embeds: [],
+        components: []
       });
     }
 
@@ -423,11 +584,12 @@ module.exports = {
             playerLevel: char.level,
             playerXp: char.xp,
             playerMaxXp: char.level * 100,
+            playerAppearance: char.appearance || {},
             enemyName: result.enemy.name,
             enemyHp: result.enemy.hp,
             enemyMaxHp: result.enemy.maxHp,
             enemyLevel: result.enemy.level || 1,
-            battleText: result.scene.substring(0, 120)
+            battleText: result.scene.substring(0, 150)
           });
 
           const attachment = new AttachmentBuilder(battleImagePath, { name: "battle.png" });
@@ -486,5 +648,86 @@ module.exports = {
 
       return interaction.editReply({ embeds: [statsEmbed, sceneEmbed], components, files: [] });
     }
+  },
+
+  async handleSelectMenu(interaction) {
+    const customId = interaction.customId;
+    const userId = interaction.user.id;
+    const value = interaction.values[0];
+
+    if (!customId.includes(userId)) {
+      return interaction.reply({
+        content: "❌ Esse menu não é seu!",
+        ephemeral: true
+      });
+    }
+
+    const pending = pendingCharacters.get(userId);
+    if (!pending) {
+      return interaction.reply({
+        content: "❌ Sessão expirada. Use `/rpg iniciar` novamente.",
+        ephemeral: true
+      });
+    }
+
+    const labelMap = {
+      masculino: "Masculino", feminino: "Feminino", outro: "Outro",
+      palido: "Pálido", claro: "Claro", medio: "Médio", moreno: "Moreno", escuro: "Escuro",
+      preto: "Preto", castanho: "Castanho", loiro: "Loiro", ruivo: "Ruivo", branco: "Branco",
+      azul: "Azul", rosa: "Rosa", roxo: "Roxo", verde: "Verde",
+      curto: "Curto", longo: "Longo", cacheado: "Cacheado", rabo: "Rabo de Cavalo", moicano: "Moicano", careca: "Careca",
+      vermelho: "Vermelho", dourado: "Dourado"
+    };
+
+    if (customId.startsWith("rpg_gender_")) {
+      pending.appearance.gender = value;
+    } else if (customId.startsWith("rpg_skin_")) {
+      pending.appearance.skinColor = value;
+    } else if (customId.startsWith("rpg_haircolor_")) {
+      pending.appearance.hairColor = value;
+    } else if (customId.startsWith("rpg_hairstyle_")) {
+      pending.appearance.hairStyle = value;
+    } else if (customId.startsWith("rpg_eyecolor_")) {
+      pending.appearance.eyeColor = value;
+    }
+
+    pendingCharacters.set(userId, pending);
+
+    const charClass = CLASSES[pending.classe];
+    const scenario = SCENARIOS[pending.cenario];
+
+    const embed = new EmbedBuilder()
+      .setTitle("🎨 Personalize seu Herói!")
+      .setDescription(`**${charClass.emoji} ${pending.nome}** - ${charClass.name}\n**Cenário:** ${scenario.emoji} ${scenario.name}\n\n*Escolha a aparência do seu personagem nos menus abaixo.*`)
+      .addFields(
+        { name: "👤 Gênero", value: pending.appearance.gender ? `✅ ${labelMap[pending.appearance.gender] || pending.appearance.gender}` : "*Não selecionado*", inline: true },
+        { name: "🎨 Pele", value: pending.appearance.skinColor ? `✅ ${labelMap[pending.appearance.skinColor] || pending.appearance.skinColor}` : "*Não selecionado*", inline: true },
+        { name: "💇 Cabelo", value: pending.appearance.hairColor ? `✅ ${labelMap[pending.appearance.hairColor] || pending.appearance.hairColor}` : "*Não selecionado*", inline: true },
+        { name: "✂️ Estilo", value: pending.appearance.hairStyle ? `✅ ${labelMap[pending.appearance.hairStyle] || pending.appearance.hairStyle}` : "*Não selecionado*", inline: true },
+        { name: "👁️ Olhos", value: pending.appearance.eyeColor ? `✅ ${labelMap[pending.appearance.eyeColor] || pending.appearance.eyeColor}` : "*Não selecionado*", inline: true }
+      )
+      .setColor(0x8b5cf6)
+      .setThumbnail(interaction.user.displayAvatarURL())
+      .setFooter({ text: "Dica: Suas escolhas aparecerão nas batalhas!" });
+
+    const menus = createCharacterCreationMenus(userId);
+    
+    const confirmRow = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`rpg_confirm_create_${userId}`)
+        .setLabel("Criar Personagem")
+        .setEmoji("✨")
+        .setStyle(ButtonStyle.Success),
+      new ButtonBuilder()
+        .setCustomId(`rpg_cancel_create_${userId}`)
+        .setLabel("Cancelar")
+        .setEmoji("❌")
+        .setStyle(ButtonStyle.Secondary)
+    );
+
+    await interaction.update({ 
+      embeds: [embed], 
+      components: [...menus.slice(0, 4), confirmRow] 
+    });
   }
 };

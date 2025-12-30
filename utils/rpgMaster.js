@@ -67,7 +67,7 @@ const CLASSES = {
   paladino: { name: "Paladino", emoji: "🛡️", bonus: "defesa e luz sagrada" }
 };
 
-async function startAdventure(userId, characterName, classId, scenarioId) {
+async function startAdventure(userId, characterName, classId, scenarioId, appearance = {}) {
   const sessions = loadSessions();
   const scenario = SCENARIOS[scenarioId] || SCENARIOS.medieval;
   const charClass = CLASSES[classId] || CLASSES.guerreiro;
@@ -81,11 +81,18 @@ async function startAdventure(userId, characterName, classId, scenarioId) {
     xp: 0,
     gold: 50,
     inventory: ["Poção de Cura", "Tocha"],
-    skills: []
+    skills: [],
+    appearance: {
+      gender: appearance.gender || "masculino",
+      skinColor: appearance.skinColor || "medio",
+      hairColor: appearance.hairColor || "castanho",
+      hairStyle: appearance.hairStyle || "curto",
+      eyeColor: appearance.eyeColor || "castanho"
+    }
   };
 
   const session = {
-    oderId: userId,
+    userId: userId,
     character,
     scenario,
     history: [],

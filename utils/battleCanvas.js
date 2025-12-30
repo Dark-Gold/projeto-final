@@ -1,6 +1,7 @@
 const { createCanvas } = require("canvas");
 const fs = require("fs");
 const path = require("path");
+const { drawCharacterAvatar, drawEnemySprite } = require("./avatarCanvas");
 
 const BATTLE_DIR = path.join(__dirname, "../data/battles");
 if (!fs.existsSync(BATTLE_DIR)) {
@@ -93,56 +94,39 @@ function drawXpBar(ctx, x, y, width, height, currentXp, maxXp) {
   }
 }
 
-const CLASS_SPRITES = {
-  guerreiro: { emoji: "⚔️", color: "#dc2626" },
-  mago: { emoji: "🔮", color: "#7c3aed" },
-  ladino: { emoji: "🗡️", color: "#059669" },
-  curandeiro: { emoji: "💚", color: "#10b981" },
-  arqueiro: { emoji: "🏹", color: "#d97706" },
-  paladino: { emoji: "🛡️", color: "#3b82f6" }
+const CLASS_COLORS = {
+  guerreiro: "#dc2626",
+  mago: "#7c3aed",
+  ladino: "#059669",
+  curandeiro: "#10b981",
+  arqueiro: "#d97706",
+  paladino: "#3b82f6"
 };
 
-const ENEMY_SPRITES = {
-  goblin: { emoji: "👺", color: "#22c55e" },
-  dragao: { emoji: "🐉", color: "#ef4444" },
-  dragon: { emoji: "🐉", color: "#ef4444" },
-  esqueleto: { emoji: "💀", color: "#a3a3a3" },
-  skeleton: { emoji: "💀", color: "#a3a3a3" },
-  lobo: { emoji: "🐺", color: "#6b7280" },
-  wolf: { emoji: "🐺", color: "#6b7280" },
-  ogro: { emoji: "👹", color: "#84cc16" },
-  fantasma: { emoji: "👻", color: "#a855f7" },
-  ghost: { emoji: "👻", color: "#a855f7" },
-  demonio: { emoji: "😈", color: "#dc2626" },
-  demon: { emoji: "😈", color: "#dc2626" },
-  troll: { emoji: "🧌", color: "#65a30d" },
-  orc: { emoji: "👾", color: "#4ade80" },
-  slime: { emoji: "🟢", color: "#22d3ee" },
-  aranha: { emoji: "🕷️", color: "#1f2937" },
-  spider: { emoji: "🕷️", color: "#1f2937" },
-  morcego: { emoji: "🦇", color: "#581c87" },
-  bat: { emoji: "🦇", color: "#581c87" },
-  serpente: { emoji: "🐍", color: "#16a34a" },
-  snake: { emoji: "🐍", color: "#16a34a" },
-  rato: { emoji: "🐀", color: "#78716c" },
-  rat: { emoji: "🐀", color: "#78716c" },
-  zumbi: { emoji: "🧟", color: "#65a30d" },
-  zombie: { emoji: "🧟", color: "#65a30d" },
-  vampiro: { emoji: "🧛", color: "#7c3aed" },
-  vampire: { emoji: "🧛", color: "#7c3aed" },
-  bruxa: { emoji: "🧙‍♀️", color: "#a855f7" },
-  witch: { emoji: "🧙‍♀️", color: "#a855f7" },
-  golem: { emoji: "🗿", color: "#78716c" },
-  elemental: { emoji: "🔥", color: "#f97316" },
-  default: { emoji: "👿", color: "#ef4444" }
+const ENEMY_COLORS = {
+  goblin: "#22c55e",
+  dragao: "#ef4444",
+  dragon: "#ef4444",
+  esqueleto: "#a3a3a3",
+  skeleton: "#a3a3a3",
+  lobo: "#6b7280",
+  wolf: "#6b7280",
+  ogro: "#84cc16",
+  orc: "#65a30d",
+  fantasma: "#a855f7",
+  ghost: "#a855f7",
+  demonio: "#dc2626",
+  demon: "#dc2626",
+  slime: "#22d3ee",
+  default: "#ef4444"
 };
 
-function getEnemyData(enemyName) {
+function getEnemyColor(enemyName) {
   const name = enemyName.toLowerCase();
-  for (const [key, data] of Object.entries(ENEMY_SPRITES)) {
-    if (name.includes(key)) return data;
+  for (const [key, color] of Object.entries(ENEMY_COLORS)) {
+    if (name.includes(key)) return color;
   }
-  return ENEMY_SPRITES.default;
+  return ENEMY_COLORS.default;
 }
 
 async function generateBattleImage(battleData) {
@@ -154,164 +138,168 @@ async function generateBattleImage(battleData) {
     playerLevel,
     playerXp = 0,
     playerMaxXp = 100,
+    playerAppearance = {},
     enemyName, 
     enemyHp, 
     enemyMaxHp, 
     enemyLevel,
-    battleText,
-    damageDealt = 0,
-    damageTaken = 0
+    battleText
   } = battleData;
 
-  const width = 600;
-  const height = 380;
+  const width = 700;
+  const height = 450;
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
 
   const bgGradient = ctx.createLinearGradient(0, 0, width, height);
-  bgGradient.addColorStop(0, "#1a1a2e");
-  bgGradient.addColorStop(0.5, "#16213e");
-  bgGradient.addColorStop(1, "#0f3460");
+  bgGradient.addColorStop(0, "#0f172a");
+  bgGradient.addColorStop(0.5, "#1e1b4b");
+  bgGradient.addColorStop(1, "#0f172a");
   ctx.fillStyle = bgGradient;
   ctx.fillRect(0, 0, width, height);
 
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+  ctx.strokeStyle = "rgba(99, 102, 241, 0.1)";
   ctx.lineWidth = 1;
-  for (let i = 0; i < width; i += 30) {
+  for (let i = 0; i < width; i += 40) {
     ctx.beginPath();
     ctx.moveTo(i, 0);
     ctx.lineTo(i, height);
     ctx.stroke();
   }
-  for (let i = 0; i < height; i += 30) {
+  for (let i = 0; i < height; i += 40) {
     ctx.beginPath();
     ctx.moveTo(0, i);
     ctx.lineTo(width, i);
     ctx.stroke();
   }
 
-  const arenaGradient = ctx.createRadialGradient(300, 180, 50, 300, 180, 250);
-  arenaGradient.addColorStop(0, "rgba(99, 102, 241, 0.2)");
-  arenaGradient.addColorStop(1, "rgba(99, 102, 241, 0)");
+  const arenaGradient = ctx.createRadialGradient(350, 200, 50, 350, 200, 300);
+  arenaGradient.addColorStop(0, "rgba(139, 92, 246, 0.15)");
+  arenaGradient.addColorStop(1, "rgba(139, 92, 246, 0)");
   ctx.fillStyle = arenaGradient;
   ctx.fillRect(0, 0, width, height);
 
-  const enemyData = getEnemyData(enemyName);
-  const classData = CLASS_SPRITES[playerClass] || CLASS_SPRITES.guerreiro;
+  const enemyColor = getEnemyColor(enemyName);
+  const classColor = CLASS_COLORS[playerClass] || CLASS_COLORS.guerreiro;
 
   ctx.fillStyle = "rgba(15, 15, 35, 0.95)";
-  ctx.strokeStyle = enemyData.color;
+  ctx.strokeStyle = enemyColor;
   ctx.lineWidth = 3;
-  drawRoundedRect(ctx, 15, 15, 220, 80, 12);
+  drawRoundedRect(ctx, 20, 20, 250, 90, 12);
   ctx.fill();
   ctx.stroke();
 
-  ctx.shadowColor = enemyData.color;
-  ctx.shadowBlur = 10;
-  ctx.font = "bold 18px Arial";
+  ctx.shadowColor = enemyColor;
+  ctx.shadowBlur = 15;
+  ctx.font = "bold 20px Arial";
   ctx.fillStyle = "#ffffff";
-  ctx.fillText(enemyName.substring(0, 12), 25, 40);
+  ctx.fillText(enemyName.substring(0, 14), 35, 48);
   ctx.shadowBlur = 0;
 
-  ctx.font = "bold 14px Arial";
-  ctx.fillStyle = enemyData.color;
-  ctx.fillText(`Nv.${enemyLevel}`, 190, 40);
+  ctx.font = "bold 16px Arial";
+  ctx.fillStyle = enemyColor;
+  ctx.fillText(`Nv.${enemyLevel}`, 220, 48);
+
+  ctx.font = "12px Arial";
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText("HP", 35, 72);
+  drawHealthBar(ctx, 55, 58, 200, 22, enemyHp, enemyMaxHp);
 
   ctx.font = "11px Arial";
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillText("HP", 25, 60);
-  drawHealthBar(ctx, 45, 48, 180, 20, enemyHp, enemyMaxHp);
-
-  if (damageDealt > 0) {
-    ctx.font = "bold 16px Arial";
-    ctx.fillStyle = "#ef4444";
-    ctx.fillText(`-${damageDealt}`, 185, 85);
-  }
+  ctx.fillStyle = "#64748b";
+  ctx.fillText(`${Math.round((enemyHp / enemyMaxHp) * 100)}%`, 235, 100);
 
   ctx.fillStyle = "rgba(15, 15, 35, 0.95)";
-  ctx.strokeStyle = classData.color;
+  ctx.strokeStyle = classColor;
   ctx.lineWidth = 3;
-  drawRoundedRect(ctx, 365, 190, 220, 100, 12);
+  drawRoundedRect(ctx, 430, 220, 250, 120, 12);
   ctx.fill();
   ctx.stroke();
 
-  ctx.shadowColor = classData.color;
-  ctx.shadowBlur = 10;
-  ctx.font = "bold 18px Arial";
+  ctx.shadowColor = classColor;
+  ctx.shadowBlur = 15;
+  ctx.font = "bold 20px Arial";
   ctx.fillStyle = "#ffffff";
-  ctx.fillText(playerName.substring(0, 12), 375, 215);
+  ctx.fillText(playerName.substring(0, 14), 445, 250);
   ctx.shadowBlur = 0;
 
-  ctx.font = "bold 14px Arial";
-  ctx.fillStyle = classData.color;
-  ctx.fillText(`Nv.${playerLevel}`, 545, 215);
+  ctx.font = "bold 16px Arial";
+  ctx.fillStyle = classColor;
+  ctx.fillText(`Nv.${playerLevel}`, 635, 250);
+
+  ctx.font = "12px Arial";
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText("HP", 445, 278);
+  drawHealthBar(ctx, 465, 264, 200, 22, playerHp, playerMaxHp);
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.fillText("XP", 445, 310);
+  drawXpBar(ctx, 465, 298, 200, 14, playerXp, playerMaxXp);
 
   ctx.font = "11px Arial";
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillText("HP", 375, 240);
-  drawHealthBar(ctx, 395, 228, 180, 20, playerHp, playerMaxHp);
+  ctx.fillStyle = "#64748b";
+  ctx.fillText(`${playerXp}/${playerMaxXp}`, 600, 328);
 
-  ctx.fillStyle = "#94a3b8";
-  ctx.fillText("XP", 375, 268);
-  drawXpBar(ctx, 395, 258, 180, 12, playerXp, playerMaxXp);
-
-  if (damageTaken > 0) {
-    ctx.font = "bold 16px Arial";
-    ctx.fillStyle = "#ef4444";
-    ctx.fillText(`-${damageTaken}`, 540, 285);
-  }
-
-  ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
   ctx.beginPath();
-  ctx.ellipse(450, 145, 50, 18, 0, 0, Math.PI * 2);
+  ctx.ellipse(520, 180, 70, 25, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.font = "70px Arial";
-  ctx.fillText(enemyData.emoji, 410, 135);
+  drawEnemySprite(ctx, 470, 70, 100, enemyName);
 
-  ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
   ctx.beginPath();
-  ctx.ellipse(150, 175, 45, 15, 0, 0, Math.PI * 2);
+  ctx.ellipse(180, 220, 60, 20, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.font = "60px Arial";
-  ctx.fillText(classData.emoji, 115, 165);
+  const appearance = {
+    gender: playerAppearance.gender || "masculino",
+    skinColor: playerAppearance.skinColor || "medio",
+    hairColor: playerAppearance.hairColor || "castanho",
+    hairStyle: playerAppearance.hairStyle || "curto",
+    eyeColor: playerAppearance.eyeColor || "castanho",
+    classType: playerClass
+  };
+  
+  drawCharacterAvatar(ctx, 130, 110, 100, appearance);
+
+  ctx.font = "bold 16px Arial";
+  ctx.fillStyle = "#f43f5e";
+  ctx.textAlign = "center";
+  ctx.fillText("⚔️ COMBATE ⚔️", 350, 25);
+  ctx.textAlign = "left";
 
   ctx.fillStyle = "rgba(15, 15, 35, 0.95)";
   ctx.strokeStyle = "#6366f1";
   ctx.lineWidth = 3;
-  drawRoundedRect(ctx, 15, 305, 570, 60, 12);
+  drawRoundedRect(ctx, 20, 360, 660, 75, 12);
   ctx.fill();
   ctx.stroke();
 
-  ctx.font = "15px Arial";
+  ctx.font = "16px Arial";
   ctx.fillStyle = "#e2e8f0";
   
   const text = battleText || "Prepare-se para a batalha!";
-  const maxWidth = 550;
+  const maxWidth = 630;
   const words = text.split(" ");
   let line = "";
-  let y = 330;
+  let y = 390;
   
   for (let i = 0; i < words.length; i++) {
     const testLine = line + words[i] + " ";
     const metrics = ctx.measureText(testLine);
     if (metrics.width > maxWidth && i > 0) {
-      ctx.fillText(line.trim(), 30, y);
+      ctx.fillText(line.trim(), 35, y);
       line = words[i] + " ";
-      y += 20;
-      if (y > 355) break;
+      y += 22;
+      if (y > 420) break;
     } else {
       line = testLine;
     }
   }
-  if (y <= 355) {
-    ctx.fillText(line.trim(), 30, y);
+  if (y <= 420) {
+    ctx.fillText(line.trim(), 35, y);
   }
-
-  ctx.font = "bold 14px Arial";
-  ctx.fillStyle = "#f43f5e";
-  ctx.fillText("⚔️ BATALHA", 270, 15);
 
   const fileName = `battle_${Date.now()}.png`;
   const filePath = path.join(BATTLE_DIR, fileName);
