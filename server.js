@@ -636,7 +636,8 @@ function getDashboardHTML(user, token) {
             .no-servers p { color: #6b6b80; font-size: 0.9rem; }
             
             @media (max-width: 768px) {
-                .sidebar { width: 100%; height: auto; position: relative; padding: 0; }
+                body { flex-direction: column; min-height: auto; }
+                .sidebar { width: 100%; height: auto; position: relative; padding: 0; min-height: auto; }
                 .sidebar-header { padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; }
                 .sidebar-logo { font-size: 1.2rem; }
                 .sidebar-subtitle { display: none; }
@@ -646,12 +647,12 @@ function getDashboardHTML(user, token) {
                 .nav-item { padding: 0.75rem 1rem; border-left: none; flex: 1; justify-content: center; text-align: center; white-space: nowrap; font-size: 0.85rem; }
                 .nav-item .nav-icon { display: none; }
                 .logout-btn { display: none; }
-                .main-content { margin-left: 0; }
-                body { flex-direction: column; }
+                .main-content { margin-left: 0; min-height: auto; }
                 .config-grid { grid-template-columns: 1fr; }
-                .top-bar { padding: 1rem; }
-                .content { padding: 1rem; }
+                .top-bar { padding: 0.75rem 1rem; }
+                .content { padding: 0.75rem; }
                 .server-card { min-width: 280px; max-width: 280px; }
+                .daily-page { min-height: auto; padding: 2rem 0; }
             }
             .mobile-logout { display: none; }
         </style>
