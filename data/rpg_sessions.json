@@ -68,9 +68,41 @@
       {
         "role": "assistant",
         "content": "Você decide explorar a área ao redor da caverna, movendo-se com cautela e mantendo os sentidos alerta. A vegetação é densa, mas você consegue notar algumas flores místicas que brilham suavemente sob a luz da lua. Ao se aproximar, percebe que elas têm um aroma doce e envolvente, e podem ter propriedades mágicas valiosas. Enquanto você examina as flores, ouve um leve roçar de folhas atrás de você.\n\nAntes que você possa se virar, uma figura encapuzada emerge das sombras. É um elfo, com olhos penetrantes e uma expressão de curiosidade. Ele segura um arco e uma flecha, mas não parece hostil. \"Você não deveria estar aqui, humano\", ele diz, sua voz suave, mas firme. \"A Floresta Sombria guarda segredos que não são para os fracos.\"\n\nVocê tem a oportunidade de responder ou agir:\n\n1. Tentar convencer o elfo a ajudá-lo em sua jornada.\n2. Perguntar sobre as flores e suas propriedades mágicas.\n3. Preparar um feitiço de proteção em caso de ataque.\n\nEscolha sua ação:"
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você ignora a figura do elfo por enquanto e decide continuar sua exploração pela área ao redor da caverna. Suas pernas se movem com agilidade, e você se afasta da presença ameaçadora do elfo, observando o chão coberto de folhas e raízes. Enquanto avança, encontra uma pequena fonte de água cristalina, onde a luz da lua reflete nas superfícies, criando um espetáculo mágico.\n\nÀ beira da fonte, você percebe um brilho intenso abaixo da água. Ao se aproximar, descobre uma pedra preciosa, provavelmente um safira, que parece pulsar com uma energia arcana. Essa descoberta pode ser crucial para sua jornada e talvez até ajude em suas magias. Contudo, ao estender a mão para pegá-la, você nota que o elfo está se aproximando novamente, agora mais curioso que hostil.\n\nCom a pedra nas mãos, você deve decidir seu próximo passo:\n\n1. Tentar negociar a pedra preciosa com o elfo.\n2. Colocar a pedra na mochila e continuar explorando.\n3. Usar um feitiço para investigar a energia da pedra.\n\nEscolha sua ação:"
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você decide ignorar a presença do elfo e continuar sua exploração ao redor da fonte. A curiosidade o guia e você se afasta da água, adentrando mais na floresta. As árvores são altas e imponentes, e a vegetação é vibrante, mas o ambiente se torna mais escuro e denso.\n\nConforme avança, você encontra vestígios de uma antiga construção em ruínas, coberta por musgos e trepadeiras. Estrondos distantes ecoam, indicando que algo grande se movimenta nas proximidades. As ruínas podem conter segredos perdidos ou tesouros, mas a sensação de estar sendo observado aumenta.\n\nVocê deve agora decidir como proceder:\n\n1. Explorar as ruínas em busca de tesouros.\n2. Voltar para a fonte e conversar com o elfo.\n3. Preparar um feitiço de invisibilidade para investigar sem ser notado.\n\nEscolha sua ação:"
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você avança em direção às ruínas, sentindo a excitação da descoberta. As pedras estão desgastadas pelo tempo, mas símbolos arcanos ainda são visíveis nas paredes. Ao entrar, você nota um altar no centro, coberto de poeira e teias de aranha, e um brilho suave em uma das paredes atrai sua atenção.\n\nEnquanto você examina o altar, uma sombra se move rapidamente entre as colunas. De repente, um goblin aparece, brandindo uma pequena faca e gritando. \"O que você está fazendo aqui, mago?\" ele desafia, preparando-se para atacar.\n\nVocê está em combate! \n\n1. Lançar um feitiço de fogo.\n2. Usar magia de atordoamento.\n3. Tentar negociar com o goblin.\n\nEscolha sua ação:"
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você ignora o goblin e decide continuar explorando as ruínas, focando nos mistérios que elas possam esconder. Enquanto avança, você descobre um corredor estreito que leva a uma sala secreta. A sala está repleta de artefatos antigos, livros empoeirados e um globo luminoso flutuando no centro.\n\nO globo emite uma luz suave e parece pulsar com um poder mágico. Você sente a energia arcana ao seu redor, sugerindo que este pode ser um local de grande importância. Contudo, o goblin, furioso por você ignorá-lo, se aproxima novamente, pronto para o combate.\n\nVocê está em combate!\n\n1. Lançar um feitiço de gelo.\n2. Usar um feitiço de proteção.\n3. Tentar desviar e fugir para a sala secreta.\n\nEscolha sua ação:"
       }
     ],
-    "currentScene": "Você decide explorar a área ao redor da caverna, movendo-se com cautela e mantendo os sentidos alerta. A vegetação é densa, mas você consegue notar algumas flores místicas que brilham suavemente sob a luz da lua. Ao se aproximar, percebe que elas têm um aroma doce e envolvente, e podem ter propriedades mágicas valiosas. Enquanto você examina as flores, ouve um leve roçar de folhas atrás de você.\n\nAntes que você possa se virar, uma figura encapuzada emerge das sombras. É um elfo, com olhos penetrantes e uma expressão de curiosidade. Ele segura um arco e uma flecha, mas não parece hostil. \"Você não deveria estar aqui, humano\", ele diz, sua voz suave, mas firme. \"A Floresta Sombria guarda segredos que não são para os fracos.\"\n\nVocê tem a oportunidade de responder ou agir:\n\n1. Tentar convencer o elfo a ajudá-lo em sua jornada.\n2. Perguntar sobre as flores e suas propriedades mágicas.\n3. Preparar um feitiço de proteção em caso de ataque.\n\nEscolha sua ação:",
+    "currentScene": "Você ignora o goblin e decide continuar explorando as ruínas, focando nos mistérios que elas possam esconder. Enquanto avança, você descobre um corredor estreito que leva a uma sala secreta. A sala está repleta de artefatos antigos, livros empoeirados e um globo luminoso flutuando no centro.\n\nO globo emite uma luz suave e parece pulsar com um poder mágico. Você sente a energia arcana ao seu redor, sugerindo que este pode ser um local de grande importância. Contudo, o goblin, furioso por você ignorá-lo, se aproxima novamente, pronto para o combate.\n\nVocê está em combate!\n\n1. Lançar um feitiço de gelo.\n2. Usar um feitiço de proteção.\n3. Tentar desviar e fugir para a sala secreta.\n\nEscolha sua ação:",
     "createdAt": 1767116897643,
     "lastChoices": [
       "Continuar explorando",
@@ -83,7 +115,6 @@
       "maxHp": 30,
       "level": 2
     },
-    "paused": true,
-    "pausedAt": 1767122297435
+    "paused": false
   }
 }

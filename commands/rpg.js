@@ -254,37 +254,15 @@ module.exports = {
     if (subcommand === "iniciar") {
       const existingSession = getSession(userId);
       
-      if (existingSession && existingSession.paused) {
-        const session = resumeSession(userId);
-        const char = session.character;
-        
-        const embed = new EmbedBuilder()
-          .setTitle("🎮 Aventura Retomada!")
-          .setDescription(`**${char.name}** acordou e está pronto para continuar em **${session.scenario.name}**!`)
-          .addFields(
-            { name: "Status", value: `❤️ HP: ${char.hp}/${char.maxHp} | ⭐ Nv: ${char.level} | 💰 ${char.gold}` }
-          )
-          .setColor(0x10b981);
-        
-        const sceneEmbed = new EmbedBuilder()
-          .setTitle("📜 Continuando...")
-          .setDescription(session.currentScene || "Sua aventura continua...")
-          .setColor(0x3b82f6);
-        
-        const choices = session.lastChoices || ["Explorar", "Descansar", "Investigar"];
-        const components = createChoiceButtons(choices, userId);
-        
-        return interaction.reply({ embeds: [embed, sceneEmbed], components });
-      }
-      
       if (existingSession) {
         const char = existingSession.character;
+        const isPaused = existingSession.paused;
         return interaction.reply({
           embeds: [
             new EmbedBuilder()
-              .setTitle("⚠️ Aventura em Andamento")
-              .setDescription(`Você já tem **${char.name}** explorando **${existingSession.scenario.name}**!\n\nUse os botões para continuar ou \`/rpg encerrar\` para deletar.`)
-              .setColor(0xf59e0b)
+              .setTitle(isPaused ? "💾 Aventura Pausada" : "⚠️ Aventura em Andamento")
+              .setDescription(`Você já tem **${char.name}** em **${existingSession.scenario.name}**!\n\n${isPaused ? "Use `/rpg continuar` para retomar." : "Use os botões para continuar."}\nOu use \`/rpg encerrar\` para deletar.`)
+              .setColor(isPaused ? 0x10b981 : 0xf59e0b)
           ],
           ephemeral: true
         });
