@@ -398,6 +398,113 @@ app.get("/api/balance", authMiddleware, (req, res) => {
   }
 });
 
+// ================= COMANDOS =================
+app.get("/commands", (req, res) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Comandos - Denoxis</title>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <style>
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #0f0f23 0%, #1a1a35 50%, #0f0f23 100%); color: white; min-height: 100vh; padding: 2rem; }
+            .container { max-width: 900px; margin: 0 auto; }
+            .header { text-align: center; margin-bottom: 3rem; }
+            .logo { font-size: 2rem; font-weight: 700; background: linear-gradient(135deg, #5865f2, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+            .subtitle { color: #8080a0; margin-top: 0.5rem; }
+            .category { margin-bottom: 2rem; }
+            .category-title { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 600; color: #5865f2; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid rgba(88, 101, 242, 0.3); }
+            .category-icon { font-size: 1.3rem; }
+            .commands-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+            .command-card { background: rgba(30, 30, 60, 0.6); border-radius: 12px; padding: 1rem; border: 1px solid rgba(255,255,255,0.05); transition: all 0.2s; }
+            .command-card:hover { border-color: rgba(88, 101, 242, 0.3); transform: translateY(-2px); }
+            .command-name { font-weight: 600; color: #10b981; margin-bottom: 4px; }
+            .command-desc { font-size: 0.85rem; color: #a0a0b0; }
+            .back-btn { display: inline-flex; align-items: center; gap: 8px; color: #5865f2; text-decoration: none; margin-bottom: 2rem; font-size: 0.9rem; }
+            .back-btn:hover { text-decoration: underline; }
+            @media (max-width: 600px) { body { padding: 1rem; } .commands-grid { grid-template-columns: 1fr; } }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <a href="/" class="back-btn">&#8592; Voltar ao Dashboard</a>
+            <div class="header">
+                <div class="logo">DENOXIS</div>
+                <div class="subtitle">Lista de Comandos</div>
+            </div>
+            
+            <div class="category">
+                <div class="category-title"><span class="category-icon">&#128172;</span> Atendimento Emocional</div>
+                <div class="commands-grid">
+                    <div class="command-card">
+                        <div class="command-name">/atendimento</div>
+                        <div class="command-desc">Abre um ticket privado para conversar com o suporte emocional</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/fechar</div>
+                        <div class="command-desc">Fecha o ticket de atendimento atual</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="category">
+                <div class="category-title"><span class="category-icon">&#128176;</span> Economia</div>
+                <div class="commands-grid">
+                    <div class="command-card">
+                        <div class="command-name">/saldo</div>
+                        <div class="command-desc">Veja quanto Noxis você tem na carteira</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/trabalhar</div>
+                        <div class="command-desc">Trabalhe para ganhar Noxis</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/pagar</div>
+                        <div class="command-desc">Transfira Noxis para outro usuário</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/roubar</div>
+                        <div class="command-desc">Tente roubar Noxis de outro usuário</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="category">
+                <div class="category-title"><span class="category-icon">&#11088;</span> XP e Níveis</div>
+                <div class="commands-grid">
+                    <div class="command-card">
+                        <div class="command-name">/rank</div>
+                        <div class="command-desc">Veja seu nível, XP e posição no ranking</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/top</div>
+                        <div class="command-desc">Veja o ranking dos membros com mais XP</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="category">
+                <div class="category-title"><span class="category-icon">&#128736;</span> Utilidades</div>
+                <div class="commands-grid">
+                    <div class="command-card">
+                        <div class="command-name">/ajuda</div>
+                        <div class="command-desc">Mostra a lista de comandos disponíveis</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/ping</div>
+                        <div class="command-desc">Verifica a latência do bot</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
+  `);
+});
+
 // ================= LOGOUT =================
 app.get("/logout", (req, res) => {
   const token = req.query.token;
