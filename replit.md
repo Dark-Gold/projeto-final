@@ -16,17 +16,34 @@ Preferred communication style: Simple, everyday language.
 - The bot uses a Collection-based command handler pattern standard for discord.js bots
 
 ### AI Integration
-- **OpenAI API** (GPT-4o-mini model) powers the emotional support assistant
-- Two AI utilities exist:
+- **OpenAI API** (GPT-4o-mini model) powers multiple AI features
+- AI utilities:
   - `aiPsychologist.js` - Handles conversational responses with a psychologist-like persona
   - `emotionalSummary.js` - Generates objective emotional analysis summaries for staff
+  - `toxicityDetector.js` - Analyzes messages for toxic content (score 0-100, categories)
+  - `contentFilter.js` - Detects inappropriate content (sexual, violence, drugs, spam, gore, illegal)
+  - `roleplayAI.js` - Chat with fictional characters (10 characters: Naruto, Goku, Luffy, Pikachu, etc)
+  - `storyGenerator.js` - Generates creative stories with 8 genres and 3 length options
+  - `rpgMaster.js` - Interactive RPG adventures with HP/gold/XP/inventory system
 - The AI has strict safety guardrails: no diagnoses, crisis escalation protocols, and professional help referrals
+
+### AI Commands
+- `/roleplay chat` - Converse with 10 fictional characters (Naruto, Goku, Luffy, Pikachu, Vegeta, Sakura, Batman, Homem-Aranha, Wednesday, Elsa)
+- `/roleplay lista` - View available characters
+- `/roleplay limpar` - Clear conversation history with a character
+- `/historia` - Generate AI stories with customizable theme, genre (8 options), and length
+- `/rpg iniciar` - Start interactive RPG adventure with 5 scenarios and 6 character classes
+- `/rpg acao` - Take actions in your adventure
+- `/rpg status` - View character stats (HP, level, XP, gold, inventory)
+- `/rpg encerrar` - End current adventure
 
 ### Data Persistence
 - **JSON file-based storage** for all persistent data:
   - `economy.json` - User balances and daily reward timestamps
   - `xp.json` / `levels.json` - Per-server XP and level data
   - `config.json` - Bot configuration and feature toggles
+  - `profiles.json` - User profile customization (color, bio, banner)
+  - `data/rpg_sessions.json` - Active RPG adventure sessions
 - Each JSON file has dedicated helper modules (`economy.js`, `levels.js`) with CRUD operations
 
 ### Ticket System
@@ -46,6 +63,7 @@ Preferred communication style: Simple, everyday language.
   - **Atendimento Emocional** - Ticket system settings, auto-close time, log channel, custom ticket message
   - **Boas-vindas e Despedida** - Welcome/goodbye messages with variables ({user}, {username}, {server}, {memberCount})
   - **Moderação** - Anti-link, anti-spam (configurable limit), anti-palavrões, mod logs
+  - **Moderação com IA** - Detector de toxicidade, filtro de conteúdo inapropriado (ambos via OpenAI)
   - **Auto-Role** - Automatic role assignment on member join
   - **Economia** - Toggle, work min/max values, work cooldown, rob success chance
   - **XP e Níveis** - Level up channel, XP per message, XP multiplier, level notifications, custom level up message

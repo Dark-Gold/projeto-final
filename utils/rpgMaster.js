@@ -85,7 +85,7 @@ async function startAdventure(userId, characterName, classId, scenarioId) {
   };
 
   const session = {
-    odId: oderId,
+    oderId: userId,
     character,
     scenario,
     history: [],
