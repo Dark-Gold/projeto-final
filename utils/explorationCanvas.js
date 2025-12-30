@@ -783,6 +783,283 @@ function drawSceneLabel(ctx, width, height, name, theme) {
   ctx.fillText(name, 25, height - 27);
 }
 
+function detectSceneType(sceneText) {
+  if (!sceneText) return "default";
+  const text = sceneText.toLowerCase();
+  
+  if (text.includes("caverna") || text.includes("gruta") || text.includes("subterr")) return "cave";
+  if (text.includes("clareira") || text.includes("acampamento") || text.includes("fogueira")) return "clearing";
+  if (text.includes("vila") || text.includes("aldeia") || text.includes("taverna")) return "village";
+  if (text.includes("castelo") || text.includes("fortaleza") || text.includes("torre")) return "castle";
+  if (text.includes("floresta") || text.includes("árvore") || text.includes("bosque")) return "forest";
+  if (text.includes("montanha") || text.includes("pico") || text.includes("rochedo")) return "mountain";
+  if (text.includes("rio") || text.includes("lago") || text.includes("água")) return "river";
+  if (text.includes("ruína") || text.includes("templo") || text.includes("abandonad")) return "ruins";
+  if (text.includes("caminho") || text.includes("estrada") || text.includes("trilha")) return "path";
+  
+  return "default";
+}
+
+function drawCave(ctx, width, height, theme) {
+  ctx.fillStyle = "#0a0808";
+  ctx.fillRect(0, 0, width, height);
+  
+  const caveGrad = ctx.createRadialGradient(width * 0.5, height * 0.4, 50, width * 0.5, height * 0.4, 350);
+  caveGrad.addColorStop(0, "#2a2520");
+  caveGrad.addColorStop(0.5, "#151210");
+  caveGrad.addColorStop(1, "#050404");
+  ctx.fillStyle = caveGrad;
+  ctx.fillRect(0, 0, width, height);
+  
+  ctx.fillStyle = "#0a0808";
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  for (let x = 0; x <= width; x += 30) {
+    const y = 30 + Math.sin(x * 0.02) * 40 + Math.random() * 30;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(width, 0);
+  ctx.closePath();
+  ctx.fill();
+  
+  ctx.beginPath();
+  ctx.moveTo(0, height);
+  for (let x = 0; x <= width; x += 30) {
+    const y = height - 50 - Math.sin(x * 0.015) * 30 - Math.random() * 20;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(width, height);
+  ctx.closePath();
+  ctx.fill();
+  
+  for (let i = 0; i < 8; i++) {
+    const sx = 50 + (i / 8) * (width - 100);
+    const sHeight = 30 + Math.random() * 60;
+    ctx.fillStyle = "#151210";
+    ctx.beginPath();
+    ctx.moveTo(sx, 0);
+    ctx.lineTo(sx - 15, sHeight);
+    ctx.lineTo(sx + 15, sHeight);
+    ctx.closePath();
+    ctx.fill();
+  }
+  
+  for (let i = 0; i < 6; i++) {
+    const sx = 80 + (i / 6) * (width - 160);
+    const sHeight = 25 + Math.random() * 50;
+    ctx.fillStyle = "#151210";
+    ctx.beginPath();
+    ctx.moveTo(sx, height);
+    ctx.lineTo(sx - 12, height - sHeight);
+    ctx.lineTo(sx + 12, height - sHeight);
+    ctx.closePath();
+    ctx.fill();
+  }
+  
+  for (let i = 0; i < 5; i++) {
+    const cx = 150 + Math.random() * (width - 300);
+    const cy = 120 + Math.random() * (height - 240);
+    const cr = 3 + Math.random() * 8;
+    
+    ctx.fillStyle = `rgba(100, 200, 255, ${0.3 + Math.random() * 0.4})`;
+    ctx.shadowColor = "#66ccff";
+    ctx.shadowBlur = 20;
+    ctx.beginPath();
+    ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+  
+  const torchX = width * 0.7;
+  const torchY = height * 0.35;
+  
+  const fireGrad = ctx.createRadialGradient(torchX, torchY, 0, torchX, torchY, 100);
+  fireGrad.addColorStop(0, "rgba(255, 150, 50, 0.4)");
+  fireGrad.addColorStop(0.5, "rgba(255, 100, 30, 0.15)");
+  fireGrad.addColorStop(1, "rgba(255, 50, 0, 0)");
+  ctx.fillStyle = fireGrad;
+  ctx.beginPath();
+  ctx.arc(torchX, torchY, 100, 0, Math.PI * 2);
+  ctx.fill();
+  
+  ctx.fillStyle = "#ff8030";
+  ctx.shadowColor = "#ff6600";
+  ctx.shadowBlur = 30;
+  ctx.beginPath();
+  ctx.arc(torchX, torchY, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+}
+
+function drawClearing(ctx, width, height, theme) {
+  drawDetailedSky(ctx, width, height, theme);
+  drawClouds(ctx, width, height, theme);
+  drawDetailedMoon(ctx, width * 0.75, height * 0.12, 25, theme);
+  
+  const horizonY = height * 0.5;
+  
+  ctx.fillStyle = "#1a2a1a";
+  ctx.beginPath();
+  ctx.ellipse(width * 0.5, horizonY + 50, width * 0.4, 80, 0, 0, Math.PI * 2);
+  ctx.fill();
+  
+  const clearingGrad = ctx.createRadialGradient(width * 0.5, horizonY + 50, 0, width * 0.5, horizonY + 50, width * 0.35);
+  clearingGrad.addColorStop(0, "#2a3a2a");
+  clearingGrad.addColorStop(0.7, "#1a2a1a");
+  clearingGrad.addColorStop(1, "#0d1f0d");
+  ctx.fillStyle = clearingGrad;
+  ctx.beginPath();
+  ctx.ellipse(width * 0.5, horizonY + 50, width * 0.35, 60, 0, 0, Math.PI * 2);
+  ctx.fill();
+  
+  for (let angle = 0; angle < Math.PI * 2; angle += 0.3) {
+    const dist = width * 0.38 + Math.random() * 30;
+    const tx = width * 0.5 + Math.cos(angle) * dist;
+    const ty = horizonY + 50 + Math.sin(angle) * 40;
+    const th = 80 + Math.random() * 60;
+    
+    drawDetailedTree(ctx, tx, ty, th, Math.random());
+  }
+  
+  const fireX = width * 0.5;
+  const fireY = horizonY + 40;
+  
+  const fireGlow = ctx.createRadialGradient(fireX, fireY, 0, fireX, fireY, 120);
+  fireGlow.addColorStop(0, "rgba(255, 150, 50, 0.4)");
+  fireGlow.addColorStop(0.5, "rgba(255, 100, 30, 0.2)");
+  fireGlow.addColorStop(1, "rgba(255, 50, 0, 0)");
+  ctx.fillStyle = fireGlow;
+  ctx.beginPath();
+  ctx.arc(fireX, fireY, 120, 0, Math.PI * 2);
+  ctx.fill();
+  
+  for (let i = 0; i < 8; i++) {
+    const angle = (i / 8) * Math.PI * 2;
+    const lx = fireX + Math.cos(angle) * 25;
+    const ly = fireY + Math.sin(angle) * 10;
+    ctx.fillStyle = "#3a2a1a";
+    ctx.fillRect(lx - 3, ly - 2, 12, 4);
+  }
+  
+  ctx.fillStyle = "#ff6030";
+  ctx.shadowColor = "#ff4400";
+  ctx.shadowBlur = 40;
+  for (let i = 0; i < 5; i++) {
+    const fx = fireX - 8 + Math.random() * 16;
+    const fy = fireY - 5 - Math.random() * 25;
+    const fs = 4 + Math.random() * 6;
+    ctx.beginPath();
+    ctx.arc(fx, fy, fs, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+  
+  for (let i = 0; i < 20; i++) {
+    const ex = fireX - 30 + Math.random() * 60;
+    const ey = fireY - 30 - Math.random() * 80;
+    const es = 1 + Math.random() * 2;
+    
+    ctx.fillStyle = `rgba(255, ${150 + Math.random() * 100}, 50, ${0.5 + Math.random() * 0.5})`;
+    ctx.beginPath();
+    ctx.arc(ex, ey, es, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  
+  drawGround(ctx, width, height, horizonY + 100, theme);
+}
+
+function drawVillage(ctx, width, height, theme) {
+  drawDetailedSky(ctx, width, height, theme);
+  drawClouds(ctx, width, height, theme);
+  drawDetailedMoon(ctx, width * 0.8, height * 0.1, 25, theme);
+  
+  const horizonY = height * 0.55;
+  drawMountainRange(ctx, width, horizonY, 2, theme);
+  drawGround(ctx, width, height, horizonY, theme);
+  drawPath(ctx, width, height, horizonY);
+  
+  const houses = [
+    { x: width * 0.2, w: 70, h: 50 },
+    { x: width * 0.4, w: 80, h: 60 },
+    { x: width * 0.6, w: 65, h: 45 },
+    { x: width * 0.8, w: 75, h: 55 }
+  ];
+  
+  houses.forEach(house => {
+    const hx = house.x;
+    const hy = horizonY;
+    
+    ctx.fillStyle = "#3a3020";
+    ctx.fillRect(hx - house.w / 2, hy - house.h, house.w, house.h);
+    
+    ctx.fillStyle = "#4a3525";
+    ctx.beginPath();
+    ctx.moveTo(hx - house.w / 2 - 10, hy - house.h);
+    ctx.lineTo(hx, hy - house.h - 35);
+    ctx.lineTo(hx + house.w / 2 + 10, hy - house.h);
+    ctx.closePath();
+    ctx.fill();
+    
+    ctx.fillStyle = "#5a4a30";
+    ctx.fillRect(hx - 8, hy - 30, 16, 30);
+    
+    ctx.fillStyle = "rgba(255, 200, 100, 0.6)";
+    ctx.fillRect(hx - house.w / 2 + 10, hy - house.h + 15, 12, 15);
+    ctx.fillRect(hx + house.w / 2 - 22, hy - house.h + 15, 12, 15);
+  });
+  
+  drawForestLayer(ctx, width, horizonY + 20, 4, 60, 100, 0.8);
+  drawAtmosphericFog(ctx, width, height, horizonY, theme);
+  drawFireflies(ctx, width, height, horizonY, theme);
+}
+
+function drawRiver(ctx, width, height, theme) {
+  drawDetailedSky(ctx, width, height, theme);
+  drawClouds(ctx, width, height, theme);
+  drawDetailedMoon(ctx, width * 0.75, height * 0.12, 25, theme);
+  
+  const horizonY = height * 0.5;
+  drawMountainRange(ctx, width, horizonY, 1, theme);
+  drawForestLayer(ctx, width, horizonY - 10, 10, 40, 70, 0.5);
+  
+  const riverGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+  riverGrad.addColorStop(0, "#1a4a6a");
+  riverGrad.addColorStop(0.5, "#0d3a54");
+  riverGrad.addColorStop(1, "#062a3d");
+  ctx.fillStyle = riverGrad;
+  
+  ctx.beginPath();
+  ctx.moveTo(0, horizonY + 30);
+  ctx.quadraticCurveTo(width * 0.3, horizonY, width * 0.5, horizonY + 40);
+  ctx.quadraticCurveTo(width * 0.7, horizonY + 80, width, horizonY + 20);
+  ctx.lineTo(width, height);
+  ctx.lineTo(0, height);
+  ctx.closePath();
+  ctx.fill();
+  
+  for (let i = 0; i < 10; i++) {
+    const y = horizonY + 30 + i * 20;
+    ctx.strokeStyle = `rgba(200, 230, 255, ${0.2 - i * 0.015})`;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let x = 0; x <= width; x += 5) {
+      const wy = y + Math.sin((x + i * 30) * 0.02) * 5;
+      if (x === 0) ctx.moveTo(x, wy);
+      else ctx.lineTo(x, wy);
+    }
+    ctx.stroke();
+  }
+  
+  const reflectGrad = ctx.createLinearGradient(width * 0.75, horizonY + 30, width * 0.75, height);
+  reflectGrad.addColorStop(0, "rgba(255, 255, 200, 0.15)");
+  reflectGrad.addColorStop(1, "rgba(255, 255, 200, 0)");
+  ctx.fillStyle = reflectGrad;
+  ctx.fillRect(width * 0.7, horizonY + 30, 80, height - horizonY - 30);
+  
+  drawForestLayer(ctx, width, horizonY + 20, 5, 80, 120, 1);
+  drawAtmosphericFog(ctx, width, height, horizonY, theme);
+}
+
 async function generateExplorationImage(session) {
   const width = 900;
   const height = 400;
@@ -801,25 +1078,96 @@ async function generateExplorationImage(session) {
   const theme = SCENARIO_THEMES[scenarioKey];
   const horizonY = height * 0.55;
   
-  drawDetailedSky(ctx, width, height, theme);
+  const sceneType = detectSceneType(session.currentScene);
   
-  switch (scenarioKey) {
-    case "medieval":
-      drawClouds(ctx, width, height, theme);
-      drawDetailedMoon(ctx, width * 0.78, height * 0.12, 28, theme);
-      drawLightRays(ctx, width, height, theme);
-      drawMountainRange(ctx, width, horizonY, 0, theme);
-      drawMountainRange(ctx, width, horizonY, 1, theme);
-      drawMountainRange(ctx, width, horizonY, 2, theme);
-      drawForestLayer(ctx, width, horizonY - 20, 12, 50, 80, 0.4);
-      drawDetailedCastle(ctx, width * 0.5, horizonY, theme);
-      drawForestLayer(ctx, width, horizonY, 8, 70, 110, 0.7);
-      drawGround(ctx, width, height, horizonY, theme);
-      drawPath(ctx, width, height, horizonY);
-      drawForestLayer(ctx, width, horizonY + 30, 6, 90, 140, 1);
-      drawAtmosphericFog(ctx, width, height, horizonY, theme);
-      drawFireflies(ctx, width, height, horizonY, theme);
-      break;
+  if (scenarioKey === "medieval") {
+    switch (sceneType) {
+      case "cave":
+        drawCave(ctx, width, height, theme);
+        drawVignette(ctx, width, height);
+        drawSceneLabel(ctx, width, height, "Caverna Misteriosa", theme);
+        break;
+        
+      case "clearing":
+        drawClearing(ctx, width, height, theme);
+        drawVignette(ctx, width, height);
+        drawSceneLabel(ctx, width, height, "Clareira na Floresta", theme);
+        break;
+        
+      case "village":
+        drawVillage(ctx, width, height, theme);
+        drawVignette(ctx, width, height);
+        drawSceneLabel(ctx, width, height, "Vila Pacífica", theme);
+        break;
+        
+      case "river":
+        drawRiver(ctx, width, height, theme);
+        drawVignette(ctx, width, height);
+        drawSceneLabel(ctx, width, height, "Margens do Rio", theme);
+        break;
+        
+      case "forest":
+        drawDetailedSky(ctx, width, height, theme);
+        drawClouds(ctx, width, height, theme);
+        drawDetailedMoon(ctx, width * 0.78, height * 0.12, 28, theme);
+        drawForestLayer(ctx, width, horizonY - 40, 15, 60, 100, 0.4);
+        drawForestLayer(ctx, width, horizonY - 10, 12, 80, 130, 0.6);
+        drawGround(ctx, width, height, horizonY, theme);
+        drawPath(ctx, width, height, horizonY);
+        drawForestLayer(ctx, width, horizonY + 20, 8, 100, 160, 0.9);
+        drawAtmosphericFog(ctx, width, height, horizonY, theme);
+        drawFireflies(ctx, width, height, horizonY, theme);
+        drawVignette(ctx, width, height);
+        drawSceneLabel(ctx, width, height, "Floresta Densa", theme);
+        break;
+        
+      case "mountain":
+        drawDetailedSky(ctx, width, height, theme);
+        drawClouds(ctx, width, height, theme);
+        drawDetailedMoon(ctx, width * 0.78, height * 0.12, 28, theme);
+        drawMountainRange(ctx, width, horizonY, 0, theme);
+        drawMountainRange(ctx, width, horizonY, 1, theme);
+        drawMountainRange(ctx, width, horizonY, 2, theme);
+        drawGround(ctx, width, height, horizonY, theme);
+        drawAtmosphericFog(ctx, width, height, horizonY, theme);
+        drawVignette(ctx, width, height);
+        drawSceneLabel(ctx, width, height, "Montanhas Geladas", theme);
+        break;
+        
+      case "ruins":
+        drawDetailedSky(ctx, width, height, theme);
+        drawMountainRange(ctx, width, horizonY, 2, theme);
+        drawRuinsDetailed(ctx, width, height, horizonY, theme);
+        drawGround(ctx, width, height, horizonY, theme);
+        drawAtmosphericFog(ctx, width, height, horizonY, theme);
+        drawFireflies(ctx, width, height, horizonY, theme);
+        drawVignette(ctx, width, height);
+        drawSceneLabel(ctx, width, height, "Ruínas Antigas", theme);
+        break;
+        
+      default:
+        drawDetailedSky(ctx, width, height, theme);
+        drawClouds(ctx, width, height, theme);
+        drawDetailedMoon(ctx, width * 0.78, height * 0.12, 28, theme);
+        drawLightRays(ctx, width, height, theme);
+        drawMountainRange(ctx, width, horizonY, 0, theme);
+        drawMountainRange(ctx, width, horizonY, 1, theme);
+        drawMountainRange(ctx, width, horizonY, 2, theme);
+        drawForestLayer(ctx, width, horizonY - 20, 12, 50, 80, 0.4);
+        drawDetailedCastle(ctx, width * 0.5, horizonY, theme);
+        drawForestLayer(ctx, width, horizonY, 8, 70, 110, 0.7);
+        drawGround(ctx, width, height, horizonY, theme);
+        drawPath(ctx, width, height, horizonY);
+        drawForestLayer(ctx, width, horizonY + 30, 6, 90, 140, 1);
+        drawAtmosphericFog(ctx, width, height, horizonY, theme);
+        drawFireflies(ctx, width, height, horizonY, theme);
+        drawVignette(ctx, width, height);
+        drawSceneLabel(ctx, width, height, session.scenario?.name || "Aventura", theme);
+    }
+  } else {
+    drawDetailedSky(ctx, width, height, theme);
+    
+    switch (scenarioKey) {
       
     case "espacial":
       drawNebula(ctx, width, height, theme);
@@ -848,10 +1196,11 @@ async function generateExplorationImage(session) {
       drawDetailedShip(ctx, width * 0.35, horizonY + 40, theme);
       drawAtmosphericFog(ctx, width, height, horizonY, theme);
       break;
+    }
+    
+    drawVignette(ctx, width, height);
+    drawSceneLabel(ctx, width, height, session.scenario?.name || "Aventura", theme);
   }
-  
-  drawVignette(ctx, width, height);
-  drawSceneLabel(ctx, width, height, session.scenario?.name || "Aventura", theme);
   
   const filename = `explore_${session.userId}_${Date.now()}.png`;
   const filepath = path.join(EXPLORE_DIR, filename);

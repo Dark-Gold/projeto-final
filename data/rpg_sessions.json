@@ -76,9 +76,33 @@
       {
         "role": "assistant",
         "content": "Você decide contornar a clareira dos goblins, evitando um confronto desnecessário. Enquanto avança, encontra um caminho estreito entre as árvores que leva a uma caverna escura. Um sussurro suave parece emanar de dentro da caverna, atraindo sua curiosidade."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você entra na caverna, a escuridão envolvendo você enquanto seus olhos se ajustam. O sussurro se torna mais claro e você percebe que é uma voz feminina, pedindo ajuda. Ao avançar, você vê uma elfa presa em uma armadilha, olhando para você com esperança."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "A elfa parece frágil, mas seu olhar é determinado. Você se aproxima cautelosamente, examinando a armadilha para encontrar uma maneira de libertá-la. Ao seu redor, a caverna está adornada com inscrições antigas que brilham levemente, sugerindo que há magia envolvida."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você decide ignorar a armadilha por enquanto e continuar explorando a caverna. À medida que avança, ouve o som de água correndo e, logo, encontra uma pequena fonte cristalina. A água parece ter um brilho mágico, e você sente uma leve energia ao seu redor."
       }
     ],
-    "currentScene": "Você decide contornar a clareira dos goblins, evitando um confronto desnecessário. Enquanto avança, encontra um caminho estreito entre as árvores que leva a uma caverna escura. Um sussurro suave parece emanar de dentro da caverna, atraindo sua curiosidade.",
+    "currentScene": "Você decide ignorar a armadilha por enquanto e continuar explorando a caverna. À medida que avança, ouve o som de água correndo e, logo, encontra uma pequena fonte cristalina. A água parece ter um brilho mágico, e você sente uma leve energia ao seu redor.",
     "createdAt": 1767125095198,
     "lastChoices": [
       "Continuar explorando",
@@ -86,7 +110,6 @@
       "Voltar"
     ],
     "currentEnemy": null,
-    "paused": true,
-    "pausedAt": 1767125341518
+    "paused": false
   }
 }
