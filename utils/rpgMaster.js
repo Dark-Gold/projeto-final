@@ -152,6 +152,12 @@ async function continueAdventure(userId, action) {
       session.history = session.history.slice(-20);
     }
 
+    if (result.enemy) {
+      session.currentEnemy = result.enemy;
+    } else if (result.inBattle === false) {
+      session.currentEnemy = null;
+    }
+
     sessions[userId] = session;
     saveSessions(sessions);
 
@@ -160,7 +166,9 @@ async function continueAdventure(userId, action) {
       scene: result.scene,
       choices: result.choices,
       character: session.character,
-      gameOver: session.character.hp <= 0
+      gameOver: session.character.hp <= 0,
+      inBattle: result.inBattle || false,
+      enemy: result.enemy || session.currentEnemy || null
     };
   } catch (error) {
     console.error("Erro na aventura:", error);
@@ -198,7 +206,9 @@ Formato da resposta (JSON):
   "hpChange": número (dano negativo, cura positivo, ou 0),
   "goldChange": número (ganho positivo, perda negativo, ou 0),
   "xpGain": número (XP ganho, ou 0),
-  "itemGained": "nome do item" ou null
+  "itemGained": "nome do item" ou null,
+  "inBattle": true/false (se está em combate),
+  "enemy": { "name": "nome do inimigo", "hp": número atual, "maxHp": número máximo, "level": nível } ou null
 }
 `;
 

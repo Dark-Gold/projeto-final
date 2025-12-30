@@ -1,5 +1,6 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require("discord.js");
 const { startAdventure, continueAdventure, getSession, endSession, SCENARIOS, CLASSES } = require("../utils/rpgMaster");
+const { generateBattleImage } = require("../utils/battleCanvas");
 const fs = require("fs");
 
 const CONFIG_FILE = "./config.json";
@@ -13,18 +14,18 @@ function loadConfig() {
   return {};
 }
 
-function createChoiceButtons(choices, userId) {
+function createChoiceButtons(choices, userId, inBattle = false) {
   const rows = [];
-  const buttons = choices.slice(0, 5).map((choice, i) => {
-    const label = choice.length > 80 ? choice.substring(0, 77) + "..." : choice;
+  const buttons = choices.slice(0, 4).map((choice, i) => {
+    const label = choice.length > 50 ? choice.substring(0, 47) + "..." : choice;
     return new ButtonBuilder()
       .setCustomId(`rpg_choice_${userId}_${i}`)
       .setLabel(`${i + 1}. ${label}`)
-      .setStyle(ButtonStyle.Primary);
+      .setStyle(inBattle ? ButtonStyle.Danger : ButtonStyle.Primary);
   });
   
-  for (let i = 0; i < buttons.length; i += 5) {
-    rows.push(new ActionRowBuilder().addComponents(buttons.slice(i, i + 5)));
+  if (buttons.length > 0) {
+    rows.push(new ActionRowBuilder().addComponents(buttons));
   }
   
   const actionRow = new ActionRowBuilder().addComponents(
@@ -35,11 +36,18 @@ function createChoiceButtons(choices, userId) {
     new ButtonBuilder()
       .setCustomId(`rpg_end_${userId}`)
       .setLabel("🚪 Encerrar")
-      .setStyle(ButtonStyle.Danger)
+      .setStyle(ButtonStyle.Secondary)
   );
   rows.push(actionRow);
   
   return rows;
+}
+
+function getClassKey(classObj) {
+  for (const [key, val] of Object.entries(CLASSES)) {
+    if (val.name === classObj.name) return key;
+  }
+  return "guerreiro";
 }
 
 module.exports = {
@@ -145,6 +153,14 @@ module.exports = {
         ? createChoiceButtons(result.choices, userId)
         : [];
 
+      const updatedSession = getSession(userId);
+      if (updatedSession) {
+        updatedSession.lastChoices = result.choices;
+        const sessions = JSON.parse(fs.readFileSync("./data/rpg_sessions.json", "utf8"));
+        sessions[userId] = updatedSession;
+        fs.writeFileSync("./data/rpg_sessions.json", JSON.stringify(sessions, null, 2));
+      }
+
       return interaction.editReply({ embeds: [statsEmbed, sceneEmbed], components });
     }
 
@@ -233,7 +249,8 @@ module.exports = {
       await interaction.update({
         content: `✅ Aventura de **${session.character.name}** foi encerrada.`,
         embeds: [],
-        components: []
+        components: [],
+        files: []
       });
       return;
     }
@@ -262,10 +279,54 @@ module.exports = {
           .setFooter({ text: "Use /rpg iniciar para uma nova aventura" });
 
         endSession(userId);
-        return interaction.editReply({ embeds: [gameOverEmbed], components: [] });
+        return interaction.editReply({ embeds: [gameOverEmbed], components: [], files: [] });
       }
 
       const char = result.character;
+      const inBattle = result.inBattle && result.enemy;
+
+      if (inBattle) {
+        try {
+          const battleImagePath = await generateBattleImage({
+            playerName: char.name,
+            playerClass: getClassKey(char.class),
+            playerHp: char.hp,
+            playerMaxHp: char.maxHp,
+            playerLevel: char.level,
+            enemyName: result.enemy.name,
+            enemyHp: result.enemy.hp,
+            enemyMaxHp: result.enemy.maxHp,
+            enemyLevel: result.enemy.level || 1,
+            battleText: result.scene.substring(0, 100)
+          });
+
+          const attachment = new AttachmentBuilder(battleImagePath, { name: "battle.png" });
+
+          const battleEmbed = new EmbedBuilder()
+            .setTitle("⚔️ BATALHA!")
+            .setDescription(result.scene)
+            .setImage("attachment://battle.png")
+            .setColor(0xe74c3c)
+            .setFooter({ text: "Escolha sua ação de combate!" });
+
+          const components = result.choices && result.choices.length > 0 
+            ? createChoiceButtons(result.choices, userId, true)
+            : [];
+
+          const updatedSession = getSession(userId);
+          if (updatedSession) {
+            updatedSession.lastChoices = result.choices;
+            const sessions = JSON.parse(fs.readFileSync("./data/rpg_sessions.json", "utf8"));
+            sessions[userId] = updatedSession;
+            fs.writeFileSync("./data/rpg_sessions.json", JSON.stringify(sessions, null, 2));
+          }
+
+          return interaction.editReply({ embeds: [battleEmbed], components, files: [attachment] });
+        } catch (err) {
+          console.error("Erro ao gerar imagem de batalha:", err);
+        }
+      }
+
       const statsEmbed = new EmbedBuilder()
         .setTitle(`${session.scenario.emoji} ${session.scenario.name}`)
         .setDescription(`**${char.class.emoji} ${char.name}** - ${char.class.name}`)
@@ -293,7 +354,7 @@ module.exports = {
         fs.writeFileSync("./data/rpg_sessions.json", JSON.stringify(sessions, null, 2));
       }
 
-      return interaction.editReply({ embeds: [statsEmbed, sceneEmbed], components });
+      return interaction.editReply({ embeds: [statsEmbed, sceneEmbed], components, files: [] });
     }
   }
 };
