@@ -653,6 +653,7 @@ function getDashboardHTML(user, token) {
                 .content { padding: 0.75rem; }
                 .server-card { min-width: 280px; max-width: 280px; }
                 .daily-page { min-height: auto; padding: 2rem 0; }
+                .mobile-logout { display: block !important; background: rgba(239, 68, 68, 0.15); color: #ef4444; border: none; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
             }
             .mobile-logout { display: none; }
         </style>
