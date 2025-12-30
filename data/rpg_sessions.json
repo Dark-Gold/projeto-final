@@ -34,10 +34,6 @@
     },
     "history": [
       {
-        "role": "assistant",
-        "content": "Você se encontra na pequena aldeia de Eldenwood, cercada por vastas florestas e montanhas imponentes. Rumores de um dragão que aterroriza os reinos vizinhos começaram a circular, e os aldeões pedem sua ajuda. A taverninha local oferece uma recompensa de 100 moedas de ouro para quem conseguir derrotá-lo ou descobrir sua localização."
-      },
-      {
         "role": "user",
         "content": "Investigar rumores na taverna"
       },
@@ -100,9 +96,25 @@
       {
         "role": "assistant",
         "content": "Você decide ignorar a armadilha por enquanto e continuar explorando a caverna. À medida que avança, ouve o som de água correndo e, logo, encontra uma pequena fonte cristalina. A água parece ter um brilho mágico, e você sente uma leve energia ao seu redor."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você se aproxima da fonte e observa o reflexo da luz nas águas, revelando um caminho oculto atrás dela. Ao seguir esse caminho, a caverna se torna mais estreita e um aroma de flores silvestres invade suas narinas. No final do corredor, você avista uma sala cheia de cristais brilhantes e um pedestal no centro."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Ao se aproximar do pedestal, você percebe que há um cristal grande e radiante em cima dele. O ar fica mais denso e uma energia mágica palpável emana da pedra. Enquanto você examina o cristal, ouve um leve sussurro que parece chamar seu nome."
       }
     ],
-    "currentScene": "Você decide ignorar a armadilha por enquanto e continuar explorando a caverna. À medida que avança, ouve o som de água correndo e, logo, encontra uma pequena fonte cristalina. A água parece ter um brilho mágico, e você sente uma leve energia ao seu redor.",
+    "currentScene": "Ao se aproximar do pedestal, você percebe que há um cristal grande e radiante em cima dele. O ar fica mais denso e uma energia mágica palpável emana da pedra. Enquanto você examina o cristal, ouve um leve sussurro que parece chamar seu nome.",
     "createdAt": 1767125095198,
     "lastChoices": [
       "Continuar explorando",
@@ -110,6 +122,7 @@
       "Voltar"
     ],
     "currentEnemy": null,
-    "paused": false
+    "paused": true,
+    "pausedAt": 1767126072468
   }
 }

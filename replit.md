@@ -56,9 +56,19 @@ Preferred communication style: Simple, everyday language.
 - **Express.js v5** server with Discord OAuth2 authentication
 - Session persistence via localStorage (auto-restore on page refresh)
 - Modern Loritta-inspired design with purple/blue gradient theme
-- Dashboard pages:
-  - **Servidores** - Server configuration management
-  - **Recompensa Diária** - Daily Noxis claim (exclusive to dashboard)
+- Dashboard pages organized in sections:
+  - **Principal:**
+    - **Servidores** - Server configuration management
+    - **Estatísticas** - Personal stats (Noxis balance, XP, level, active servers)
+    - **Recompensa Diária** - Daily Noxis claim (exclusive to dashboard)
+  - **Comunidade:**
+    - **Ranking** - Global leaderboard with Top Noxis and Top XP tabs
+    - **Conquistas** - 10 achievements to unlock based on progress
+  - **Extras:**
+    - **Meu RPG** - View RPG character status, HP, inventory, gold
+    - **Loja** - Buy items (titles, badges, boosts) with Noxis currency
+    - **Personalização** - Profile customization (color, bio, banner)
+    - **Comandos** - Bot commands reference
 - Per-server configuration categories:
   - **Atendimento Emocional** - Ticket system settings, auto-close time, log channel, custom ticket message
   - **Boas-vindas e Despedida** - Welcome/goodbye messages with variables ({user}, {username}, {server}, {memberCount})

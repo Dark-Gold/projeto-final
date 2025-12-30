@@ -430,6 +430,7 @@ app.post("/api/daily", authMiddleware, (req, res) => {
     const amount = Math.floor(Math.random() * 401) + 300;
     user.money = (user.money || 0) + amount;
     user.lastDaily = now;
+    user.dailyCount = (user.dailyCount || 0) + 1;
     
     saveEconomy(economy);
     
@@ -944,6 +945,98 @@ function getDashboardHTML(user, token) {
                 .banner-grid { grid-template-columns: repeat(2, 1fr); }
             }
             .mobile-logout { display: none; }
+            
+            .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+            .stat-card { background: linear-gradient(135deg, rgba(30, 30, 60, 0.9) 0%, rgba(20, 20, 45, 0.9) 100%); border-radius: 16px; padding: 1.5rem; text-align: center; border: 1px solid rgba(88, 101, 242, 0.2); transition: all 0.3s; }
+            .stat-card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.3); }
+            .stat-card.primary { border-color: rgba(88, 101, 242, 0.4); }
+            .stat-card.success { border-color: rgba(16, 185, 129, 0.4); }
+            .stat-card.warning { border-color: rgba(245, 158, 11, 0.4); }
+            .stat-card.info { border-color: rgba(6, 182, 212, 0.4); }
+            .stat-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+            .stat-value { font-size: 2rem; font-weight: 700; color: white; }
+            .stat-label { font-size: 0.85rem; color: #8080a0; margin-top: 0.25rem; }
+            .stats-info { max-width: 600px; }
+            .info-card { background: rgba(30, 30, 60, 0.6); border-radius: 12px; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.05); }
+            .info-card h3 { color: white; margin-bottom: 1rem; font-size: 1.1rem; }
+            .info-card ul { list-style: none; }
+            .info-card li { padding: 0.5rem 0; color: #b0b0c0; font-size: 0.9rem; border-bottom: 1px solid rgba(255,255,255,0.05); }
+            .info-card li:last-child { border-bottom: none; }
+            
+            .ranking-tabs { display: flex; gap: 1rem; margin-bottom: 1.5rem; }
+            .ranking-tab { padding: 0.75rem 1.5rem; background: rgba(30, 30, 60, 0.6); border: 1px solid rgba(88, 101, 242, 0.2); border-radius: 10px; color: #b0b0c0; cursor: pointer; font-family: inherit; font-size: 0.95rem; transition: all 0.2s; }
+            .ranking-tab:hover { border-color: rgba(88, 101, 242, 0.5); color: white; }
+            .ranking-tab.active { background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border-color: transparent; }
+            .ranking-list { display: none; }
+            .ranking-list.active { display: block; }
+            .ranking-item { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; background: rgba(30, 30, 60, 0.6); border-radius: 12px; margin-bottom: 0.75rem; border: 1px solid rgba(255,255,255,0.05); transition: all 0.2s; }
+            .ranking-item:hover { background: rgba(40, 40, 80, 0.8); transform: translateX(5px); }
+            .ranking-position { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem; }
+            .ranking-position.gold { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+            .ranking-position.silver { background: linear-gradient(135deg, #9ca3af, #6b7280); color: white; }
+            .ranking-position.bronze { background: linear-gradient(135deg, #d97706, #b45309); color: white; }
+            .ranking-position.normal { background: rgba(88, 101, 242, 0.2); color: #5865f2; }
+            .ranking-info { flex: 1; }
+            .ranking-name { font-weight: 600; color: white; font-size: 1rem; }
+            .ranking-detail { font-size: 0.8rem; color: #6b6b80; }
+            .ranking-value { font-weight: 700; font-size: 1.1rem; color: #10b981; }
+            
+            .achievements-header { margin-bottom: 2rem; text-align: center; }
+            .achievements-progress { font-size: 1.5rem; font-weight: 700; color: white; margin-bottom: 0.75rem; }
+            .achievements-bar { height: 12px; background: rgba(30, 30, 60, 0.8); border-radius: 6px; overflow: hidden; max-width: 400px; margin: 0 auto; }
+            .achievements-bar-fill { height: 100%; background: linear-gradient(135deg, #10b981, #059669); border-radius: 6px; transition: width 0.5s ease; }
+            .achievements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+            .achievement-card { background: rgba(30, 30, 60, 0.6); border-radius: 12px; padding: 1.25rem; border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 1rem; transition: all 0.3s; }
+            .achievement-card.unlocked { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); }
+            .achievement-card.locked { opacity: 0.5; }
+            .achievement-icon { font-size: 2.5rem; width: 60px; text-align: center; }
+            .achievement-info { flex: 1; }
+            .achievement-name { font-weight: 600; color: white; font-size: 1rem; margin-bottom: 0.25rem; }
+            .achievement-desc { font-size: 0.8rem; color: #8080a0; }
+            .achievement-status { font-size: 1.5rem; }
+            
+            .rpg-container { max-width: 800px; }
+            .rpg-no-session { text-align: center; padding: 4rem 2rem; background: rgba(30, 30, 60, 0.6); border-radius: 16px; }
+            .rpg-no-session-icon { font-size: 4rem; margin-bottom: 1rem; }
+            .rpg-no-session h2 { color: white; margin-bottom: 0.5rem; }
+            .rpg-no-session p { color: #8080a0; }
+            .rpg-character { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+            .rpg-card { background: rgba(30, 30, 60, 0.8); border-radius: 16px; padding: 1.5rem; border: 1px solid rgba(88, 101, 242, 0.2); }
+            .rpg-card h3 { color: white; font-size: 1.1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+            .rpg-stat { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+            .rpg-stat:last-child { border-bottom: none; }
+            .rpg-stat-label { color: #8080a0; font-size: 0.9rem; }
+            .rpg-stat-value { color: white; font-weight: 600; }
+            .rpg-hp-bar { height: 20px; background: rgba(239, 68, 68, 0.2); border-radius: 10px; overflow: hidden; margin-top: 0.5rem; }
+            .rpg-hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #dc2626); border-radius: 10px; transition: width 0.3s; }
+            .rpg-inventory { grid-column: 1 / -1; }
+            .rpg-inventory-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+            .rpg-item { background: rgba(88, 101, 242, 0.15); padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; color: #b0b0c0; border: 1px solid rgba(88, 101, 242, 0.2); }
+            .rpg-paused { display: inline-block; background: rgba(245, 158, 11, 0.2); color: #f59e0b; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+            
+            .shop-header { margin-bottom: 2rem; text-align: center; }
+            .shop-balance { display: inline-flex; align-items: center; gap: 0.75rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2)); padding: 1rem 2rem; border-radius: 16px; border: 1px solid rgba(16, 185, 129, 0.3); }
+            .balance-icon { font-size: 2rem; }
+            .balance-value { font-size: 2rem; font-weight: 700; color: #10b981; }
+            .balance-label { font-size: 1rem; color: #8080a0; }
+            .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
+            .shop-item { background: rgba(30, 30, 60, 0.8); border-radius: 16px; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.05); text-align: center; transition: all 0.3s; }
+            .shop-item:hover { transform: translateY(-5px); border-color: rgba(88, 101, 242, 0.3); box-shadow: 0 15px 40px rgba(0,0,0,0.3); }
+            .shop-item.owned { border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.1); }
+            .shop-item-icon { font-size: 3rem; margin-bottom: 1rem; }
+            .shop-item-name { font-weight: 600; color: white; font-size: 1.1rem; margin-bottom: 0.25rem; }
+            .shop-item-desc { font-size: 0.85rem; color: #8080a0; margin-bottom: 1rem; }
+            .shop-item-price { font-size: 1.25rem; font-weight: 700; color: #f59e0b; margin-bottom: 1rem; }
+            .shop-buy-btn { width: 100%; padding: 0.75rem; background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; border-radius: 10px; cursor: pointer; font-family: inherit; font-weight: 600; transition: all 0.3s; }
+            .shop-buy-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(88, 101, 242, 0.4); }
+            .shop-buy-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+            .shop-buy-btn.owned { background: #10b981; cursor: default; }
+            
+            @media (max-width: 768px) {
+                .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+                .rpg-character { grid-template-columns: 1fr; }
+                .ranking-tabs { flex-wrap: wrap; }
+            }
         </style>
     </head>
     <body>
@@ -965,13 +1058,38 @@ function getDashboardHTML(user, token) {
             </div>
             
             <nav class="sidebar-nav">
+                <div class="nav-section">Principal</div>
                 <div class="nav-item active" onclick="showPage('servers')">
                     <span class="nav-icon">&#127968;</span>
                     <span>Servidores</span>
                 </div>
+                <div class="nav-item" onclick="showPage('stats')">
+                    <span class="nav-icon">&#128202;</span>
+                    <span>Estatísticas</span>
+                </div>
                 <div class="nav-item" onclick="showPage('daily')">
                     <span class="nav-icon">&#127873;</span>
                     <span>Recompensa Diária</span>
+                </div>
+                
+                <div class="nav-section">Comunidade</div>
+                <div class="nav-item" onclick="showPage('ranking')">
+                    <span class="nav-icon">&#127942;</span>
+                    <span>Ranking</span>
+                </div>
+                <div class="nav-item" onclick="showPage('achievements')">
+                    <span class="nav-icon">&#127941;</span>
+                    <span>Conquistas</span>
+                </div>
+                
+                <div class="nav-section">Extras</div>
+                <div class="nav-item" onclick="showPage('rpg')">
+                    <span class="nav-icon">&#9876;</span>
+                    <span>Meu RPG</span>
+                </div>
+                <div class="nav-item" onclick="showPage('shop')">
+                    <span class="nav-icon">&#128722;</span>
+                    <span>Loja</span>
                 </div>
                 <div class="nav-item" onclick="showPage('profile')">
                     <span class="nav-icon">&#127912;</span>
@@ -1099,6 +1217,118 @@ function getDashboardHTML(user, token) {
                     </div>
                 </div>
             </div>
+            
+            <div id="page-stats" class="page">
+                <div class="top-bar">
+                    <h1>Minhas Estatísticas</h1>
+                    <div class="top-bar-subtitle">Veja seu progresso no Denoxis</div>
+                </div>
+                <div class="content">
+                    <div class="stats-grid">
+                        <div class="stat-card primary">
+                            <div class="stat-icon">&#128176;</div>
+                            <div class="stat-value" id="stat-balance">0</div>
+                            <div class="stat-label">Noxis</div>
+                        </div>
+                        <div class="stat-card success">
+                            <div class="stat-icon">&#11088;</div>
+                            <div class="stat-value" id="stat-xp">0</div>
+                            <div class="stat-label">XP Total</div>
+                        </div>
+                        <div class="stat-card warning">
+                            <div class="stat-icon">&#127942;</div>
+                            <div class="stat-value" id="stat-level">1</div>
+                            <div class="stat-label">Maior Nível</div>
+                        </div>
+                        <div class="stat-card info">
+                            <div class="stat-icon">&#127968;</div>
+                            <div class="stat-value" id="stat-servers">0</div>
+                            <div class="stat-label">Servidores Ativos</div>
+                        </div>
+                    </div>
+                    <div class="stats-info">
+                        <div class="info-card">
+                            <h3>&#128161; Dicas</h3>
+                            <ul>
+                                <li>Colete sua recompensa diária para ganhar Noxis</li>
+                                <li>Converse nos servidores para ganhar XP</li>
+                                <li>Compre itens na loja com seus Noxis</li>
+                                <li>Desbloqueie conquistas para mostrar seu progresso</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="page-ranking" class="page">
+                <div class="top-bar">
+                    <h1>Ranking Global</h1>
+                    <div class="top-bar-subtitle">Os melhores usuários do Denoxis</div>
+                </div>
+                <div class="content">
+                    <div class="ranking-tabs">
+                        <button class="ranking-tab active" onclick="showRankingTab('noxis')">&#128176; Top Noxis</button>
+                        <button class="ranking-tab" onclick="showRankingTab('xp')">&#11088; Top XP</button>
+                    </div>
+                    <div id="ranking-noxis" class="ranking-list active">
+                        <div class="loading"><div class="loading-spinner"></div><p>Carregando ranking...</p></div>
+                    </div>
+                    <div id="ranking-xp" class="ranking-list">
+                        <div class="loading"><div class="loading-spinner"></div><p>Carregando ranking...</p></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="page-achievements" class="page">
+                <div class="top-bar">
+                    <h1>Conquistas</h1>
+                    <div class="top-bar-subtitle">Desbloqueie todas as conquistas</div>
+                </div>
+                <div class="content">
+                    <div class="achievements-header">
+                        <div class="achievements-progress">
+                            <span id="achievements-count">0/0</span> Desbloqueadas
+                        </div>
+                        <div class="achievements-bar">
+                            <div class="achievements-bar-fill" id="achievements-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div id="achievements-grid" class="achievements-grid">
+                        <div class="loading"><div class="loading-spinner"></div><p>Carregando conquistas...</p></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="page-rpg" class="page">
+                <div class="top-bar">
+                    <h1>Minha Aventura RPG</h1>
+                    <div class="top-bar-subtitle">Veja o status do seu personagem</div>
+                </div>
+                <div class="content">
+                    <div id="rpg-content" class="rpg-container">
+                        <div class="loading"><div class="loading-spinner"></div><p>Carregando dados do RPG...</p></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="page-shop" class="page">
+                <div class="top-bar">
+                    <h1>Loja</h1>
+                    <div class="top-bar-subtitle">Gaste seus Noxis em itens exclusivos</div>
+                </div>
+                <div class="content">
+                    <div class="shop-header">
+                        <div class="shop-balance">
+                            <span class="balance-icon">&#128176;</span>
+                            <span class="balance-value" id="shop-balance">0</span>
+                            <span class="balance-label">Noxis</span>
+                        </div>
+                    </div>
+                    <div id="shop-grid" class="shop-grid">
+                        <div class="loading"><div class="loading-spinner"></div><p>Carregando loja...</p></div>
+                    </div>
+                </div>
+            </div>
         </main>
 
         <script>
@@ -1118,17 +1348,6 @@ function getDashboardHTML(user, token) {
                 const t = getToken();
                 localStorage.removeItem('denoxis_token');
                 window.location.href = '/logout?token=' + t;
-            }
-            
-            function showPage(pageName) {
-                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-                document.getElementById('page-' + pageName).classList.add('active');
-                event.currentTarget.classList.add('active');
-                
-                if (pageName === 'daily') {
-                    checkDailyStatus();
-                }
             }
             
             async function checkDailyStatus() {
@@ -2203,11 +2422,424 @@ function getDashboardHTML(user, token) {
             
             loadServers();
             loadProfile();
+            
+            async function loadStats() {
+                try {
+                    const res = await fetch('/api/stats?token=' + getToken());
+                    const data = await res.json();
+                    document.getElementById('stat-balance').textContent = data.balance.toLocaleString();
+                    document.getElementById('stat-xp').textContent = data.totalXp.toLocaleString();
+                    document.getElementById('stat-level').textContent = data.highestLevel;
+                    document.getElementById('stat-servers').textContent = data.serversCount;
+                } catch (err) {}
+            }
+            
+            async function loadRanking() {
+                try {
+                    const res = await fetch('/api/ranking?token=' + getToken());
+                    const data = await res.json();
+                    
+                    const noxisHtml = data.noxis.length ? data.noxis.map((u, i) => \`
+                        <div class="ranking-item">
+                            <div class="ranking-position \${i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal'}">\${i + 1}</div>
+                            <div class="ranking-info">
+                                <div class="ranking-name">Usuário \${u.id.slice(-4)}</div>
+                                <div class="ranking-detail">ID: \${u.id}</div>
+                            </div>
+                            <div class="ranking-value">\${u.balance.toLocaleString()} Noxis</div>
+                        </div>
+                    \`).join('') : '<p style="color:#6b6b80;text-align:center;padding:2rem;">Nenhum usuário no ranking ainda</p>';
+                    
+                    const xpHtml = data.xp.length ? data.xp.map((u, i) => \`
+                        <div class="ranking-item">
+                            <div class="ranking-position \${i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal'}">\${i + 1}</div>
+                            <div class="ranking-info">
+                                <div class="ranking-name">Usuário \${u.id.slice(-4)}</div>
+                                <div class="ranking-detail">Nível \${u.level}</div>
+                            </div>
+                            <div class="ranking-value">\${u.xp.toLocaleString()} XP</div>
+                        </div>
+                    \`).join('') : '<p style="color:#6b6b80;text-align:center;padding:2rem;">Nenhum usuário no ranking ainda</p>';
+                    
+                    document.getElementById('ranking-noxis').innerHTML = noxisHtml;
+                    document.getElementById('ranking-xp').innerHTML = xpHtml;
+                } catch (err) {
+                    document.getElementById('ranking-noxis').innerHTML = '<p style="color:#ef4444;text-align:center;padding:2rem;">Erro ao carregar ranking</p>';
+                }
+            }
+            
+            function showRankingTab(tab) {
+                document.querySelectorAll('.ranking-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.ranking-list').forEach(l => l.classList.remove('active'));
+                event.currentTarget.classList.add('active');
+                document.getElementById('ranking-' + tab).classList.add('active');
+            }
+            
+            async function loadAchievements() {
+                try {
+                    const res = await fetch('/api/achievements?token=' + getToken());
+                    const data = await res.json();
+                    
+                    document.getElementById('achievements-count').textContent = data.unlocked + '/' + data.total;
+                    document.getElementById('achievements-bar').style.width = (data.total > 0 ? (data.unlocked / data.total * 100) : 0) + '%';
+                    
+                    const html = data.achievements.map(a => \`
+                        <div class="achievement-card \${a.unlocked ? 'unlocked' : 'locked'}">
+                            <div class="achievement-icon">\${a.icon}</div>
+                            <div class="achievement-info">
+                                <div class="achievement-name">\${a.name}</div>
+                                <div class="achievement-desc">\${a.desc}</div>
+                            </div>
+                            <div class="achievement-status">\${a.unlocked ? '&#9989;' : '&#128274;'}</div>
+                        </div>
+                    \`).join('');
+                    
+                    document.getElementById('achievements-grid').innerHTML = html || '<p style="color:#6b6b80;text-align:center;padding:2rem;">Nenhuma conquista disponível</p>';
+                } catch (err) {
+                    document.getElementById('achievements-grid').innerHTML = '<p style="color:#ef4444;text-align:center;padding:2rem;">Erro ao carregar conquistas</p>';
+                }
+            }
+            
+            async function loadRpg() {
+                try {
+                    const res = await fetch('/api/rpg?token=' + getToken());
+                    const data = await res.json();
+                    
+                    if (!data.active) {
+                        document.getElementById('rpg-content').innerHTML = \`
+                            <div class="rpg-no-session">
+                                <div class="rpg-no-session-icon">&#9876;</div>
+                                <h2>Nenhuma aventura ativa</h2>
+                                <p>Use o comando /rpg iniciar no Discord para começar sua jornada!</p>
+                            </div>
+                        \`;
+                        return;
+                    }
+                    
+                    const hpPercent = (data.hp / data.maxHp * 100).toFixed(0);
+                    const inventoryHtml = data.inventory.length ? 
+                        data.inventory.map(i => \`<div class="rpg-item">\${i}</div>\`).join('') :
+                        '<span style="color:#6b6b80;">Inventário vazio</span>';
+                    
+                    document.getElementById('rpg-content').innerHTML = \`
+                        <div class="rpg-character">
+                            <div class="rpg-card">
+                                <h3>&#128100; Personagem</h3>
+                                <div class="rpg-stat">
+                                    <span class="rpg-stat-label">Nome</span>
+                                    <span class="rpg-stat-value">\${data.character?.name || 'Aventureiro'}</span>
+                                </div>
+                                <div class="rpg-stat">
+                                    <span class="rpg-stat-label">Classe</span>
+                                    <span class="rpg-stat-value">\${data.character?.class || 'Desconhecida'}</span>
+                                </div>
+                                <div class="rpg-stat">
+                                    <span class="rpg-stat-label">Cenário</span>
+                                    <span class="rpg-stat-value">\${data.scenario?.name || 'Desconhecido'}</span>
+                                </div>
+                                \${data.isPaused || data.paused ? '<div style="margin-top:1rem;"><span class="rpg-paused">PAUSADO</span></div>' : ''}
+                            </div>
+                            <div class="rpg-card">
+                                <h3>&#128202; Status</h3>
+                                <div class="rpg-stat">
+                                    <span class="rpg-stat-label">HP</span>
+                                    <span class="rpg-stat-value">\${data.hp}/\${data.maxHp}</span>
+                                </div>
+                                <div class="rpg-hp-bar"><div class="rpg-hp-fill" style="width:\${hpPercent}%"></div></div>
+                                <div class="rpg-stat" style="margin-top:1rem;">
+                                    <span class="rpg-stat-label">Nível</span>
+                                    <span class="rpg-stat-value">\${data.level}</span>
+                                </div>
+                                <div class="rpg-stat">
+                                    <span class="rpg-stat-label">XP</span>
+                                    <span class="rpg-stat-value">\${data.xp}</span>
+                                </div>
+                                <div class="rpg-stat">
+                                    <span class="rpg-stat-label">Ouro</span>
+                                    <span class="rpg-stat-value" style="color:#f59e0b;">\${data.gold}</span>
+                                </div>
+                            </div>
+                            <div class="rpg-card rpg-inventory">
+                                <h3>&#127890; Inventário</h3>
+                                <div class="rpg-inventory-grid">\${inventoryHtml}</div>
+                            </div>
+                        </div>
+                    \`;
+                } catch (err) {
+                    document.getElementById('rpg-content').innerHTML = '<p style="color:#ef4444;text-align:center;padding:2rem;">Erro ao carregar dados do RPG</p>';
+                }
+            }
+            
+            async function loadShop() {
+                try {
+                    const res = await fetch('/api/shop?token=' + getToken());
+                    const data = await res.json();
+                    
+                    document.getElementById('shop-balance').textContent = data.balance.toLocaleString();
+                    
+                    const html = data.items.map(item => \`
+                        <div class="shop-item \${item.owned ? 'owned' : ''}">
+                            <div class="shop-item-icon">\${item.icon}</div>
+                            <div class="shop-item-name">\${item.name}</div>
+                            <div class="shop-item-desc">\${item.desc}</div>
+                            <div class="shop-item-price">\${item.price} Noxis</div>
+                            <button class="shop-buy-btn \${item.owned ? 'owned' : ''}" 
+                                onclick="buyItem('\${item.id}')" 
+                                \${!item.canBuy ? 'disabled' : ''}>
+                                \${item.owned ? '&#9989; Adquirido' : 'Comprar'}
+                            </button>
+                        </div>
+                    \`).join('');
+                    
+                    document.getElementById('shop-grid').innerHTML = html;
+                } catch (err) {
+                    document.getElementById('shop-grid').innerHTML = '<p style="color:#ef4444;text-align:center;padding:2rem;">Erro ao carregar loja</p>';
+                }
+            }
+            
+            async function buyItem(itemId) {
+                try {
+                    const res = await fetch('/api/shop/buy?token=' + getToken(), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ itemId })
+                    });
+                    const data = await res.json();
+                    
+                    if (data.success) {
+                        alert('Compra realizada! Você adquiriu: ' + data.item);
+                        loadShop();
+                    } else {
+                        alert(data.error || 'Erro ao comprar item');
+                    }
+                } catch (err) {
+                    alert('Erro ao processar compra');
+                }
+            }
+            
+            function showPage(pageName) {
+                document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+                document.getElementById('page-' + pageName).classList.add('active');
+                event.currentTarget.classList.add('active');
+                
+                if (pageName === 'daily') checkDailyStatus();
+                if (pageName === 'stats') loadStats();
+                if (pageName === 'ranking') loadRanking();
+                if (pageName === 'achievements') loadAchievements();
+                if (pageName === 'rpg') loadRpg();
+                if (pageName === 'shop') loadShop();
+            }
         </script>
     </body>
     </html>
   `;
 }
+
+// ================= API: RANKING =================
+app.get("/api/ranking", authMiddleware, (req, res) => {
+  try {
+    const economy = JSON.parse(fs.readFileSync("./economy.json", "utf8") || "{}");
+    const xp = JSON.parse(fs.readFileSync("./xp.json", "utf8") || "{}");
+    const levels = JSON.parse(fs.readFileSync("./levels.json", "utf8") || "{}");
+    
+    const noxisRanking = Object.entries(economy)
+      .map(([id, data]) => ({ id, balance: data.money || 0 }))
+      .sort((a, b) => b.balance - a.balance)
+      .slice(0, 10);
+    
+    const xpRanking = [];
+    for (const guildId in xp) {
+      for (const userId in xp[guildId]) {
+        const userXp = xp[guildId][userId] || 0;
+        const userLevel = levels[guildId]?.[userId] || 1;
+        xpRanking.push({ id: userId, xp: userXp, level: userLevel, guildId });
+      }
+    }
+    xpRanking.sort((a, b) => b.xp - a.xp);
+    
+    res.json({ noxis: noxisRanking, xp: xpRanking.slice(0, 10) });
+  } catch (err) {
+    res.json({ noxis: [], xp: [] });
+  }
+});
+
+// ================= API: ESTATÍSTICAS DO USUÁRIO =================
+app.get("/api/stats", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const economy = JSON.parse(fs.readFileSync("./economy.json", "utf8") || "{}");
+    const xp = JSON.parse(fs.readFileSync("./xp.json", "utf8") || "{}");
+    const levels = JSON.parse(fs.readFileSync("./levels.json", "utf8") || "{}");
+    
+    const userEconomy = economy[userId] || { money: 0 };
+    let totalXp = 0, highestLevel = 1, serversCount = 0;
+    
+    for (const guildId in xp) {
+      if (xp[guildId][userId]) {
+        totalXp += xp[guildId][userId];
+        serversCount++;
+      }
+      if (levels[guildId]?.[userId]) {
+        highestLevel = Math.max(highestLevel, levels[guildId][userId]);
+      }
+    }
+    
+    res.json({
+      balance: userEconomy.money || 0,
+      totalXp,
+      highestLevel,
+      serversCount,
+      dailyClaimed: userEconomy.lastDaily ? Date.now() - userEconomy.lastDaily < 24 * 60 * 60 * 1000 : false
+    });
+  } catch (err) {
+    res.json({ balance: 0, totalXp: 0, highestLevel: 1, serversCount: 0, dailyClaimed: false });
+  }
+});
+
+// ================= API: RPG STATUS =================
+app.get("/api/rpg", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const sessions = JSON.parse(fs.readFileSync("./data/rpg_sessions.json", "utf8") || "{}");
+    const session = sessions[userId];
+    
+    if (session) {
+      res.json({
+        active: true,
+        character: session.character,
+        scenario: session.scenario,
+        hp: session.hp,
+        maxHp: session.maxHp,
+        gold: session.gold,
+        xp: session.xp,
+        level: session.level,
+        inventory: session.inventory || [],
+        isPaused: session.paused || false
+      });
+    } else {
+      res.json({ active: false });
+    }
+  } catch (err) {
+    res.json({ active: false });
+  }
+});
+
+// ================= API: CONQUISTAS =================
+const ACHIEVEMENTS = [
+  { id: 'first_daily', name: 'Primeira Recompensa', desc: 'Colete sua primeira recompensa diária', icon: '🎁', check: (u) => u.dailyCount >= 1 },
+  { id: 'rich_100', name: 'Poupador', desc: 'Acumule 100 Noxis', icon: '💰', check: (u) => u.balance >= 100 },
+  { id: 'rich_1000', name: 'Milionário', desc: 'Acumule 1.000 Noxis', icon: '💎', check: (u) => u.balance >= 1000 },
+  { id: 'rich_10000', name: 'Magnata', desc: 'Acumule 10.000 Noxis', icon: '👑', check: (u) => u.balance >= 10000 },
+  { id: 'level_5', name: 'Iniciante', desc: 'Alcance o nível 5', icon: '⭐', check: (u) => u.highestLevel >= 5 },
+  { id: 'level_20', name: 'Veterano', desc: 'Alcance o nível 20', icon: '🌟', check: (u) => u.highestLevel >= 20 },
+  { id: 'level_50', name: 'Lendário', desc: 'Alcance o nível 50', icon: '✨', check: (u) => u.highestLevel >= 50 },
+  { id: 'rpg_start', name: 'Aventureiro', desc: 'Inicie uma aventura RPG', icon: '⚔️', check: (u) => u.rpgStarted },
+  { id: 'daily_streak_7', name: 'Dedicado', desc: 'Colete diárias 7 vezes', icon: '🔥', check: (u) => u.dailyCount >= 7 },
+  { id: 'daily_streak_30', name: 'Leal', desc: 'Colete diárias 30 vezes', icon: '🏆', check: (u) => u.dailyCount >= 30 }
+];
+
+app.get("/api/achievements", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const economy = JSON.parse(fs.readFileSync("./economy.json", "utf8") || "{}");
+    const levels = JSON.parse(fs.readFileSync("./levels.json", "utf8") || "{}");
+    const sessions = JSON.parse(fs.readFileSync("./data/rpg_sessions.json", "utf8") || "{}");
+    
+    const userEconomy = economy[userId] || { money: 0, dailyCount: 0 };
+    let highestLevel = 1;
+    for (const guildId in levels) {
+      if (levels[guildId][userId]) {
+        highestLevel = Math.max(highestLevel, levels[guildId][userId]);
+      }
+    }
+    
+    const dailyCount = userEconomy.dailyCount || (userEconomy.lastDaily ? 1 : 0);
+    
+    const userData = {
+      balance: userEconomy.money || 0,
+      dailyCount: dailyCount,
+      highestLevel,
+      rpgStarted: !!sessions[userId]
+    };
+    
+    const achievements = ACHIEVEMENTS.map(a => ({
+      ...a,
+      unlocked: a.check(userData)
+    }));
+    
+    res.json({ achievements, unlocked: achievements.filter(a => a.unlocked).length, total: achievements.length });
+  } catch (err) {
+    res.json({ achievements: [], unlocked: 0, total: 0 });
+  }
+});
+
+// ================= API: LOJA =================
+const SHOP_ITEMS = [
+  { id: 'title_vip', name: 'Título VIP', desc: 'Um título especial para seu perfil', price: 500, icon: '👑', type: 'title' },
+  { id: 'title_legend', name: 'Título Lendário', desc: 'Mostre que você é uma lenda', price: 2000, icon: '🌟', type: 'title' },
+  { id: 'badge_fire', name: 'Badge de Fogo', desc: 'Uma badge ardente para seu perfil', price: 300, icon: '🔥', type: 'badge' },
+  { id: 'badge_diamond', name: 'Badge Diamante', desc: 'Brilhe como um diamante', price: 1500, icon: '💎', type: 'badge' },
+  { id: 'xp_boost', name: 'Boost de XP', desc: '+50% XP por 1 hora', price: 200, icon: '⚡', type: 'boost' },
+  { id: 'lottery_ticket', name: 'Bilhete de Loteria', desc: 'Tente a sorte!', price: 100, icon: '🎰', type: 'consumable' }
+];
+
+app.get("/api/shop", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const economy = JSON.parse(fs.readFileSync("./economy.json", "utf8") || "{}");
+    let inventory = {};
+    try { inventory = JSON.parse(fs.readFileSync("./inventory.json", "utf8") || "{}"); } catch(e) {}
+    
+    const userBalance = economy[userId]?.money || 0;
+    const userInventory = inventory[userId] || [];
+    
+    const items = SHOP_ITEMS.map(item => ({
+      ...item,
+      owned: userInventory.includes(item.id),
+      canBuy: userBalance >= item.price && !userInventory.includes(item.id)
+    }));
+    
+    res.json({ items, balance: userBalance });
+  } catch (err) {
+    res.json({ items: SHOP_ITEMS.map(i => ({ ...i, owned: false, canBuy: false })), balance: 0 });
+  }
+});
+
+app.post("/api/shop/buy", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const { itemId } = req.body;
+    
+    const item = SHOP_ITEMS.find(i => i.id === itemId);
+    if (!item) return res.status(400).json({ error: "Item não encontrado" });
+    
+    const economy = JSON.parse(fs.readFileSync("./economy.json", "utf8") || "{}");
+    let inventory = {};
+    try { inventory = JSON.parse(fs.readFileSync("./inventory.json", "utf8") || "{}"); } catch(e) {}
+    
+    if (!economy[userId]) economy[userId] = { money: 0 };
+    if (!inventory[userId]) inventory[userId] = [];
+    
+    if ((economy[userId].money || 0) < item.price) {
+      return res.status(400).json({ error: "Saldo insuficiente" });
+    }
+    
+    if (inventory[userId].includes(itemId)) {
+      return res.status(400).json({ error: "Você já possui este item" });
+    }
+    
+    economy[userId].money = (economy[userId].money || 0) - item.price;
+    inventory[userId].push(itemId);
+    
+    fs.writeFileSync("./economy.json", JSON.stringify(economy, null, 2));
+    fs.writeFileSync("./inventory.json", JSON.stringify(inventory, null, 2));
+    
+    res.json({ success: true, newBalance: economy[userId].money, item: item.name });
+  } catch (err) {
+    res.status(500).json({ error: "Erro ao comprar item" });
+  }
+});
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log("Servidor OAuth rodando na porta " + PORT);
