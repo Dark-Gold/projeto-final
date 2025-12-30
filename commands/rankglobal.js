@@ -74,9 +74,9 @@ async function createRankingCanvas(users, type, client) {
     titleGradient.addColorStop(1, "#E91E63");
   }
   ctx.fillStyle = titleGradient;
-  ctx.font = "bold 32px Arial";
+  ctx.font = "bold 28px Arial";
   ctx.textAlign = "center";
-  const title = type === "noxis" ? "🌍 RANKING GLOBAL - TOP NOXIS" : "🌍 RANKING GLOBAL - TOP XP";
+  const title = type === "noxis" ? "RANKING GLOBAL - TOP NOXIS" : "RANKING GLOBAL - TOP XP";
   ctx.fillText(title, width / 2, 45);
 
   ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
@@ -86,7 +86,6 @@ async function createRankingCanvas(users, type, client) {
   ctx.lineTo(width - 50, 65);
   ctx.stroke();
 
-  const medals = ["🥇", "🥈", "🥉"];
   const medalColors = ["#FFD700", "#C0C0C0", "#CD7F32"];
   const rowColors = [
     "rgba(255, 215, 0, 0.15)",
@@ -114,14 +113,32 @@ async function createRankingCanvas(users, type, client) {
       ctx.stroke();
     }
 
-    ctx.font = "36px Arial";
     ctx.textAlign = "left";
+    
+    const medalX = 45;
+    const medalY = y + 32;
+    const medalSize = 28;
+    
     if (i < 3) {
-      ctx.fillText(medals[i], 35, y + 47);
+      ctx.beginPath();
+      ctx.arc(medalX, medalY, medalSize / 2, 0, Math.PI * 2);
+      ctx.fillStyle = medalColors[i];
+      ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,0.3)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      
+      ctx.fillStyle = "#000000";
+      ctx.font = "bold 16px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(`${i + 1}`, medalX, medalY + 6);
+      ctx.textAlign = "left";
     } else {
       ctx.fillStyle = "#72767d";
-      ctx.font = "bold 24px Arial";
-      ctx.fillText(`#${i + 1}`, 35, y + 45);
+      ctx.font = "bold 22px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(`#${i + 1}`, medalX, medalY + 6);
+      ctx.textAlign = "left";
     }
 
     let avatarImg = null;
@@ -177,15 +194,15 @@ async function createRankingCanvas(users, type, client) {
       valueGradient.addColorStop(0, "#FFD700");
       valueGradient.addColorStop(1, "#FFA500");
       ctx.fillStyle = valueGradient;
-      ctx.font = "bold 28px Arial";
-      ctx.fillText(`💰 ${formatNumber(user.total)}`, width - 40, y + 45);
+      ctx.font = "bold 26px Arial";
+      ctx.fillText(`${formatNumber(user.total)} Noxis`, width - 40, y + 45);
     } else {
       const valueGradient = ctx.createLinearGradient(width - 150, y + 40, width - 40, y + 40);
       valueGradient.addColorStop(0, "#9B59B6");
       valueGradient.addColorStop(1, "#E91E63");
       ctx.fillStyle = valueGradient;
-      ctx.font = "bold 28px Arial";
-      ctx.fillText(`⭐ Nv. ${user.level}`, width - 40, y + 45);
+      ctx.font = "bold 26px Arial";
+      ctx.fillText(`Nv. ${user.level}`, width - 40, y + 45);
     }
   }
 
