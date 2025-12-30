@@ -398,6 +398,51 @@ app.get("/api/balance", authMiddleware, (req, res) => {
   }
 });
 
+// ================= PERFIL =================
+const PROFILES_FILE = "./profiles.json";
+
+function loadProfiles() {
+  try {
+    if (fs.existsSync(PROFILES_FILE)) {
+      return JSON.parse(fs.readFileSync(PROFILES_FILE, "utf8"));
+    }
+  } catch (e) {}
+  return {};
+}
+
+function saveProfiles(data) {
+  fs.writeFileSync(PROFILES_FILE, JSON.stringify(data, null, 2));
+}
+
+app.get("/api/profile", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const profiles = loadProfiles();
+    res.json({ profile: profiles[userId] || null });
+  } catch (err) {
+    res.status(500).json({ error: "Erro interno" });
+  }
+});
+
+app.put("/api/profile", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const { color, banner, bio } = req.body;
+    const profiles = loadProfiles();
+    
+    profiles[userId] = {
+      color: color || '#5865f2',
+      banner: banner || 'gradient1',
+      bio: (bio || '').substring(0, 100)
+    };
+    
+    saveProfiles(profiles);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: "Erro interno" });
+  }
+});
+
 // ================= COMANDOS =================
 app.get("/commands", (req, res) => {
   res.send(`
@@ -742,6 +787,46 @@ function getDashboardHTML(user, token) {
             .no-servers h3 { color: white; margin-bottom: 0.5rem; }
             .no-servers p { color: #6b6b80; font-size: 0.9rem; }
             
+            .profile-page { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; max-width: 900px; }
+            .profile-preview { position: sticky; top: 100px; }
+            .preview-card { background: linear-gradient(135deg, rgba(30, 30, 60, 0.9) 0%, rgba(20, 20, 45, 0.9) 100%); border-radius: 16px; overflow: hidden; border: 2px solid #5865f2; }
+            .preview-banner { height: 80px; background: linear-gradient(135deg, #5865f2, #7c3aed); }
+            .preview-avatar { width: 70px; height: 70px; border-radius: 50%; border: 4px solid #1a1a35; margin: -35px auto 0; overflow: hidden; background: #2a2a4a; }
+            .preview-avatar img { width: 100%; height: 100%; object-fit: cover; }
+            .preview-info { text-align: center; padding: 0.75rem 1rem; }
+            .preview-name { font-size: 1.1rem; font-weight: 600; color: white; }
+            .preview-bio { font-size: 0.8rem; color: #8080a0; margin-top: 4px; min-height: 20px; }
+            .preview-stats { display: flex; justify-content: space-around; padding: 1rem; border-top: 1px solid rgba(255,255,255,0.1); }
+            .preview-stat { text-align: center; }
+            .preview-stat span { display: block; font-size: 0.7rem; color: #6b6b80; text-transform: uppercase; }
+            .preview-stat strong { font-size: 1rem; color: white; }
+            .preview-label { text-align: center; margin-top: 1rem; font-size: 0.8rem; color: #6b6b80; }
+            
+            .profile-options { display: flex; flex-direction: column; gap: 1.5rem; }
+            .option-card { background: rgba(30, 30, 60, 0.6); border-radius: 12px; padding: 1.25rem; border: 1px solid rgba(255,255,255,0.05); }
+            .option-title { font-size: 1rem; font-weight: 600; color: white; margin-bottom: 1rem; }
+            
+            .color-grid { display: flex; gap: 10px; flex-wrap: wrap; }
+            .color-option { width: 40px; height: 40px; border-radius: 10px; cursor: pointer; transition: all 0.2s; border: 3px solid transparent; }
+            .color-option:hover { transform: scale(1.1); }
+            .color-option.selected { border-color: white; box-shadow: 0 0 15px currentColor; }
+            
+            .bio-input { width: 100%; min-height: 80px; padding: 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; background: rgba(15, 15, 35, 0.8); color: white; font-size: 0.9rem; font-family: inherit; resize: none; }
+            .bio-input:focus { outline: none; border-color: #5865f2; }
+            .bio-counter { text-align: right; font-size: 0.75rem; color: #6b6b80; margin-top: 4px; }
+            
+            .banner-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+            .banner-option { border-radius: 10px; overflow: hidden; cursor: pointer; border: 3px solid transparent; transition: all 0.2s; }
+            .banner-option:hover { transform: scale(1.02); }
+            .banner-option.selected { border-color: #5865f2; }
+            .banner-preview { height: 50px; }
+            
+            .save-profile-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 1rem; transition: all 0.3s; }
+            .save-profile-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(88, 101, 242, 0.4); }
+            .profile-status { text-align: center; margin-top: 1rem; font-size: 0.9rem; min-height: 24px; }
+            .profile-status.success { color: #10b981; }
+            .profile-status.error { color: #ef4444; }
+            
             @media (max-width: 768px) {
                 body { flex-direction: column; min-height: auto; }
                 .sidebar { width: 100%; height: auto; position: relative; padding: 0; min-height: auto; }
@@ -761,6 +846,9 @@ function getDashboardHTML(user, token) {
                 .server-card { min-width: 280px; max-width: 280px; }
                 .daily-page { min-height: auto; padding: 2rem 0; }
                 .mobile-logout { display: block !important; background: rgba(239, 68, 68, 0.15); color: #ef4444; border: none; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
+                .profile-page { grid-template-columns: 1fr; }
+                .profile-preview { position: static; order: -1; }
+                .banner-grid { grid-template-columns: repeat(2, 1fr); }
             }
             .mobile-logout { display: none; }
         </style>
@@ -792,9 +880,9 @@ function getDashboardHTML(user, token) {
                     <span class="nav-icon">&#127873;</span>
                     <span>Recompensa Diária</span>
                 </div>
-                <div class="nav-item" onclick="window.open('https://discord.gg/seu-servidor', '_blank')">
-                    <span class="nav-icon">&#128172;</span>
-                    <span>Suporte</span>
+                <div class="nav-item" onclick="showPage('profile')">
+                    <span class="nav-icon">&#127912;</span>
+                    <span>Personalização</span>
                 </div>
                 <div class="nav-item" onclick="window.open('/commands', '_blank')">
                     <span class="nav-icon">&#128196;</span>
@@ -835,6 +923,84 @@ function getDashboardHTML(user, token) {
                                 <span id="daily-btn-text">Coletar Recompensa</span>
                             </button>
                             <div class="daily-status" id="daily-status"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="page-profile" class="page">
+                <div class="top-bar">
+                    <h1>Personalização</h1>
+                    <div class="top-bar-subtitle">Customize seu perfil do Denoxis</div>
+                </div>
+                <div class="content">
+                    <div class="profile-page">
+                        <div class="profile-preview">
+                            <div class="preview-card" id="preview-card">
+                                <div class="preview-banner" id="preview-banner"></div>
+                                <div class="preview-avatar">
+                                    <img src="${avatarUrl}" alt="Avatar">
+                                </div>
+                                <div class="preview-info">
+                                    <div class="preview-name">${user.username}</div>
+                                    <div class="preview-bio" id="preview-bio">Olá! Sou novo por aqui.</div>
+                                </div>
+                                <div class="preview-stats">
+                                    <div class="preview-stat"><span>Nível</span><strong>1</strong></div>
+                                    <div class="preview-stat"><span>XP</span><strong>0</strong></div>
+                                    <div class="preview-stat"><span>Noxis</span><strong>0</strong></div>
+                                </div>
+                            </div>
+                            <div class="preview-label">Prévia do seu perfil</div>
+                        </div>
+                        
+                        <div class="profile-options">
+                            <div class="option-card">
+                                <div class="option-title">&#127912; Cor do Perfil</div>
+                                <div class="color-grid">
+                                    <div class="color-option" data-color="#5865f2" style="background: #5865f2;" onclick="selectColor('#5865f2')"></div>
+                                    <div class="color-option" data-color="#7c3aed" style="background: #7c3aed;" onclick="selectColor('#7c3aed')"></div>
+                                    <div class="color-option" data-color="#10b981" style="background: #10b981;" onclick="selectColor('#10b981')"></div>
+                                    <div class="color-option" data-color="#f59e0b" style="background: #f59e0b;" onclick="selectColor('#f59e0b')"></div>
+                                    <div class="color-option" data-color="#ef4444" style="background: #ef4444;" onclick="selectColor('#ef4444')"></div>
+                                    <div class="color-option" data-color="#ec4899" style="background: #ec4899;" onclick="selectColor('#ec4899')"></div>
+                                    <div class="color-option" data-color="#06b6d4" style="background: #06b6d4;" onclick="selectColor('#06b6d4')"></div>
+                                    <div class="color-option" data-color="#8b5cf6" style="background: #8b5cf6;" onclick="selectColor('#8b5cf6')"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="option-card">
+                                <div class="option-title">&#128196; Sua Bio</div>
+                                <textarea class="bio-input" id="bio-input" maxlength="100" placeholder="Escreva algo sobre você..." oninput="updateBioPreview()"></textarea>
+                                <div class="bio-counter"><span id="bio-count">0</span>/100</div>
+                            </div>
+                            
+                            <div class="option-card">
+                                <div class="option-title">&#127749; Banner do Perfil</div>
+                                <div class="banner-grid">
+                                    <div class="banner-option selected" data-banner="gradient1" onclick="selectBanner('gradient1')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #5865f2, #7c3aed);"></div>
+                                    </div>
+                                    <div class="banner-option" data-banner="gradient2" onclick="selectBanner('gradient2')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #10b981, #06b6d4);"></div>
+                                    </div>
+                                    <div class="banner-option" data-banner="gradient3" onclick="selectBanner('gradient3')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #f59e0b, #ef4444);"></div>
+                                    </div>
+                                    <div class="banner-option" data-banner="gradient4" onclick="selectBanner('gradient4')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);"></div>
+                                    </div>
+                                    <div class="banner-option" data-banner="gradient5" onclick="selectBanner('gradient5')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #1a1a35, #2d2d5a);"></div>
+                                    </div>
+                                    <div class="banner-option" data-banner="gradient6" onclick="selectBanner('gradient6')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #0f172a, #1e3a5f);"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button class="save-profile-btn" onclick="saveProfile()">Salvar Personalização</button>
+                            <div class="profile-status" id="profile-status"></div>
                         </div>
                     </div>
                 </div>
@@ -1445,7 +1611,80 @@ function getDashboardHTML(user, token) {
                 }
             }
             
+            let selectedColor = '#5865f2';
+            let selectedBanner = 'gradient1';
+            const bannerStyles = {
+                gradient1: 'linear-gradient(135deg, #5865f2, #7c3aed)',
+                gradient2: 'linear-gradient(135deg, #10b981, #06b6d4)',
+                gradient3: 'linear-gradient(135deg, #f59e0b, #ef4444)',
+                gradient4: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
+                gradient5: 'linear-gradient(135deg, #1a1a35, #2d2d5a)',
+                gradient6: 'linear-gradient(135deg, #0f172a, #1e3a5f)'
+            };
+            
+            function selectColor(color) {
+                selectedColor = color;
+                document.querySelectorAll('.color-option').forEach(el => {
+                    el.classList.toggle('selected', el.dataset.color === color);
+                });
+                document.getElementById('preview-card').style.borderColor = color;
+            }
+            
+            function selectBanner(banner) {
+                selectedBanner = banner;
+                document.querySelectorAll('.banner-option').forEach(el => {
+                    el.classList.toggle('selected', el.dataset.banner === banner);
+                });
+                document.getElementById('preview-banner').style.background = bannerStyles[banner];
+            }
+            
+            function updateBioPreview() {
+                const bio = document.getElementById('bio-input').value;
+                document.getElementById('preview-bio').textContent = bio || 'Olá! Sou novo por aqui.';
+                document.getElementById('bio-count').textContent = bio.length;
+            }
+            
+            async function loadProfile() {
+                try {
+                    const res = await fetch('/api/profile?token=' + getToken());
+                    const data = await res.json();
+                    if (data.profile) {
+                        if (data.profile.color) selectColor(data.profile.color);
+                        if (data.profile.banner) selectBanner(data.profile.banner);
+                        if (data.profile.bio) {
+                            document.getElementById('bio-input').value = data.profile.bio;
+                            updateBioPreview();
+                        }
+                    }
+                } catch (err) {}
+            }
+            
+            async function saveProfile() {
+                const status = document.getElementById('profile-status');
+                const bio = document.getElementById('bio-input').value;
+                
+                try {
+                    const res = await fetch('/api/profile?token=' + getToken(), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ color: selectedColor, banner: selectedBanner, bio: bio })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        status.className = 'profile-status success';
+                        status.textContent = 'Perfil salvo com sucesso!';
+                    } else {
+                        throw new Error();
+                    }
+                } catch (err) {
+                    status.className = 'profile-status error';
+                    status.textContent = 'Erro ao salvar perfil';
+                }
+                setTimeout(() => { status.textContent = ''; }, 3000);
+            }
+            
             loadServers();
+            loadProfile();
         </script>
     </body>
     </html>
