@@ -28,6 +28,24 @@ function loadXP() {
   return {};
 }
 
+function loadInventory() {
+  try {
+    if (fs.existsSync("./inventory.json")) {
+      return JSON.parse(fs.readFileSync("./inventory.json", "utf8"));
+    }
+  } catch (e) {}
+  return {};
+}
+
+const SHOP_ITEMS = {
+  title_vip: { name: 'Título VIP', icon: '👑', type: 'title' },
+  title_legend: { name: 'Título Lendário', icon: '🌟', type: 'title' },
+  badge_fire: { name: 'Badge de Fogo', icon: '🔥', type: 'badge' },
+  badge_diamond: { name: 'Badge Diamante', icon: '💎', type: 'badge' },
+  xp_boost: { name: 'Boost de XP', icon: '⚡', type: 'boost' },
+  lottery_ticket: { name: 'Bilhete de Loteria', icon: '🎰', type: 'consumable' }
+};
+
 const bannerColors = {
   gradient1: { name: "Roxo/Azul", colors: ["#5865f2", "#7c3aed"] },
   gradient2: { name: "Verde/Ciano", colors: ["#10b981", "#06b6d4"] },
@@ -58,10 +76,12 @@ module.exports = {
       const profiles = loadProfiles();
       const economy = loadEconomy();
       const xpData = loadXP();
+      const inventory = loadInventory();
 
       const profile = profiles[userId] || {};
       const userEconomy = economy[userId] || { money: 0 };
       const userXP = xpData[guildId]?.[userId] || { level: 1, xp: 0 };
+      const userItems = inventory[userId] || [];
 
       const profileColor = profile.color || "#5865f2";
       const profileBio = profile.bio || "Nenhuma bio definida";
@@ -89,8 +109,24 @@ module.exports = {
             value: `**Noxis:** ${userEconomy.money || 0}`,
             inline: true 
           }
-        )
-        .setFooter({
+        );
+
+      if (userItems.length > 0) {
+        const titles = userItems.filter(id => SHOP_ITEMS[id]?.type === 'title').map(id => `${SHOP_ITEMS[id].icon} ${SHOP_ITEMS[id].name}`);
+        const badges = userItems.filter(id => SHOP_ITEMS[id]?.type === 'badge').map(id => `${SHOP_ITEMS[id].icon} ${SHOP_ITEMS[id].name}`);
+        const others = userItems.filter(id => SHOP_ITEMS[id] && !['title', 'badge'].includes(SHOP_ITEMS[id].type)).map(id => `${SHOP_ITEMS[id].icon} ${SHOP_ITEMS[id].name}`);
+        
+        let itemsText = '';
+        if (titles.length > 0) itemsText += `**Títulos:** ${titles.join(', ')}\n`;
+        if (badges.length > 0) itemsText += `**Badges:** ${badges.join(', ')}\n`;
+        if (others.length > 0) itemsText += `**Outros:** ${others.join(', ')}`;
+        
+        if (itemsText) {
+          embed.addFields({ name: "🎁 Meus Itens", value: itemsText.trim(), inline: false });
+        }
+      }
+
+      embed.setFooter({
           text: "Personalize seu perfil no dashboard • denoxis.replit.app",
           iconURL: interaction.client.user.displayAvatarURL()
         })
