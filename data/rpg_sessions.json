@@ -4,9 +4,9 @@
     "character": {
       "name": "sam",
       "class": {
-        "name": "Mago",
-        "emoji": "🔮",
-        "bonus": "feitiços e magia"
+        "name": "Guerreiro",
+        "emoji": "⚔️",
+        "bonus": "combate corpo a corpo"
       },
       "hp": 100,
       "maxHp": 100,
@@ -21,8 +21,8 @@
       "appearance": {
         "gender": "masculino",
         "skinColor": "medio",
-        "hairColor": "preto",
-        "hairStyle": "rabo",
+        "hairColor": "branco",
+        "hairStyle": "curto",
         "eyeColor": "castanho"
       }
     },
@@ -34,28 +34,24 @@
     },
     "history": [
       {
-        "role": "user",
-        "content": "Explorar a aldeia"
-      },
-      {
         "role": "assistant",
-        "content": "Você explora a aldeia e encontra alguns aldeões preocupados, que falam sobre o dragão. Um mercador oferece itens mágicos em troca de ouro, e uma jovem elfa menciona uma antiga lenda sobre um artefato que pode ajudar contra o dragão. A atmosfera está tensa, mas há esperança entre os moradores."
+        "content": "Você se encontra na pequena aldeia de Eldenwood, cercada por vastas florestas e montanhas imponentes. Rumores de um dragão que aterroriza os reinos vizinhos começaram a circular, e os aldeões pedem sua ajuda. A taverninha local oferece uma recompensa de 100 moedas de ouro para quem conseguir derrotá-lo ou descobrir sua localização."
       },
       {
         "role": "user",
-        "content": "Procurar mais informações sobre o dragão"
+        "content": "Investigar rumores na taverna"
       },
       {
         "role": "assistant",
-        "content": "Você se aproxima do ancião e pergunta sobre o dragão. Ele conta que a criatura é conhecida como Drakonis, um dragão de fogo que aterroriza a região há meses, roubando gado e destruindo colheitas. O ancião também menciona uma antiga ferida na montanha que pode ser a entrada da caverna onde o dragão se esconde."
+        "content": "Você entra na taverna e se aproxima do balcão, onde um velho bêbado murmura sobre um dragão negro que foi visto nas montanhas ao norte. Ele menciona que o dragão guarda um tesouro imenso, mas que muitos que tentaram enfrentá-lo nunca voltaram. Outros aldeões ouvem a conversa e afirmam que há uma caverna antiga que pode levar até o dragão."
       },
       {
         "role": "user",
-        "content": "Voltar"
+        "content": "Conversar com outros aldeões"
       },
       {
         "role": "assistant",
-        "content": "Você decide voltar para a entrada da aldeia, sentindo o olhar apreensivo dos aldeões em suas costas. Ao chegar, o mercador o cumprimenta, lembrando que ele ainda tem itens mágicos que podem ser úteis. Você sente que a hora de enfrentar Drakonis está se aproximando."
+        "content": "Você se dirige a um grupo de aldeões e pergunta sobre o dragão. Eles falam sobre como o dragão aparece ao entardecer e que costumava ser uma criatura benevolente, mas foi corrompido por uma antiga maldição. Um dos aldeões menciona que existe um artefato mágico que pode ajudar a acalmar a fera, mas está guardado em um templo distante."
       },
       {
         "role": "user",
@@ -63,7 +59,7 @@
       },
       {
         "role": "assistant",
-        "content": "Você avança pela aldeia, observando as casas simples e as pessoas que trabalham nos campos. Em uma esquina, você encontra uma taverna onde um bardo canta sobre os feitos de heróis passados. Dentro, há alguns aventureiros conversando sobre rumores de tesouros escondidos nas montanhas."
+        "content": "Você decide explorar mais a aldeia, observando suas ruas de madeira e as casas simples. Ao se aproximar da floresta, nota um velho mapa pregado em uma árvore, que parece indicar a localização do templo mencionado. O mapa revela um caminho seguro, mas também alerta sobre criaturas perigosas que habitam a floresta."
       },
       {
         "role": "user",
@@ -71,7 +67,7 @@
       },
       {
         "role": "assistant",
-        "content": "Enquanto você continua a explorar, percebe uma trilha que leva a uma floresta densa próxima. O som de um riacho e o canto dos pássaros criam uma atmosfera tranquila, mas você sente que pode haver perigos à espreita. Ao se aprofundar, uma sombra se move entre as árvores, atraindo sua atenção."
+        "content": "Você se aprofunda na floresta, seguindo o mapa cuidadosamente. A vegetação é densa, mas você consegue avistar uma clareira onde um grupo de goblins está reunido em volta de uma fogueira. Eles parecem distraídos, mas a atmosfera é tensa e você percebe que estão armados."
       },
       {
         "role": "user",
@@ -79,48 +75,18 @@
       },
       {
         "role": "assistant",
-        "content": "Você avança cuidadosamente pela floresta, mantendo os olhos abertos para qualquer sinal de movimento. A sombra se revela como um grupo de goblins, que parecem estar organizando um acampamento. Eles não perceberam sua presença, mas a tensão no ar é palpável."
-      },
-      {
-        "role": "user",
-        "content": "Continuar explorando"
-      },
-      {
-        "role": "assistant",
-        "content": "Você decide se mover silenciosamente, contornando o acampamento dos goblins. Ao chegar a uma clareira, avista um antigo altar coberto de musgo, com símbolos arcanos esculpidos na pedra. A energia mágica parece pulsar ao seu redor, sugerindo que o altar pode conter segredos poderosos."
-      },
-      {
-        "role": "user",
-        "content": "Continuar explorando"
-      },
-      {
-        "role": "assistant",
-        "content": "Enquanto você examina o altar, percebe que os símbolos começam a brilhar suavemente. De repente, uma energia mágica irrompe, e uma criatura etérea surge do altar, desafiando você. Ela parece guardiã do local e está pronta para testar suas habilidades mágicas."
-      },
-      {
-        "role": "user",
-        "content": "Continuar explorando"
-      },
-      {
-        "role": "assistant",
-        "content": "Você ignora a criatura etérea e decide explorar mais a fundo a clareira. Ao seu redor, você encontra uma pequena caverna parcialmente oculta por arbustos. O som de água corrente ecoa de dentro, e uma luz suave brilha em seu interior, atraindo sua curiosidade. É um local misterioso que pode esconder tesouros ou perigos."
-      },
-      {
-        "role": "user",
-        "content": "Continuar explorando"
-      },
-      {
-        "role": "assistant",
-        "content": "Ao se aproximar da entrada da caverna, você sente uma leve brisa mágica e o aroma de ervas. Dentro, a luz suave revela um lago subterrâneo, com uma pedra brilhante no fundo. Você percebe que a superfície da água reflete imagens de eventos passados e futuros, sugerindo que pode haver conhecimento oculto à sua espera."
+        "content": "Você decide contornar a clareira dos goblins, evitando um confronto desnecessário. Enquanto avança, encontra um caminho estreito entre as árvores que leva a uma caverna escura. Um sussurro suave parece emanar de dentro da caverna, atraindo sua curiosidade."
       }
     ],
-    "currentScene": "Ao se aproximar da entrada da caverna, você sente uma leve brisa mágica e o aroma de ervas. Dentro, a luz suave revela um lago subterrâneo, com uma pedra brilhante no fundo. Você percebe que a superfície da água reflete imagens de eventos passados e futuros, sugerindo que pode haver conhecimento oculto à sua espera.",
-    "createdAt": 1767123986681,
+    "currentScene": "Você decide contornar a clareira dos goblins, evitando um confronto desnecessário. Enquanto avança, encontra um caminho estreito entre as árvores que leva a uma caverna escura. Um sussurro suave parece emanar de dentro da caverna, atraindo sua curiosidade.",
+    "createdAt": 1767125095198,
     "lastChoices": [
       "Continuar explorando",
       "Descansar",
       "Voltar"
     ],
-    "currentEnemy": null
+    "currentEnemy": null,
+    "paused": true,
+    "pausedAt": 1767125341518
   }
 }
