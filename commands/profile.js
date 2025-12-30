@@ -342,32 +342,18 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   });
   
   if (allBadges.length > 0) {
-    const badgeSize = 22;
-    const badgeSpacing = 50;
-    const badgeStartX = width - 40 - ((allBadges.length - 1) * badgeSpacing);
+    const badgeSize = 24;
+    const badgeSpacing = 32;
+    const badgeStartX = width - 30 - ((allBadges.length - 1) * badgeSpacing);
     const badgeY = 160;
     
     allBadges.forEach((badge, i) => {
       const bx = badgeStartX + (i * badgeSpacing);
       
-      ctx.fillStyle = "rgba(20, 20, 40, 0.95)";
-      ctx.beginPath();
-      ctx.arc(bx, badgeY, badgeSize + 2, 0, Math.PI * 2);
-      ctx.fill();
-      
       if (badge.isDiscord && badge.image) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(bx, badgeY, badgeSize - 2, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.drawImage(badge.image, bx - badgeSize + 2, badgeY - badgeSize + 2, (badgeSize - 2) * 2, (badgeSize - 2) * 2);
-        ctx.restore();
+        ctx.drawImage(badge.image, bx - badgeSize/2, badgeY - badgeSize/2, badgeSize, badgeSize);
       } else {
-        ctx.strokeStyle = badge.color;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        
-        ctx.font = "bold 22px Arial";
+        ctx.font = "bold 24px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = badge.color;
