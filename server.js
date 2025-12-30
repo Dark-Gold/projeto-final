@@ -249,7 +249,7 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
       config[guildId] = { ...config.default };
     }
     
-    const { atendimentoAtivo, autoCloseTime, logChannel, economiaAtiva, xpAtivo, dailyAmount, workMin, workMax } = req.body;
+    const { atendimentoAtivo, autoCloseTime, logChannel, economiaAtiva, xpAtivo, dailyMin, dailyMax } = req.body;
     
     if (typeof atendimentoAtivo === 'boolean') {
       config[guildId].atendimentoAtivo = atendimentoAtivo;
@@ -266,14 +266,11 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     if (typeof xpAtivo === 'boolean') {
       config[guildId].xpAtivo = xpAtivo;
     }
-    if (typeof dailyAmount === 'number' && dailyAmount >= 1 && dailyAmount <= 10000) {
-      config[guildId].dailyAmount = dailyAmount;
+    if (typeof dailyMin === 'number' && dailyMin >= 1 && dailyMin <= 5000) {
+      config[guildId].dailyMin = dailyMin;
     }
-    if (typeof workMin === 'number' && workMin >= 1 && workMin <= 5000) {
-      config[guildId].workMin = workMin;
-    }
-    if (typeof workMax === 'number' && workMax >= 1 && workMax <= 10000) {
-      config[guildId].workMax = workMax;
+    if (typeof dailyMax === 'number' && dailyMax >= 1 && dailyMax <= 10000) {
+      config[guildId].dailyMax = dailyMax;
     }
     
     saveConfig(config);
@@ -340,64 +337,141 @@ function getDashboardHTML(user, token) {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Painel - Denoxis</title>
+        <title>Dashboard - Denoxis</title>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
         <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
-            body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; min-height: 100vh; }
-            .header { background: #23272a; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
-            .logo { font-size: 1.5rem; font-weight: bold; color: #5865f2; }
-            .user-info { display: flex; align-items: center; gap: 12px; }
-            .avatar { width: 40px; height: 40px; border-radius: 50%; }
-            .username { font-weight: 500; }
-            .logout-btn { background: #ed4245; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 14px; }
-            .logout-btn:hover { background: #c03537; }
-            .main { padding: 2rem; max-width: 1200px; margin: 0 auto; }
-            h2 { margin-bottom: 1.5rem; color: #fff; }
-            .servers-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
-            .server-card { background: #2f3136; border-radius: 12px; padding: 1.5rem; transition: transform 0.2s, box-shadow 0.2s; }
-            .server-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.3); }
-            .server-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
-            .server-icon { width: 48px; height: 48px; border-radius: 50%; background: #5865f2; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: bold; }
-            .server-icon img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
-            .server-name { font-size: 1.1rem; font-weight: 600; }
-            .config-section { margin-top: 1rem; }
-            .config-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid #40444b; }
-            .config-item:last-child { border-bottom: none; }
-            .config-label { color: #b9bbbe; font-size: 0.9rem; }
-            .toggle { position: relative; width: 50px; height: 26px; }
+            body { font-family: 'Poppins', sans-serif; background: #0f0f23; color: #e1e1e6; min-height: 100vh; display: flex; }
+            
+            .sidebar { width: 280px; background: linear-gradient(180deg, #1a1a35 0%, #12122a 100%); min-height: 100vh; padding: 0; position: fixed; left: 0; top: 0; border-right: 1px solid rgba(88, 101, 242, 0.2); }
+            .sidebar-header { padding: 1.5rem; background: linear-gradient(135deg, #5865f2 0%, #7c3aed 100%); text-align: center; }
+            .sidebar-logo { font-size: 1.8rem; font-weight: 700; color: white; letter-spacing: 1px; }
+            .sidebar-subtitle { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+            
+            .user-card { padding: 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; }
+            .user-avatar { width: 48px; height: 48px; border-radius: 50%; border: 3px solid #5865f2; }
+            .user-details { flex: 1; }
+            .user-name { font-weight: 600; color: white; font-size: 0.95rem; }
+            .user-tag { font-size: 0.75rem; color: #a0a0b0; }
+            
+            .sidebar-nav { padding: 1rem 0; }
+            .nav-section { padding: 0.5rem 1.25rem; font-size: 0.7rem; color: #6b6b80; text-transform: uppercase; letter-spacing: 1px; margin-top: 0.5rem; }
+            .nav-item { display: flex; align-items: center; gap: 12px; padding: 0.85rem 1.25rem; color: #b0b0c0; cursor: pointer; transition: all 0.2s; border-left: 3px solid transparent; }
+            .nav-item:hover { background: rgba(88, 101, 242, 0.1); color: white; }
+            .nav-item.active { background: rgba(88, 101, 242, 0.15); color: #5865f2; border-left-color: #5865f2; }
+            .nav-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+            
+            .logout-btn { margin: 1rem 1.25rem; padding: 0.75rem; background: rgba(239, 68, 68, 0.15); color: #ef4444; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 500; width: calc(100% - 2.5rem); transition: all 0.2s; }
+            .logout-btn:hover { background: rgba(239, 68, 68, 0.25); }
+            
+            .main-content { margin-left: 280px; flex: 1; min-height: 100vh; }
+            .top-bar { background: rgba(26, 26, 53, 0.8); backdrop-filter: blur(10px); padding: 1rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.05); position: sticky; top: 0; z-index: 10; }
+            .top-bar h1 { font-size: 1.3rem; font-weight: 600; color: white; }
+            .top-bar-subtitle { font-size: 0.85rem; color: #8080a0; }
+            
+            .content { padding: 2rem; }
+            .servers-list { display: flex; flex-direction: column; gap: 1rem; max-width: 800px; }
+            
+            .server-item { background: linear-gradient(135deg, rgba(30, 30, 60, 0.8) 0%, rgba(20, 20, 45, 0.8) 100%); border-radius: 16px; border: 1px solid rgba(88, 101, 242, 0.2); overflow: hidden; transition: all 0.3s; }
+            .server-item:hover { border-color: rgba(88, 101, 242, 0.4); transform: translateY(-2px); box-shadow: 0 10px 40px rgba(88, 101, 242, 0.1); }
+            
+            .server-header { display: flex; align-items: center; gap: 16px; padding: 1.25rem 1.5rem; cursor: pointer; }
+            .server-icon { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, #5865f2, #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 700; color: white; overflow: hidden; }
+            .server-icon img { width: 100%; height: 100%; object-fit: cover; }
+            .server-info { flex: 1; }
+            .server-name { font-size: 1.1rem; font-weight: 600; color: white; }
+            .server-id { font-size: 0.75rem; color: #6b6b80; margin-top: 2px; }
+            .expand-icon { font-size: 1.2rem; color: #5865f2; transition: transform 0.3s; }
+            .server-item.expanded .expand-icon { transform: rotate(180deg); }
+            
+            .server-config { display: none; padding: 0 1.5rem 1.5rem; }
+            .server-item.expanded .server-config { display: block; }
+            
+            .config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+            .config-card { background: rgba(15, 15, 35, 0.6); border-radius: 12px; padding: 1.25rem; border: 1px solid rgba(255,255,255,0.05); }
+            .config-card-title { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: #5865f2; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.5px; }
+            .config-card-icon { font-size: 1rem; }
+            
+            .config-row { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+            .config-row:last-child { border-bottom: none; }
+            .config-label { font-size: 0.9rem; color: #b0b0c0; }
+            .config-hint { font-size: 0.7rem; color: #6b6b80; margin-top: 2px; }
+            
+            .toggle { position: relative; width: 48px; height: 26px; }
             .toggle input { opacity: 0; width: 0; height: 0; }
-            .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #72767d; border-radius: 26px; transition: 0.3s; }
+            .toggle-slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: #3a3a5a; border-radius: 26px; transition: 0.3s; }
             .toggle-slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: 0.3s; }
-            .toggle input:checked + .toggle-slider { background: #43b581; }
-            .toggle input:checked + .toggle-slider:before { transform: translateX(24px); }
-            .number-input { width: 60px; padding: 6px 10px; border: none; border-radius: 6px; background: #40444b; color: white; font-size: 14px; text-align: center; }
-            .text-input { width: 140px; padding: 6px 10px; border: none; border-radius: 6px; background: #40444b; color: white; font-size: 14px; }
-            .save-btn { background: #43b581; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; width: 100%; margin-top: 1rem; }
-            .save-btn:hover { background: #3ca374; }
-            .save-btn:disabled { background: #72767d; cursor: not-allowed; }
-            .loading { text-align: center; padding: 3rem; color: #b9bbbe; }
-            .no-servers { text-align: center; padding: 3rem; color: #b9bbbe; background: #2f3136; border-radius: 12px; }
-            .status { font-size: 0.8rem; margin-top: 0.5rem; text-align: center; }
-            .status.success { color: #43b581; }
-            .status.error { color: #ed4245; }
-            .section-title { color: #5865f2; font-weight: 600; font-size: 0.85rem; margin-top: 1rem; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; }
-            .section-title:first-child { margin-top: 0; }
+            .toggle input:checked + .toggle-slider { background: linear-gradient(135deg, #10b981, #059669); }
+            .toggle input:checked + .toggle-slider:before { transform: translateX(22px); }
+            
+            .input-field { width: 80px; padding: 8px 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: rgba(15, 15, 35, 0.8); color: white; font-size: 0.9rem; font-family: inherit; text-align: center; transition: all 0.2s; }
+            .input-field:focus { outline: none; border-color: #5865f2; box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.2); }
+            .input-field.wide { width: 160px; text-align: left; }
+            
+            .save-section { margin-top: 1.25rem; display: flex; gap: 1rem; align-items: center; }
+            .save-btn { background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; padding: 12px 32px; border-radius: 10px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 0.95rem; transition: all 0.3s; }
+            .save-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(88, 101, 242, 0.35); }
+            .save-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+            .status-msg { font-size: 0.85rem; }
+            .status-msg.success { color: #10b981; }
+            .status-msg.error { color: #ef4444; }
+            
+            .loading { text-align: center; padding: 4rem; color: #6b6b80; }
+            .loading-spinner { width: 40px; height: 40px; border: 3px solid rgba(88, 101, 242, 0.2); border-top-color: #5865f2; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
+            @keyframes spin { to { transform: rotate(360deg); } }
+            
+            .no-servers { text-align: center; padding: 4rem 2rem; background: rgba(30, 30, 60, 0.5); border-radius: 16px; border: 1px solid rgba(255,255,255,0.05); }
+            .no-servers-icon { font-size: 3rem; margin-bottom: 1rem; }
+            .no-servers h3 { color: white; margin-bottom: 0.5rem; }
+            .no-servers p { color: #6b6b80; font-size: 0.9rem; }
+            
+            @media (max-width: 768px) {
+                .sidebar { width: 100%; height: auto; position: relative; }
+                .main-content { margin-left: 0; }
+                body { flex-direction: column; }
+                .config-grid { grid-template-columns: 1fr; }
+            }
         </style>
     </head>
     <body>
-        <div class="header">
-            <div class="logo">Denoxis</div>
-            <div class="user-info">
-                <img class="avatar" src="${avatarUrl}" alt="Avatar">
-                <span class="username">${user.username}</span>
-                <button class="logout-btn" onclick="logout()">Sair</button>
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-logo">DENOXIS</div>
+                <div class="sidebar-subtitle">Painel de Controle</div>
             </div>
-        </div>
+            
+            <div class="user-card">
+                <img class="user-avatar" src="${avatarUrl}" alt="Avatar">
+                <div class="user-details">
+                    <div class="user-name">${user.username}</div>
+                    <div class="user-tag">Administrador</div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <div class="nav-section">Menu</div>
+                <div class="nav-item active">
+                    <span class="nav-icon">&#127968;</span>
+                    <span>Servidores</span>
+                </div>
+            </nav>
+            
+            <button class="logout-btn" onclick="logout()">&#128682; Sair da Conta</button>
+        </aside>
         
-        <div class="main">
-            <h2>Seus Servidores</h2>
-            <div id="servers-container" class="loading">Carregando servidores...</div>
-        </div>
+        <main class="main-content">
+            <div class="top-bar">
+                <h1>Seus Servidores</h1>
+                <div class="top-bar-subtitle">Gerencie as configurações do Denoxis em cada servidor</div>
+            </div>
+            
+            <div class="content">
+                <div id="servers-container" class="loading">
+                    <div class="loading-spinner"></div>
+                    <p>Carregando servidores...</p>
+                </div>
+            </div>
+        </main>
 
         <script>
             const TOKEN = '${token}';
@@ -418,91 +492,146 @@ function getDashboardHTML(user, token) {
                 window.location.href = '/logout?token=' + t;
             }
             
+            function toggleServer(id) {
+                const el = document.getElementById('server-' + id);
+                el.classList.toggle('expanded');
+            }
+            
             async function loadServers() {
                 try {
                     const res = await fetch('/api/guilds?token=' + getToken());
                     const servers = await res.json();
                     
                     if (!Array.isArray(servers) || servers.length === 0) {
-                        document.getElementById('servers-container').innerHTML = '<div class="no-servers">Nenhum servidor encontrado onde o bot Denoxis esteja presente e você tenha permissão de gerenciar.</div>';
+                        document.getElementById('servers-container').innerHTML = \`
+                            <div class="no-servers">
+                                <div class="no-servers-icon">&#128532;</div>
+                                <h3>Nenhum servidor encontrado</h3>
+                                <p>Adicione o Denoxis a um servidor onde você tenha permissão de gerenciar.</p>
+                            </div>
+                        \`;
                         return;
                     }
                     
                     const container = document.getElementById('servers-container');
-                    container.className = 'servers-grid';
-                    container.innerHTML = servers.map(server => createServerCard(server)).join('');
+                    container.className = 'servers-list';
+                    container.innerHTML = servers.map(s => createServerItem(s)).join('');
                 } catch (err) {
-                    document.getElementById('servers-container').innerHTML = '<div class="no-servers">Erro ao carregar servidores. Tente fazer login novamente.</div>';
+                    document.getElementById('servers-container').innerHTML = \`
+                        <div class="no-servers">
+                            <div class="no-servers-icon">&#9888;</div>
+                            <h3>Erro ao carregar</h3>
+                            <p>Tente fazer login novamente.</p>
+                        </div>
+                    \`;
                 }
             }
             
-            function createServerCard(server) {
+            function createServerItem(server) {
                 const iconUrl = server.icon 
                     ? 'https://cdn.discordapp.com/icons/' + server.id + '/' + server.icon + '.png'
                     : null;
-                    
                 const iconHtml = iconUrl 
-                    ? '<img src="' + iconUrl + '" alt="' + server.name + '">'
+                    ? '<img src="' + iconUrl + '">'
                     : server.name.charAt(0).toUpperCase();
-                
                 const cfg = server.config;
                 
                 return \`
-                    <div class="server-card" data-guild-id="\${server.id}">
-                        <div class="server-header">
+                    <div class="server-item" id="server-\${server.id}">
+                        <div class="server-header" onclick="toggleServer('\${server.id}')">
                             <div class="server-icon">\${iconHtml}</div>
-                            <div class="server-name">\${server.name}</div>
+                            <div class="server-info">
+                                <div class="server-name">\${server.name}</div>
+                                <div class="server-id">ID: \${server.id}</div>
+                            </div>
+                            <span class="expand-icon">&#9660;</span>
                         </div>
-                        <div class="config-section">
-                            <div class="section-title">Atendimento</div>
-                            <div class="config-item">
-                                <span class="config-label">Atendimento Ativo</span>
-                                <label class="toggle">
-                                    <input type="checkbox" id="atendimento-\${server.id}" \${cfg.atendimentoAtivo ? 'checked' : ''}>
-                                    <span class="toggle-slider"></span>
-                                </label>
-                            </div>
-                            <div class="config-item">
-                                <span class="config-label">Auto-fechar (min)</span>
-                                <input type="number" class="number-input" id="autoclose-\${server.id}" value="\${cfg.autoCloseTime || 15}" min="1" max="60">
-                            </div>
-                            <div class="config-item">
-                                <span class="config-label">Canal de Logs (ID)</span>
-                                <input type="text" class="text-input" id="logchannel-\${server.id}" value="\${cfg.logChannel || ''}" placeholder="ID do canal">
+                        <div class="server-config">
+                            <div class="config-grid">
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#128172;</span>
+                                        Atendimento Emocional
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Ativar Atendimento</div>
+                                            <div class="config-hint">Permite abrir tickets de suporte</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="atendimento-\${server.id}" \${cfg.atendimentoAtivo ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Auto-fechar (min)</div>
+                                            <div class="config-hint">Tempo de inatividade</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="autoclose-\${server.id}" value="\${cfg.autoCloseTime || 15}" min="1" max="60">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Canal de Logs</div>
+                                            <div class="config-hint">ID do canal para resumos</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="logchannel-\${server.id}" value="\${cfg.logChannel || ''}" placeholder="ID do canal">
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#128176;</span>
+                                        Economia
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Ativar Economia</div>
+                                            <div class="config-hint">Sistema de Noxis</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="economia-\${server.id}" \${cfg.economiaAtiva !== false ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Daily Mínimo</div>
+                                            <div class="config-hint">Valor mínimo do /daily</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="dailymin-\${server.id}" value="\${cfg.dailyMin || 300}" min="1" max="5000">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Daily Máximo</div>
+                                            <div class="config-hint">Valor máximo do /daily</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="dailymax-\${server.id}" value="\${cfg.dailyMax || 700}" min="1" max="10000">
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#11088;</span>
+                                        XP e Níveis
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Sistema de XP</div>
+                                            <div class="config-hint">Ganhe XP ao conversar</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="xp-\${server.id}" \${cfg.xpAtivo !== false ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
                             </div>
                             
-                            <div class="section-title">Economia</div>
-                            <div class="config-item">
-                                <span class="config-label">Economia Ativa</span>
-                                <label class="toggle">
-                                    <input type="checkbox" id="economia-\${server.id}" \${cfg.economiaAtiva !== false ? 'checked' : ''}>
-                                    <span class="toggle-slider"></span>
-                                </label>
+                            <div class="save-section">
+                                <button class="save-btn" onclick="saveConfig('\${server.id}')">Salvar Alterações</button>
+                                <span class="status-msg" id="status-\${server.id}"></span>
                             </div>
-                            <div class="config-item">
-                                <span class="config-label">Recompensa Daily</span>
-                                <input type="number" class="number-input" id="daily-\${server.id}" value="\${cfg.dailyAmount || 500}" min="1" max="10000">
-                            </div>
-                            <div class="config-item">
-                                <span class="config-label">Work Mínimo</span>
-                                <input type="number" class="number-input" id="workmin-\${server.id}" value="\${cfg.workMin || 50}" min="1" max="5000">
-                            </div>
-                            <div class="config-item">
-                                <span class="config-label">Work Máximo</span>
-                                <input type="number" class="number-input" id="workmax-\${server.id}" value="\${cfg.workMax || 250}" min="1" max="10000">
-                            </div>
-                            
-                            <div class="section-title">XP e Níveis</div>
-                            <div class="config-item">
-                                <span class="config-label">Sistema de XP</span>
-                                <label class="toggle">
-                                    <input type="checkbox" id="xp-\${server.id}" \${cfg.xpAtivo !== false ? 'checked' : ''}>
-                                    <span class="toggle-slider"></span>
-                                </label>
-                            </div>
-                            
-                            <button class="save-btn" onclick="saveConfig('\${server.id}')">Salvar Configurações</button>
-                            <div class="status" id="status-\${server.id}"></div>
                         </div>
                     </div>
                 \`;
@@ -522,9 +651,8 @@ function getDashboardHTML(user, token) {
                     logChannel: document.getElementById('logchannel-' + guildId).value || '',
                     economiaAtiva: document.getElementById('economia-' + guildId).checked,
                     xpAtivo: document.getElementById('xp-' + guildId).checked,
-                    dailyAmount: parseInt(document.getElementById('daily-' + guildId).value) || 500,
-                    workMin: parseInt(document.getElementById('workmin-' + guildId).value) || 50,
-                    workMax: parseInt(document.getElementById('workmax-' + guildId).value) || 250
+                    dailyMin: parseInt(document.getElementById('dailymin-' + guildId).value) || 300,
+                    dailyMax: parseInt(document.getElementById('dailymax-' + guildId).value) || 700
                 };
                 
                 try {
@@ -537,20 +665,20 @@ function getDashboardHTML(user, token) {
                     const result = await res.json();
                     
                     if (result.success) {
-                        statusEl.className = 'status success';
-                        statusEl.textContent = 'Configurações salvas!';
+                        statusEl.className = 'status-msg success';
+                        statusEl.textContent = '&#10004; Salvo com sucesso!';
                     } else {
                         throw new Error(result.error);
                     }
                 } catch (err) {
-                    statusEl.className = 'status error';
-                    statusEl.textContent = 'Erro ao salvar.';
+                    statusEl.className = 'status-msg error';
+                    statusEl.textContent = '&#10008; Erro ao salvar';
                 }
                 
                 btn.disabled = false;
-                btn.textContent = 'Salvar Configurações';
+                btn.textContent = 'Salvar Alterações';
                 
-                setTimeout(() => { statusEl.textContent = ''; }, 3000);
+                setTimeout(() => { statusEl.textContent = ''; }, 4000);
             }
             
             loadServers();

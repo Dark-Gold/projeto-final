@@ -10,7 +10,7 @@ function loadConfig() {
       return JSON.parse(fs.readFileSync(CONFIG_FILE, "utf8"));
     }
   } catch (e) {}
-  return { default: { economiaAtiva: true, dailyAmount: 500 } };
+  return { default: { economiaAtiva: true, dailyMin: 300, dailyMax: 700 } };
 }
 
 function getGuildConfig(guildId) {
@@ -66,7 +66,9 @@ module.exports = {
       );
     }
 
-    const amount = guildConfig.dailyAmount || 500;
+    const min = guildConfig.dailyMin || 300;
+    const max = guildConfig.dailyMax || 700;
+    const amount = Math.floor(Math.random() * (max - min + 1)) + min;
 
     user.money += amount;
     user.lastDaily = now;

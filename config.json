@@ -4,13 +4,17 @@
     "autoCloseTime": 1,
     "economiaAtiva": true,
     "xpAtivo": true,
-    "dailyAmount": 500,
-    "workMin": 50,
-    "workMax": 250
+    "dailyMin": 300,
+    "dailyMax": 700
   },
   "1023357445063581776": {
     "atendimentoAtivo": true,
     "autoCloseTime": 1,
-    "logChannel": "1437675778161774633"
+    "logChannel": "1437675778161774633",
+    "economiaAtiva": true,
+    "xpAtivo": true,
+    "dailyAmount": 500,
+    "workMin": 50,
+    "workMax": 250
   }
 }
