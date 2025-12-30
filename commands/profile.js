@@ -4,7 +4,16 @@ const fs = require("fs");
 
 const XP_FILE = "./xp.json";
 const ECONOMY_FILE = "./economy.json";
-const PROFILES_FILE = "./data/profiles.json";
+const PROFILES_FILE = "./profiles.json";
+
+const bannerGradients = {
+  gradient1: ["#5865f2", "#7c3aed"],
+  gradient2: ["#10b981", "#06b6d4"],
+  gradient3: ["#f59e0b", "#ef4444"],
+  gradient4: ["#ec4899", "#8b5cf6"],
+  gradient5: ["#1a1a35", "#2d2d5a"],
+  gradient6: ["#0f172a", "#1e3a5f"]
+};
 
 function loadXP() {
   if (!fs.existsSync(XP_FILE)) return {};
@@ -67,11 +76,16 @@ function roundRect(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
-async function createProfileCard(user, userData, economyData, rank, guildName, aboutMe, totalMembers) {
+async function createProfileCard(user, userData, economyData, rank, guildName, profileData, totalMembers) {
   const width = 700;
   const height = 400;
   const canvas = createCanvas(width, height);
   const ctx = canvas.getContext("2d");
+
+  const profileColor = profileData.color || "#5865f2";
+  const profileBanner = profileData.banner || "gradient1";
+  const aboutMe = profileData.bio || null;
+  const bannerColors = bannerGradients[profileBanner] || bannerGradients.gradient1;
 
   const bgGradient = ctx.createLinearGradient(0, 0, width, height);
   bgGradient.addColorStop(0, "#0d0d1a");
@@ -81,7 +95,7 @@ async function createProfileCard(user, userData, economyData, rank, guildName, a
   roundRect(ctx, 0, 0, width, height, 20);
   ctx.fill();
 
-  ctx.strokeStyle = "rgba(88, 101, 242, 0.3)";
+  ctx.strokeStyle = profileColor + "4D";
   ctx.lineWidth = 2;
   roundRect(ctx, 5, 5, width - 10, height - 10, 18);
   ctx.stroke();
@@ -93,8 +107,8 @@ async function createProfileCard(user, userData, economyData, rank, guildName, a
   const totalMoney = (economyData.money || 0) + (economyData.balance || 0);
 
   const bannerGradient = ctx.createLinearGradient(0, 0, width, 120);
-  bannerGradient.addColorStop(0, "#5865f2");
-  bannerGradient.addColorStop(1, "#3498db");
+  bannerGradient.addColorStop(0, bannerColors[0]);
+  bannerGradient.addColorStop(1, bannerColors[1]);
   ctx.fillStyle = bannerGradient;
   roundRect(ctx, 15, 15, width - 30, 110, 15);
   ctx.fill();
@@ -281,7 +295,7 @@ module.exports = {
         userEconomy,
         rank,
         interaction.guild.name,
-        userProfile.aboutMe,
+        userProfile,
         totalMembers
       );
 
