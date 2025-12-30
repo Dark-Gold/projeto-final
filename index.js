@@ -72,8 +72,109 @@ function saveXP(db) {
   fs.writeFileSync(XP_FILE, JSON.stringify(db, null, 2));
 }
 
+// ===============================
+// 🛡️ MODERAÇÃO (Anti-Spam & Anti-Link)
+// ===============================
+const spamTracker = new Map();
+const spamWarnings = new Map();
+
+function getGuildConfig(guildId) {
+  const config = loadConfig();
+  return config[guildId] || config.default || {};
+}
+
+async function sendModLog(guild, guildConfig, message) {
+  const logChannelId = guildConfig.modLogChannel;
+  if (!logChannelId) return;
+  
+  const logChannel = guild.channels.cache.get(logChannelId);
+  if (logChannel) {
+    try {
+      await logChannel.send(message);
+    } catch (e) {}
+  }
+}
+
+client.on("messageCreate", async (message) => {
+  if (message.author.bot || !message.guild) return;
+  
+  const guildConfig = getGuildConfig(message.guild.id);
+  
+  // Anti-Link
+  if (guildConfig.antiLink) {
+    const linkRegex = /(https?:\/\/[^\s]+)|(discord\.gg\/[^\s]+)|(www\.[^\s]+)/gi;
+    if (linkRegex.test(message.content)) {
+      const member = message.member;
+      if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
+        try {
+          await message.delete();
+          const warn = await message.channel.send(`⚠️ ${message.author}, links não são permitidos neste servidor!`);
+          setTimeout(() => warn.delete().catch(() => {}), 5000);
+          
+          await sendModLog(message.guild, guildConfig, 
+            `🔗 **Anti-Link** | ${message.author.tag} tentou enviar um link em <#${message.channel.id}>`
+          );
+        } catch (e) {}
+        return;
+      }
+    }
+  }
+  
+  // Anti-Spam
+  if (guildConfig.antiSpam) {
+    const member = message.member;
+    if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
+      const key = `${message.guild.id}:${message.author.id}`;
+      const now = Date.now();
+      
+      if (!spamTracker.has(key)) {
+        spamTracker.set(key, []);
+      }
+      
+      const timestamps = spamTracker.get(key);
+      timestamps.push(now);
+      
+      // Keep only messages from last 5 seconds
+      const recentMessages = timestamps.filter(t => now - t < 5000);
+      spamTracker.set(key, recentMessages);
+      
+      // 5+ messages in 5 seconds = spam
+      if (recentMessages.length >= 5) {
+        const warnings = (spamWarnings.get(key) || 0) + 1;
+        spamWarnings.set(key, warnings);
+        
+        try {
+          await message.delete();
+          
+          if (warnings >= 3) {
+            // Timeout user for 5 minutes after 3 warnings
+            await member.timeout(5 * 60 * 1000, "Anti-spam: flood de mensagens");
+            await message.channel.send(`🔇 ${message.author} foi silenciado por 5 minutos por spam.`);
+            
+            await sendModLog(message.guild, guildConfig,
+              `🚫 **Anti-Spam** | ${message.author.tag} foi silenciado por spam em <#${message.channel.id}>`
+            );
+            
+            spamWarnings.delete(key);
+          } else {
+            const warn = await message.channel.send(`⚠️ ${message.author}, pare de enviar mensagens tão rápido! (Aviso ${warnings}/3)`);
+            setTimeout(() => warn.delete().catch(() => {}), 5000);
+          }
+        } catch (e) {}
+        
+        spamTracker.set(key, []);
+        return;
+      }
+    }
+  }
+});
+
+// XP System
 client.on("messageCreate", (message) => {
   if (message.author.bot || !message.guild) return;
+  
+  const guildConfig = getGuildConfig(message.guild.id);
+  if (guildConfig.xpAtivo === false) return;
 
   const key = `${message.guild.id}:${message.author.id}`;
   const now = Date.now();
@@ -86,7 +187,8 @@ client.on("messageCreate", (message) => {
     db[message.guild.id][message.author.id] = { xp: 0, level: 1 };
   }
 
-  db[message.guild.id][message.author.id].xp += 10;
+  const xpGain = guildConfig.xpBase || 15;
+  db[message.guild.id][message.author.id].xp += xpGain;
   saveXP(db);
 });
 
