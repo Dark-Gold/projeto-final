@@ -1,1 +1,72 @@
-{}
+{
+  "919449152402886696": {
+    "oderId": "919449152402886696",
+    "character": {
+      "name": "Samzin",
+      "class": {
+        "name": "Guerreiro",
+        "emoji": "⚔️",
+        "bonus": "combate corpo a corpo"
+      },
+      "hp": 100,
+      "maxHp": 100,
+      "level": 1,
+      "xp": 0,
+      "gold": 50,
+      "inventory": [
+        "Poção de Cura",
+        "Tocha"
+      ],
+      "skills": []
+    },
+    "scenario": {
+      "name": "Reino de Eldoria",
+      "emoji": "🏰",
+      "description": "Um reino medieval com magia, dragões e cavaleiros",
+      "prompt": "mundo medieval de fantasia chamado Eldoria, com reinos, magia arcana, dragões, elfos, anões e criaturas místicas"
+    },
+    "history": [
+      {
+        "role": "assistant",
+        "content": "Você se encontra na pequena vila de Eldar, situada nas bordas de uma vasta floresta conhecida por suas lendas e mistérios. As casas de pedra e madeira estão cobertas por musgo, e o ar tem o cheiro doce da terra molhada. Os habitantes da vila, simples camponeses e artesãos, olham para você com expectativa, pois rumores de um dragão aterrorizando a região têm circulado. Ao caminhar pelas ruas, você ouve sussurros sobre uma jovem elfa chamada Lyra, que desapareceu enquanto coletava ervas na floresta. Os moradores temem que o dragão tenha algo a ver com isso.\n\nEnquanto você pondera sobre o que fazer, um anão robusto, com uma barba desgrenhada e um machado de batalha ao seu lado, se aproxima. \"Você é um guerreiro, não é? Preciso de sua ajuda! A Lyra é uma amiga minha, e a floresta está cheia de perigos. Se você a encontrar e trouxer de volta, ofereço 50 moedas de ouro e um artefato que pode ser útil em sua jornada!\" Ele diz, com um olhar determinado. Você sente a pressão da situação e sabe que precisa agir rápido. O destino de alguém está em suas mãos."
+      },
+      {
+        "role": "user",
+        "content": "Aceitar a missão e ir em busca de Lyra na floresta"
+      },
+      {
+        "role": "assistant",
+        "content": "Com um aceno decidido, você aceita a missão do anão. Ele sorri, seus olhos brilhando de gratidão, e aponta para a entrada da floresta à sua frente. \"Cuidado!\" ele adverte, \"Os rumores sobre o dragão são verdadeiros e muitos não retornaram dessa floresta. Siga pela trilha, mas mantenha os sentidos alerta!\" Você pega suas coisas e, com o coração acelerado, avança em direção à floresta. À medida que você se aprofunda entre as árvores altas e densas, o ambiente muda. A luz do sol mal consegue penetrar através da folhagem espessa, e um silêncio sepulcral toma conta do local, apenas interrompido pelo farfalhar das folhas sob seus pés.\n\nEnquanto você avança, uma sensação estranha o envolve. Não muito longe, você ouve um leve clamor, algo que poderia ser um choro. Com a adrenalina pulsando nas veias, você decide seguir o som. Logo, você se depara com uma clareira, onde encontra uma criatura estranha: um grande lobo de pelagem prateada, com olhos que parecem brilhar como estrelas. Ele está sobre uma jovem elfa caída, e você percebe que é Lyra. O lobo a protege, mas ao mesmo tempo parece hostil em relação a você. A situação está tensa, e você precisa decidir o que fazer."
+      },
+      {
+        "role": "user",
+        "content": "Atacar o lobo para libertar Lyra."
+      },
+      {
+        "role": "assistant",
+        "content": "Sem hesitar, você saca sua espada, sentindo o peso confortável da lâmina em suas mãos. O lobo, percebendo seu movimento, rosnou, mostrando os dentes afiados em um aviso claro. A adrenalina toma conta de você, e com um grito de guerra, você avança em direção à besta. Um golpe rápido e certeiro — você ataca com toda a força que possui!\n\nO lobo, ágil e rápido, tenta desviar, mas não antes de sua espada fazer um corte profundo em seu flanco. O animal uiva de dor, mas não recua. Em resposta, ele pula em sua direção, tentando morder seu braço. A batalha é feroz, e você sente a pressão. \n\n**Combate:**\n\n- **Você:** HP: 100\n- **Lobo Prateado:** HP: 50/60\n\nCom um movimento rápido, você se esquiva do ataque do lobo e, em um golpe decisivo, acerta um segundo golpe em sua flanco, fazendo-o recuar um pouco. O lobo, claramente ferido, ainda está em pé, mas você percebe que ele está hesitante, suas garras tremem, e ele parece considerar recuar ou atacar mais uma vez.\n\nAgora, você tem a chance de decidir seu próximo movimento:\n\n1. Atacar novamente com sua espada.\n2. Tentar acalmar o lobo e ganhar sua confiança.\n3. Usar a poção de cura para garantir que está com HP total antes de continuar a luta.\n\nO que você fará?"
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você decide que a batalha não é a única opção e, em vez de continuar atacando, dá um passo para trás e observa o lobo com cautela. Com um movimento calmo, você ergue suas mãos, mostrando que não tem intenção de causar mais dano. O lobo, respirando pesadamente, hesita, seus olhos prateados ainda fixos em você, mas a ferocidade em seu olhar diminui um pouco. \n\nVocê começa a falar em um tom suave e encorajador, tentando conquistar a confiança da criatura. \"Eu não quero lutar, amigo. Estou aqui para ajudar Lyra,\" você diz, olhando nos olhos do lobo. Ele parece compreender suas palavras, e lentamente, a tensão em seu corpo se dissolve. Com um último rosnado, o lobo se afasta, permitindo que você se aproxime de Lyra.\n\nAo se aproximar, você vê que a jovem elfa está desacordada, mas respirando. O lobo a protegeu, mas não pôde evitar que ela desmaiasse. Você rapidamente examina os ferimentos da elfa e percebe que ela precisa de ajuda imediata. Com um toque delicado, você usa sua poção de cura, sentindo a energia mágica fluir através de você enquanto a poção se derrama sobre ela. Depois de um momento, os olhos de Lyra se abrem lentamente, e ela sorri ao ver você. \"Você... você me encontrou,\" ela murmura, mas logo se levanta, ainda fraca, olhando em volta. \n\nNo entanto, a clareira não está mais segura. O lobo, que agora parece mais amistoso, se aproxima novamente, mas você percebe que o tempo está se esgotando. Há um caminho à sua esquerda que leva mais fundo na floresta, enquanto à direita, você vê uma trilha que se afasta da clareira. \n\nAgora, você e Lyra precisam decidir rapidamente o que fazer:\n\n1. Continuar explorando o caminho à esquerda, mais fundo na floresta.\n2. Seguir pela trilha à direita, em direção à segurança da vila.\n3. Falar com o lobo e tentar descobrir o que ele sabe sobre a floresta e o dragão.\n\nQual será sua decisão?"
+      }
+    ],
+    "currentScene": "Você decide que a batalha não é a única opção e, em vez de continuar atacando, dá um passo para trás e observa o lobo com cautela. Com um movimento calmo, você ergue suas mãos, mostrando que não tem intenção de causar mais dano. O lobo, respirando pesadamente, hesita, seus olhos prateados ainda fixos em você, mas a ferocidade em seu olhar diminui um pouco. \n\nVocê começa a falar em um tom suave e encorajador, tentando conquistar a confiança da criatura. \"Eu não quero lutar, amigo. Estou aqui para ajudar Lyra,\" você diz, olhando nos olhos do lobo. Ele parece compreender suas palavras, e lentamente, a tensão em seu corpo se dissolve. Com um último rosnado, o lobo se afasta, permitindo que você se aproxime de Lyra.\n\nAo se aproximar, você vê que a jovem elfa está desacordada, mas respirando. O lobo a protegeu, mas não pôde evitar que ela desmaiasse. Você rapidamente examina os ferimentos da elfa e percebe que ela precisa de ajuda imediata. Com um toque delicado, você usa sua poção de cura, sentindo a energia mágica fluir através de você enquanto a poção se derrama sobre ela. Depois de um momento, os olhos de Lyra se abrem lentamente, e ela sorri ao ver você. \"Você... você me encontrou,\" ela murmura, mas logo se levanta, ainda fraca, olhando em volta. \n\nNo entanto, a clareira não está mais segura. O lobo, que agora parece mais amistoso, se aproxima novamente, mas você percebe que o tempo está se esgotando. Há um caminho à sua esquerda que leva mais fundo na floresta, enquanto à direita, você vê uma trilha que se afasta da clareira. \n\nAgora, você e Lyra precisam decidir rapidamente o que fazer:\n\n1. Continuar explorando o caminho à esquerda, mais fundo na floresta.\n2. Seguir pela trilha à direita, em direção à segurança da vila.\n3. Falar com o lobo e tentar descobrir o que ele sabe sobre a floresta e o dragão.\n\nQual será sua decisão?",
+    "createdAt": 1767114778782,
+    "lastChoices": [
+      "Continuar explorando",
+      "Descansar",
+      "Voltar"
+    ],
+    "currentEnemy": {
+      "name": "Lobo Prateado",
+      "hp": 30,
+      "maxHp": 30,
+      "level": 2
+    }
+  }
+}
