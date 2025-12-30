@@ -532,6 +532,16 @@ app.get("/commands", (req, res) => {
             </div>
             
             <div class="category">
+                <div class="category-title"><span class="category-icon">&#127912;</span> Perfil</div>
+                <div class="commands-grid">
+                    <div class="command-card">
+                        <div class="command-name">/perfil</div>
+                        <div class="command-desc">Veja seu perfil personalizado (cor, bio, banner)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="category">
                 <div class="category-title"><span class="category-icon">&#128736;</span> Utilidades</div>
                 <div class="commands-grid">
                     <div class="command-card">
