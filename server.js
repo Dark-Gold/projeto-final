@@ -553,22 +553,45 @@ function getDashboardHTML(user, token) {
             .top-bar-subtitle { font-size: 0.85rem; color: #8080a0; }
             
             .content { padding: 2rem; }
-            .servers-list { display: flex; flex-direction: column; gap: 1rem; max-width: 800px; }
             
-            .server-item { background: linear-gradient(135deg, rgba(30, 30, 60, 0.8) 0%, rgba(20, 20, 45, 0.8) 100%); border-radius: 16px; border: 1px solid rgba(88, 101, 242, 0.2); overflow: hidden; transition: all 0.3s; }
-            .server-item:hover { border-color: rgba(88, 101, 242, 0.4); transform: translateY(-2px); box-shadow: 0 10px 40px rgba(88, 101, 242, 0.1); }
+            .servers-carousel-wrapper { position: relative; max-width: 100%; overflow: hidden; }
+            .servers-carousel { display: flex; gap: 1.5rem; overflow-x: auto; scroll-behavior: smooth; padding: 1rem 0.5rem 2rem; scrollbar-width: none; -ms-overflow-style: none; cursor: grab; }
+            .servers-carousel::-webkit-scrollbar { display: none; }
+            .servers-carousel.dragging { cursor: grabbing; scroll-behavior: auto; }
             
-            .server-header { display: flex; align-items: center; gap: 16px; padding: 1.25rem 1.5rem; cursor: pointer; }
-            .server-icon { width: 52px; height: 52px; border-radius: 14px; background: linear-gradient(135deg, #5865f2, #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 700; color: white; overflow: hidden; }
-            .server-icon img { width: 100%; height: 100%; object-fit: cover; }
-            .server-info { flex: 1; }
-            .server-name { font-size: 1.1rem; font-weight: 600; color: white; }
-            .server-id { font-size: 0.75rem; color: #6b6b80; margin-top: 2px; }
-            .expand-icon { font-size: 1.2rem; color: #5865f2; transition: transform 0.3s; }
-            .server-item.expanded .expand-icon { transform: rotate(180deg); }
+            .carousel-nav { display: flex; justify-content: center; gap: 1rem; margin-top: 1rem; }
+            .carousel-btn { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #5865f2, #7c3aed); border: none; color: white; font-size: 1.3rem; cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+            .carousel-btn:hover { transform: scale(1.1); box-shadow: 0 8px 25px rgba(88, 101, 242, 0.4); }
+            .carousel-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+            .carousel-dots { display: flex; align-items: center; gap: 8px; }
+            .carousel-dot { width: 10px; height: 10px; border-radius: 50%; background: rgba(88, 101, 242, 0.3); cursor: pointer; transition: all 0.3s; }
+            .carousel-dot.active { background: #5865f2; transform: scale(1.3); }
+            .carousel-dot:hover { background: rgba(88, 101, 242, 0.6); }
             
-            .server-config { display: none; padding: 0 1.5rem 1.5rem; }
-            .server-item.expanded .server-config { display: block; }
+            .server-card { min-width: 320px; max-width: 320px; background: linear-gradient(135deg, rgba(30, 30, 60, 0.9) 0%, rgba(20, 20, 45, 0.9) 100%); border-radius: 20px; border: 2px solid rgba(88, 101, 242, 0.2); overflow: hidden; transition: all 0.3s; flex-shrink: 0; }
+            .server-card:hover { border-color: rgba(88, 101, 242, 0.5); transform: translateY(-8px); box-shadow: 0 20px 50px rgba(88, 101, 242, 0.2); }
+            .server-card.selected { border-color: #5865f2; box-shadow: 0 0 30px rgba(88, 101, 242, 0.4); }
+            
+            .server-card-header { padding: 1.5rem; text-align: center; background: linear-gradient(180deg, rgba(88, 101, 242, 0.1) 0%, transparent 100%); }
+            .server-card-icon { width: 80px; height: 80px; border-radius: 20px; background: linear-gradient(135deg, #5865f2, #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700; color: white; overflow: hidden; margin: 0 auto 1rem; box-shadow: 0 10px 30px rgba(88, 101, 242, 0.3); }
+            .server-card-icon img { width: 100%; height: 100%; object-fit: cover; }
+            .server-card-name { font-size: 1.2rem; font-weight: 700; color: white; margin-bottom: 4px; }
+            .server-card-id { font-size: 0.7rem; color: #6b6b80; }
+            
+            .server-card-body { padding: 0 1.5rem 1.5rem; }
+            .server-card-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 1rem; transition: all 0.3s; }
+            .server-card-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(88, 101, 242, 0.4); }
+            
+            .server-config-panel { display: none; margin-top: 2rem; animation: slideIn 0.3s ease; }
+            .server-config-panel.active { display: block; }
+            @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+            
+            .config-panel-header { display: flex; align-items: center; gap: 16px; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.1); }
+            .config-panel-icon { width: 48px; height: 48px; border-radius: 12px; background: linear-gradient(135deg, #5865f2, #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; font-weight: 700; color: white; overflow: hidden; }
+            .config-panel-icon img { width: 100%; height: 100%; object-fit: cover; }
+            .config-panel-title { font-size: 1.3rem; font-weight: 700; color: white; }
+            .config-panel-close { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); border: none; color: #ef4444; font-size: 1.2rem; cursor: pointer; transition: all 0.2s; }
+            .config-panel-close:hover { background: rgba(239, 68, 68, 0.3); }
             
             .config-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
             .config-card { background: rgba(15, 15, 35, 0.6); border-radius: 12px; padding: 1.25rem; border: 1px solid rgba(255,255,255,0.05); }
@@ -664,13 +687,14 @@ function getDashboardHTML(user, token) {
             <div id="page-servers" class="page active">
                 <div class="top-bar">
                     <h1>Seus Servidores</h1>
-                    <div class="top-bar-subtitle">Gerencie as configurações do Denoxis em cada servidor</div>
+                    <div class="top-bar-subtitle">Deslize para o lado para escolher um servidor</div>
                 </div>
                 <div class="content">
                     <div id="servers-container" class="loading">
                         <div class="loading-spinner"></div>
                         <p>Carregando servidores...</p>
                     </div>
+                    <div id="server-config-panel" class="server-config-panel"></div>
                 </div>
             </div>
             
@@ -745,9 +769,89 @@ function getDashboardHTML(user, token) {
                 } catch (err) {}
             }
             
-            function toggleServer(id) {
-                const el = document.getElementById('server-' + id);
-                el.classList.toggle('expanded');
+            let serversData = [];
+            let selectedServerId = null;
+            
+            function initCarouselDrag() {
+                const carousel = document.querySelector('.servers-carousel');
+                if (!carousel) return;
+                
+                let isDown = false;
+                let startX;
+                let scrollLeft;
+                
+                carousel.addEventListener('mousedown', (e) => {
+                    isDown = true;
+                    carousel.classList.add('dragging');
+                    startX = e.pageX - carousel.offsetLeft;
+                    scrollLeft = carousel.scrollLeft;
+                });
+                
+                carousel.addEventListener('mouseleave', () => {
+                    isDown = false;
+                    carousel.classList.remove('dragging');
+                });
+                
+                carousel.addEventListener('mouseup', () => {
+                    isDown = false;
+                    carousel.classList.remove('dragging');
+                });
+                
+                carousel.addEventListener('mousemove', (e) => {
+                    if (!isDown) return;
+                    e.preventDefault();
+                    const x = e.pageX - carousel.offsetLeft;
+                    const walk = (x - startX) * 2;
+                    carousel.scrollLeft = scrollLeft - walk;
+                });
+                
+                carousel.addEventListener('scroll', updateCarouselDots);
+            }
+            
+            function updateCarouselDots() {
+                const carousel = document.querySelector('.servers-carousel');
+                const dots = document.querySelectorAll('.carousel-dot');
+                if (!carousel || dots.length === 0) return;
+                
+                const cardWidth = 320 + 24;
+                const currentIndex = Math.round(carousel.scrollLeft / cardWidth);
+                
+                dots.forEach((dot, i) => {
+                    dot.classList.toggle('active', i === currentIndex);
+                });
+            }
+            
+            function scrollCarousel(direction) {
+                const carousel = document.querySelector('.servers-carousel');
+                if (!carousel) return;
+                const cardWidth = 320 + 24;
+                carousel.scrollBy({ left: direction * cardWidth, behavior: 'smooth' });
+            }
+            
+            function scrollToServer(index) {
+                const carousel = document.querySelector('.servers-carousel');
+                if (!carousel) return;
+                const cardWidth = 320 + 24;
+                carousel.scrollTo({ left: index * cardWidth, behavior: 'smooth' });
+            }
+            
+            function selectServer(serverId) {
+                const server = serversData.find(s => s.id === serverId);
+                if (!server) return;
+                
+                selectedServerId = serverId;
+                
+                document.querySelectorAll('.server-card').forEach(card => {
+                    card.classList.toggle('selected', card.dataset.id === serverId);
+                });
+                
+                showConfigPanel(server);
+            }
+            
+            function closeConfigPanel() {
+                selectedServerId = null;
+                document.querySelectorAll('.server-card').forEach(card => card.classList.remove('selected'));
+                document.getElementById('server-config-panel').classList.remove('active');
             }
             
             async function loadServers() {
@@ -766,9 +870,24 @@ function getDashboardHTML(user, token) {
                         return;
                     }
                     
+                    serversData = servers;
                     const container = document.getElementById('servers-container');
-                    container.className = 'servers-list';
-                    container.innerHTML = servers.map(s => createServerItem(s)).join('');
+                    
+                    const dotsHtml = servers.map((_, i) => \`<div class="carousel-dot \${i === 0 ? 'active' : ''}" onclick="scrollToServer(\${i})"></div>\`).join('');
+                    
+                    container.className = 'servers-carousel-wrapper';
+                    container.innerHTML = \`
+                        <div class="servers-carousel">
+                            \${servers.map(s => createServerCard(s)).join('')}
+                        </div>
+                        <div class="carousel-nav">
+                            <button class="carousel-btn" onclick="scrollCarousel(-1)">&#10094;</button>
+                            <div class="carousel-dots">\${dotsHtml}</div>
+                            <button class="carousel-btn" onclick="scrollCarousel(1)">&#10095;</button>
+                        </div>
+                    \`;
+                    
+                    initCarouselDrag();
                 } catch (err) {
                     document.getElementById('servers-container').innerHTML = \`
                         <div class="no-servers">
@@ -780,27 +899,55 @@ function getDashboardHTML(user, token) {
                 }
             }
             
-            function createServerItem(server) {
+            function createServerCard(server) {
                 const iconUrl = server.icon 
                     ? 'https://cdn.discordapp.com/icons/' + server.id + '/' + server.icon + '.png'
                     : null;
                 const iconHtml = iconUrl 
                     ? '<img src="' + iconUrl + '">'
                     : server.name.charAt(0).toUpperCase();
-                const cfg = server.config;
                 
                 return \`
-                    <div class="server-item" id="server-\${server.id}">
-                        <div class="server-header" onclick="toggleServer('\${server.id}')">
-                            <div class="server-icon">\${iconHtml}</div>
-                            <div class="server-info">
-                                <div class="server-name">\${server.name}</div>
-                                <div class="server-id">ID: \${server.id}</div>
-                            </div>
-                            <span class="expand-icon">&#9660;</span>
+                    <div class="server-card" data-id="\${server.id}">
+                        <div class="server-card-header">
+                            <div class="server-card-icon">\${iconHtml}</div>
+                            <div class="server-card-name">\${server.name}</div>
+                            <div class="server-card-id">ID: \${server.id}</div>
                         </div>
-                        <div class="server-config">
-                            <div class="config-grid">
+                        <div class="server-card-body">
+                            <button class="server-card-btn" onclick="selectServer('\${server.id}')">
+                                &#9881; Configurar
+                            </button>
+                        </div>
+                    </div>
+                \`;
+            }
+            
+            function showConfigPanel(server) {
+                const cfg = server.config;
+                const iconUrl = server.icon 
+                    ? 'https://cdn.discordapp.com/icons/' + server.id + '/' + server.icon + '.png'
+                    : null;
+                const iconHtml = iconUrl 
+                    ? '<img src="' + iconUrl + '">'
+                    : server.name.charAt(0).toUpperCase();
+                
+                const panel = document.getElementById('server-config-panel');
+                panel.innerHTML = createConfigPanelContent(server, cfg, iconHtml);
+                panel.classList.add('active');
+                
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            
+            function createConfigPanelContent(server, cfg, iconHtml) {
+                
+                return \`
+                    <div class="config-panel-header">
+                        <div class="config-panel-icon">\${iconHtml}</div>
+                        <div class="config-panel-title">Configurando: \${server.name}</div>
+                        <button class="config-panel-close" onclick="closeConfigPanel()">&#10005;</button>
+                    </div>
+                    <div class="config-grid">
                                 <div class="config-card">
                                     <div class="config-card-title">
                                         <span class="config-card-icon">&#128172;</span>
@@ -1068,13 +1215,11 @@ function getDashboardHTML(user, token) {
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                            
-                            <div class="save-section">
-                                <button class="save-btn" onclick="saveConfig('\${server.id}')">Salvar Alterações</button>
-                                <span class="status-msg" id="status-\${server.id}"></span>
-                            </div>
-                        </div>
+                    </div>
+                    
+                    <div class="save-section">
+                        <button class="save-btn" onclick="saveConfig('\${server.id}')">Salvar Alterações</button>
+                        <span class="status-msg" id="status-\${server.id}"></span>
                     </div>
                 \`;
             }
