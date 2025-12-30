@@ -1,7 +1,12 @@
 {
   "default": {
     "atendimentoAtivo": true,
-    "autoCloseTime": 1
+    "autoCloseTime": 1,
+    "economiaAtiva": true,
+    "xpAtivo": true,
+    "dailyAmount": 500,
+    "workMin": 50,
+    "workMax": 250
   },
   "1023357445063581776": {
     "atendimentoAtivo": true,

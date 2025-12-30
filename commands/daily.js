@@ -2,6 +2,21 @@ const { SlashCommandBuilder } = require("discord.js");
 const fs = require("fs");
 
 const ADMIN_ID = "919449152402886696";
+const CONFIG_FILE = "./config.json";
+
+function loadConfig() {
+  try {
+    if (fs.existsSync(CONFIG_FILE)) {
+      return JSON.parse(fs.readFileSync(CONFIG_FILE, "utf8"));
+    }
+  } catch (e) {}
+  return { default: { economiaAtiva: true, dailyAmount: 500 } };
+}
+
+function getGuildConfig(guildId) {
+  const config = loadConfig();
+  return { ...config.default, ...config[guildId] };
+}
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -16,6 +31,12 @@ module.exports = {
     ),
 
   async execute(interaction) {
+    const guildConfig = getGuildConfig(interaction.guild.id);
+    
+    if (guildConfig.economiaAtiva === false) {
+      return interaction.reply({ content: "❌ A economia está desativada neste servidor.", ephemeral: true });
+    }
+    
     const userId = interaction.user.id;
     const modo = interaction.options.getString("modo");
 
@@ -25,7 +46,6 @@ module.exports = {
 
     const user = db[userId];
 
-    // RESET
     if (modo === "reset") {
       if (userId !== ADMIN_ID) {
         return interaction.reply("❌ Você não tem permissão para usar isso.");
@@ -37,7 +57,6 @@ module.exports = {
       return interaction.reply("🔄 Seu daily foi resetado!");
     }
 
-    // DAILY NORMAL
     const now = Date.now();
 
     if (now - user.lastDaily < 86400000) {
@@ -47,9 +66,9 @@ module.exports = {
       );
     }
 
-    const amount = 500;
+    const amount = guildConfig.dailyAmount || 500;
 
-    user.money += amount;  // <── AGORA ESTÁ CERTO!!
+    user.money += amount;
     user.lastDaily = now;
 
     fs.writeFileSync("./economy.json", JSON.stringify(db, null, 2));

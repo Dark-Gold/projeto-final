@@ -249,7 +249,7 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
       config[guildId] = { ...config.default };
     }
     
-    const { atendimentoAtivo, autoCloseTime, logChannel } = req.body;
+    const { atendimentoAtivo, autoCloseTime, logChannel, economiaAtiva, xpAtivo, dailyAmount, workMin, workMax } = req.body;
     
     if (typeof atendimentoAtivo === 'boolean') {
       config[guildId].atendimentoAtivo = atendimentoAtivo;
@@ -259,6 +259,21 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     }
     if (typeof logChannel === 'string') {
       config[guildId].logChannel = logChannel;
+    }
+    if (typeof economiaAtiva === 'boolean') {
+      config[guildId].economiaAtiva = economiaAtiva;
+    }
+    if (typeof xpAtivo === 'boolean') {
+      config[guildId].xpAtivo = xpAtivo;
+    }
+    if (typeof dailyAmount === 'number' && dailyAmount >= 1 && dailyAmount <= 10000) {
+      config[guildId].dailyAmount = dailyAmount;
+    }
+    if (typeof workMin === 'number' && workMin >= 1 && workMin <= 5000) {
+      config[guildId].workMin = workMin;
+    }
+    if (typeof workMax === 'number' && workMax >= 1 && workMax <= 10000) {
+      config[guildId].workMax = workMax;
     }
     
     saveConfig(config);
@@ -365,6 +380,8 @@ function getDashboardHTML(user, token) {
             .status { font-size: 0.8rem; margin-top: 0.5rem; text-align: center; }
             .status.success { color: #43b581; }
             .status.error { color: #ed4245; }
+            .section-title { color: #5865f2; font-weight: 600; font-size: 0.85rem; margin-top: 1rem; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.5px; }
+            .section-title:first-child { margin-top: 0; }
         </style>
     </head>
     <body>
@@ -428,6 +445,8 @@ function getDashboardHTML(user, token) {
                     ? '<img src="' + iconUrl + '" alt="' + server.name + '">'
                     : server.name.charAt(0).toUpperCase();
                 
+                const cfg = server.config;
+                
                 return \`
                     <div class="server-card" data-guild-id="\${server.id}">
                         <div class="server-header">
@@ -435,21 +454,53 @@ function getDashboardHTML(user, token) {
                             <div class="server-name">\${server.name}</div>
                         </div>
                         <div class="config-section">
+                            <div class="section-title">Atendimento</div>
                             <div class="config-item">
                                 <span class="config-label">Atendimento Ativo</span>
                                 <label class="toggle">
-                                    <input type="checkbox" id="atendimento-\${server.id}" \${server.config.atendimentoAtivo ? 'checked' : ''}>
+                                    <input type="checkbox" id="atendimento-\${server.id}" \${cfg.atendimentoAtivo ? 'checked' : ''}>
                                     <span class="toggle-slider"></span>
                                 </label>
                             </div>
                             <div class="config-item">
                                 <span class="config-label">Auto-fechar (min)</span>
-                                <input type="number" class="number-input" id="autoclose-\${server.id}" value="\${server.config.autoCloseTime || 15}" min="1" max="60">
+                                <input type="number" class="number-input" id="autoclose-\${server.id}" value="\${cfg.autoCloseTime || 15}" min="1" max="60">
                             </div>
                             <div class="config-item">
                                 <span class="config-label">Canal de Logs (ID)</span>
-                                <input type="text" class="text-input" id="logchannel-\${server.id}" value="\${server.config.logChannel || ''}" placeholder="ID do canal">
+                                <input type="text" class="text-input" id="logchannel-\${server.id}" value="\${cfg.logChannel || ''}" placeholder="ID do canal">
                             </div>
+                            
+                            <div class="section-title">Economia</div>
+                            <div class="config-item">
+                                <span class="config-label">Economia Ativa</span>
+                                <label class="toggle">
+                                    <input type="checkbox" id="economia-\${server.id}" \${cfg.economiaAtiva !== false ? 'checked' : ''}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="config-item">
+                                <span class="config-label">Recompensa Daily</span>
+                                <input type="number" class="number-input" id="daily-\${server.id}" value="\${cfg.dailyAmount || 500}" min="1" max="10000">
+                            </div>
+                            <div class="config-item">
+                                <span class="config-label">Work Mínimo</span>
+                                <input type="number" class="number-input" id="workmin-\${server.id}" value="\${cfg.workMin || 50}" min="1" max="5000">
+                            </div>
+                            <div class="config-item">
+                                <span class="config-label">Work Máximo</span>
+                                <input type="number" class="number-input" id="workmax-\${server.id}" value="\${cfg.workMax || 250}" min="1" max="10000">
+                            </div>
+                            
+                            <div class="section-title">XP e Níveis</div>
+                            <div class="config-item">
+                                <span class="config-label">Sistema de XP</span>
+                                <label class="toggle">
+                                    <input type="checkbox" id="xp-\${server.id}" \${cfg.xpAtivo !== false ? 'checked' : ''}>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            
                             <button class="save-btn" onclick="saveConfig('\${server.id}')">Salvar Configurações</button>
                             <div class="status" id="status-\${server.id}"></div>
                         </div>
@@ -468,7 +519,12 @@ function getDashboardHTML(user, token) {
                 const config = {
                     atendimentoAtivo: document.getElementById('atendimento-' + guildId).checked,
                     autoCloseTime: parseInt(document.getElementById('autoclose-' + guildId).value) || 15,
-                    logChannel: document.getElementById('logchannel-' + guildId).value || ''
+                    logChannel: document.getElementById('logchannel-' + guildId).value || '',
+                    economiaAtiva: document.getElementById('economia-' + guildId).checked,
+                    xpAtivo: document.getElementById('xp-' + guildId).checked,
+                    dailyAmount: parseInt(document.getElementById('daily-' + guildId).value) || 500,
+                    workMin: parseInt(document.getElementById('workmin-' + guildId).value) || 50,
+                    workMax: parseInt(document.getElementById('workmax-' + guildId).value) || 250
                 };
                 
                 try {

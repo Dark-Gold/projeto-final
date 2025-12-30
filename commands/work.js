@@ -1,5 +1,22 @@
 const { SlashCommandBuilder } = require("discord.js");
 const { addMoney } = require("../economy");
+const fs = require("fs");
+
+const CONFIG_FILE = "./config.json";
+
+function loadConfig() {
+  try {
+    if (fs.existsSync(CONFIG_FILE)) {
+      return JSON.parse(fs.readFileSync(CONFIG_FILE, "utf8"));
+    }
+  } catch (e) {}
+  return { default: { economiaAtiva: true, workMin: 50, workMax: 250 } };
+}
+
+function getGuildConfig(guildId) {
+  const config = loadConfig();
+  return { ...config.default, ...config[guildId] };
+}
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -7,7 +24,16 @@ module.exports = {
     .setDescription("Trabalhe e ganhe dinheiro!"),
 
   async execute(interaction) {
-    const amount = Math.floor(Math.random() * 200) + 50;
+    const guildConfig = getGuildConfig(interaction.guild.id);
+    
+    if (guildConfig.economiaAtiva === false) {
+      return interaction.reply({ content: "❌ A economia está desativada neste servidor.", ephemeral: true });
+    }
+    
+    const min = guildConfig.workMin || 50;
+    const max = guildConfig.workMax || 250;
+    const amount = Math.floor(Math.random() * (max - min + 1)) + min;
+    
     addMoney(interaction.user.id, amount);
 
     await interaction.reply(`<:emoji_39:1455384632164876352> Você trabalhou e ganhou **${amount} Noxis!**`);
