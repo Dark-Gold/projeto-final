@@ -279,7 +279,7 @@ function getTitle(level) {
 }
 
 function xpForLevel(level) {
-  return 100 * level * level;
+  return level * 100;
 }
 
 client.on("messageCreate", async (message) => {
