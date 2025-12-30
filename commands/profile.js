@@ -265,25 +265,6 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   ctx.font = "bold 11px Arial";
   ctx.fillText("SOBRE MIM", 30, 235);
 
-  let badgeX = 105;
-  const badgeSize = 18;
-  
-  for (const badge of discordBadges) {
-    if (badge.image) {
-      ctx.drawImage(badge.image, badgeX, 222, badgeSize, badgeSize);
-      badgeX += badgeSize + 4;
-    }
-  }
-  
-  const badgeItemsSmall = userItems.filter(id => SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type));
-  badgeItemsSmall.forEach(itemId => {
-    const item = SHOP_ITEMS[itemId];
-    ctx.fillStyle = item.color;
-    ctx.font = "bold 16px Arial";
-    ctx.fillText(item.symbol, badgeX, 237);
-    badgeX += 20;
-  });
-
   ctx.fillStyle = "#dcddde";
   ctx.font = "14px Arial";
   const displayAbout = aboutMe || "Use /sobremim para adicionar uma descrição!";
@@ -345,6 +326,57 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   ctx.textAlign = "center";
   ctx.fillText(`${currentXP} / ${xpNeeded} XP`, barX + barWidth / 2, barY + 13);
   ctx.textAlign = "left";
+
+  const allBadges = [];
+  
+  for (const badge of discordBadges) {
+    if (badge.image) {
+      allBadges.push({ image: badge.image, isDiscord: true });
+    }
+  }
+  
+  const badgeItems = userItems.filter(id => SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type));
+  badgeItems.forEach(itemId => {
+    const item = SHOP_ITEMS[itemId];
+    allBadges.push({ symbol: item.symbol, color: item.color, isDiscord: false });
+  });
+  
+  if (allBadges.length > 0) {
+    const badgeSize = 22;
+    const badgeSpacing = 50;
+    const badgeStartX = width - 40 - ((allBadges.length - 1) * badgeSpacing);
+    const badgeY = 160;
+    
+    allBadges.forEach((badge, i) => {
+      const bx = badgeStartX + (i * badgeSpacing);
+      
+      ctx.fillStyle = "rgba(20, 20, 40, 0.95)";
+      ctx.beginPath();
+      ctx.arc(bx, badgeY, badgeSize + 2, 0, Math.PI * 2);
+      ctx.fill();
+      
+      if (badge.isDiscord && badge.image) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(bx, badgeY, badgeSize - 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(badge.image, bx - badgeSize + 2, badgeY - badgeSize + 2, (badgeSize - 2) * 2, (badgeSize - 2) * 2);
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = badge.color;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        
+        ctx.font = "bold 22px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = badge.color;
+        ctx.fillText(badge.symbol, bx, badgeY);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+      }
+    });
+  }
 
   ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
   ctx.font = "10px Arial";
