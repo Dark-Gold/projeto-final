@@ -1,35 +1,58 @@
 const { SlashCommandBuilder, AttachmentBuilder, UserFlags } = require("discord.js");
 const { createCanvas, loadImage } = require("canvas");
 const fs = require("fs");
+const path = require("path");
+
+const BADGES_PATH = "./assets/badges";
 
 const DISCORD_BADGES = {
-  [UserFlags.Staff]: { symbol: '⚙', color: '#5865F2', name: 'Discord Staff' },
-  [UserFlags.Partner]: { symbol: '♦', color: '#5865F2', name: 'Partner' },
-  [UserFlags.Hypesquad]: { symbol: '⚑', color: '#FFD700', name: 'HypeSquad Events' },
-  [UserFlags.BugHunterLevel1]: { symbol: '⌂', color: '#3BA55C', name: 'Bug Hunter' },
-  [UserFlags.BugHunterLevel2]: { symbol: '⌂', color: '#FFD700', name: 'Bug Hunter Gold' },
-  [UserFlags.HypeSquadOnlineHouse1]: { symbol: '❃', color: '#9B59B6', name: 'Bravery' },
-  [UserFlags.HypeSquadOnlineHouse2]: { symbol: '❃', color: '#F47B67', name: 'Brilliance' },
-  [UserFlags.HypeSquadOnlineHouse3]: { symbol: '❃', color: '#45DDC0', name: 'Balance' },
-  [UserFlags.PremiumEarlySupporter]: { symbol: '☆', color: '#7289DA', name: 'Early Supporter' },
-  [UserFlags.VerifiedDeveloper]: { symbol: '◈', color: '#5865F2', name: 'Verified Bot Dev' },
-  [UserFlags.ActiveDeveloper]: { symbol: '◇', color: '#23A559', name: 'Active Developer' },
-  [UserFlags.CertifiedModerator]: { symbol: '⛨', color: '#5865F2', name: 'Moderator' },
-  [UserFlags.VerifiedBot]: { symbol: '✓', color: '#5865F2', name: 'Verified Bot' }
+  Staff: { file: 'discord_staff.png', name: 'Discord Staff' },
+  Partner: { file: 'partner.png', name: 'Partner' },
+  Hypesquad: { file: 'hypesquad_events.png', name: 'HypeSquad Events' },
+  BugHunterLevel1: { file: 'bug_hunter.png', name: 'Bug Hunter' },
+  BugHunterLevel2: { file: 'bug_hunter.png', name: 'Bug Hunter Gold' },
+  HypeSquadOnlineHouse1: { file: 'hypesquad_bravery.png', name: 'Bravery' },
+  HypeSquadOnlineHouse2: { file: 'hypesquad_brilliance.png', name: 'Brilliance' },
+  HypeSquadOnlineHouse3: { file: 'hypesquad_balance.png', name: 'Balance' },
+  PremiumEarlySupporter: { file: 'early_supporter.png', name: 'Early Supporter' },
+  VerifiedDeveloper: { file: 'verified_developer.png', name: 'Verified Bot Dev' },
+  ActiveDeveloper: { file: 'active_developer.png', name: 'Active Developer' },
+  CertifiedModerator: { file: 'certified_moderator.png', name: 'Moderator' }
 };
+
+const badgeImageCache = {};
+
+async function loadBadgeImage(filename) {
+  if (badgeImageCache[filename]) return badgeImageCache[filename];
+  try {
+    const filePath = path.join(BADGES_PATH, filename);
+    if (fs.existsSync(filePath)) {
+      const img = await loadImage(filePath);
+      badgeImageCache[filename] = img;
+      return img;
+    }
+  } catch (e) {}
+  return null;
+}
 
 async function getUserDiscordBadges(user) {
   const badges = [];
   try {
     const flags = user.flags?.toArray() || [];
     for (const flag of flags) {
-      if (DISCORD_BADGES[UserFlags[flag]]) {
-        badges.push(DISCORD_BADGES[UserFlags[flag]]);
+      if (DISCORD_BADGES[flag]) {
+        const img = await loadBadgeImage(DISCORD_BADGES[flag].file);
+        if (img) {
+          badges.push({ image: img, name: DISCORD_BADGES[flag].name });
+        }
       }
     }
     
     if (user.avatar?.startsWith('a_') || user.banner) {
-      badges.push({ symbol: '✧', color: '#F47FFF', name: 'Nitro' });
+      const nitroImg = await loadBadgeImage('nitro.png');
+      if (nitroImg) {
+        badges.push({ image: nitroImg, name: 'Nitro' });
+      }
     }
   } catch (e) {}
   return badges;
@@ -242,24 +265,24 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   ctx.font = "bold 11px Arial";
   ctx.fillText("SOBRE MIM", 30, 235);
 
-  const allBadgesSmall = [];
-  discordBadges.forEach(badge => {
-    allBadgesSmall.push({ symbol: badge.symbol, color: badge.color });
-  });
+  let badgeX = 105;
+  const badgeSize = 18;
+  
+  for (const badge of discordBadges) {
+    if (badge.image) {
+      ctx.drawImage(badge.image, badgeX, 222, badgeSize, badgeSize);
+      badgeX += badgeSize + 4;
+    }
+  }
+  
   const badgeItemsSmall = userItems.filter(id => SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type));
   badgeItemsSmall.forEach(itemId => {
     const item = SHOP_ITEMS[itemId];
-    allBadgesSmall.push({ symbol: item.symbol, color: item.color });
+    ctx.fillStyle = item.color;
+    ctx.font = "bold 16px Arial";
+    ctx.fillText(item.symbol, badgeX, 237);
+    badgeX += 20;
   });
-  
-  if (allBadgesSmall.length > 0) {
-    let badgeX = 105;
-    allBadgesSmall.forEach((badge, i) => {
-      ctx.fillStyle = badge.color;
-      ctx.font = "bold 14px Arial";
-      ctx.fillText(badge.symbol, badgeX + (i * 22), 235);
-    });
-  }
 
   ctx.fillStyle = "#dcddde";
   ctx.font = "14px Arial";
