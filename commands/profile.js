@@ -1,6 +1,39 @@
-const { SlashCommandBuilder, AttachmentBuilder } = require("discord.js");
+const { SlashCommandBuilder, AttachmentBuilder, UserFlags } = require("discord.js");
 const { createCanvas, loadImage } = require("canvas");
 const fs = require("fs");
+
+const DISCORD_BADGES = {
+  [UserFlags.Staff]: { symbol: '⚙', color: '#5865F2', name: 'Discord Staff' },
+  [UserFlags.Partner]: { symbol: '♦', color: '#5865F2', name: 'Partner' },
+  [UserFlags.Hypesquad]: { symbol: '⚑', color: '#FFD700', name: 'HypeSquad Events' },
+  [UserFlags.BugHunterLevel1]: { symbol: '⌂', color: '#3BA55C', name: 'Bug Hunter' },
+  [UserFlags.BugHunterLevel2]: { symbol: '⌂', color: '#FFD700', name: 'Bug Hunter Gold' },
+  [UserFlags.HypeSquadOnlineHouse1]: { symbol: '❃', color: '#9B59B6', name: 'Bravery' },
+  [UserFlags.HypeSquadOnlineHouse2]: { symbol: '❃', color: '#F47B67', name: 'Brilliance' },
+  [UserFlags.HypeSquadOnlineHouse3]: { symbol: '❃', color: '#45DDC0', name: 'Balance' },
+  [UserFlags.PremiumEarlySupporter]: { symbol: '☆', color: '#7289DA', name: 'Early Supporter' },
+  [UserFlags.VerifiedDeveloper]: { symbol: '◈', color: '#5865F2', name: 'Verified Bot Dev' },
+  [UserFlags.ActiveDeveloper]: { symbol: '◇', color: '#23A559', name: 'Active Developer' },
+  [UserFlags.CertifiedModerator]: { symbol: '⛨', color: '#5865F2', name: 'Moderator' },
+  [UserFlags.VerifiedBot]: { symbol: '✓', color: '#5865F2', name: 'Verified Bot' }
+};
+
+async function getUserDiscordBadges(user) {
+  const badges = [];
+  try {
+    const flags = user.flags?.toArray() || [];
+    for (const flag of flags) {
+      if (DISCORD_BADGES[UserFlags[flag]]) {
+        badges.push(DISCORD_BADGES[UserFlags[flag]]);
+      }
+    }
+    
+    if (user.avatar?.startsWith('a_') || user.banner) {
+      badges.push({ symbol: '✧', color: '#F47FFF', name: 'Nitro' });
+    }
+  } catch (e) {}
+  return badges;
+}
 
 const XP_FILE = "./xp.json";
 const ECONOMY_FILE = "./economy.json";
@@ -94,7 +127,7 @@ function roundRect(ctx, x, y, width, height, radius) {
   ctx.closePath();
 }
 
-async function createProfileCard(user, userData, economyData, rank, guildName, profileData, totalMembers, userItems = []) {
+async function createProfileCard(user, userData, economyData, rank, guildName, profileData, totalMembers, userItems = [], discordBadges = []) {
   const width = 700;
   const height = 400;
   const canvas = createCanvas(width, height);
@@ -271,29 +304,41 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   ctx.fillText(`${currentXP} / ${xpNeeded} XP`, barX + barWidth / 2, barY + 13);
   ctx.textAlign = "left";
 
+  const allBadges = [];
+  
+  discordBadges.forEach(badge => {
+    allBadges.push({ symbol: badge.symbol, color: badge.color, isDiscord: true });
+  });
+  
   const badgeItems = userItems.filter(id => SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type));
-  if (badgeItems.length > 0) {
-    const badgeStartX = width - 50 - (badgeItems.length * 45);
+  badgeItems.forEach(itemId => {
+    const item = SHOP_ITEMS[itemId];
+    allBadges.push({ symbol: item.symbol, color: item.color, isDiscord: false });
+  });
+  
+  if (allBadges.length > 0) {
+    const badgeSize = 20;
+    const badgeSpacing = 45;
+    const badgeStartX = width - 50 - ((allBadges.length - 1) * badgeSpacing);
     const badgeY = 160;
     
-    badgeItems.forEach((itemId, i) => {
-      const item = SHOP_ITEMS[itemId];
-      const bx = badgeStartX + (i * 50);
+    allBadges.forEach((badge, i) => {
+      const bx = badgeStartX + (i * badgeSpacing);
       
       ctx.fillStyle = "rgba(20, 20, 40, 0.95)";
       ctx.beginPath();
-      ctx.arc(bx, badgeY, 22, 0, Math.PI * 2);
+      ctx.arc(bx, badgeY, badgeSize, 0, Math.PI * 2);
       ctx.fill();
       
-      ctx.strokeStyle = item.color;
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = badge.color;
+      ctx.lineWidth = badge.isDiscord ? 2 : 3;
       ctx.stroke();
       
-      ctx.font = "bold 22px Arial";
+      ctx.font = `bold ${badge.isDiscord ? 18 : 22}px Arial`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = item.color;
-      ctx.fillText(item.symbol, bx, badgeY);
+      ctx.fillStyle = badge.color;
+      ctx.fillText(badge.symbol, bx, badgeY);
       ctx.textAlign = "left";
       ctx.textBaseline = "alphabetic";
     });
@@ -322,6 +367,8 @@ module.exports = {
 
     const targetUser = interaction.options.getUser("usuario") || interaction.user;
     
+    const fetchedUser = await interaction.client.users.fetch(targetUser.id, { force: true });
+    
     const xpData = loadXP();
     const economyData = loadEconomy();
     const profiles = loadProfiles();
@@ -335,6 +382,8 @@ module.exports = {
     
     const rank = getRankInGuild(guildXP, targetUser.id);
     const totalMembers = interaction.guild.memberCount;
+    
+    const discordBadges = await getUserDiscordBadges(fetchedUser);
 
     try {
       const buffer = await createProfileCard(
@@ -345,7 +394,8 @@ module.exports = {
         interaction.guild.name,
         userProfile,
         totalMembers,
-        userItems
+        userItems,
+        discordBadges
       );
 
       const attachment = new AttachmentBuilder(buffer, { name: "profile.png" });
