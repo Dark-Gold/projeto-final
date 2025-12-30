@@ -90,7 +90,7 @@ async function createProfileCard(user, userData, economyData, rank, guildName, a
   const currentXP = userData.xp || 0;
   const xpNeeded = calculateXPForLevel(level);
   const title = getTitle(level);
-  const totalMoney = economyData.money || 0;
+  const totalMoney = (economyData.money || 0) + (economyData.balance || 0);
 
   const bannerGradient = ctx.createLinearGradient(0, 0, width, 120);
   bannerGradient.addColorStop(0, "#5865f2");
