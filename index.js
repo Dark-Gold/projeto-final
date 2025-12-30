@@ -20,7 +20,8 @@ const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent
+    GatewayIntentBits.MessageContent,
+    GatewayIntentBits.GuildMembers
   ],
 });
 
@@ -190,6 +191,52 @@ client.on("messageCreate", (message) => {
   const xpGain = guildConfig.xpBase || 15;
   db[message.guild.id][message.author.id].xp += xpGain;
   saveXP(db);
+});
+
+// ===============================
+// 👋 BOAS-VINDAS E DESPEDIDA
+// ===============================
+client.on("guildMemberAdd", async (member) => {
+  const guildConfig = getGuildConfig(member.guild.id);
+  
+  if (!guildConfig.welcomeAtivo || !guildConfig.welcomeChannel) return;
+  
+  const channel = member.guild.channels.cache.get(guildConfig.welcomeChannel);
+  if (!channel) return;
+  
+  let message = guildConfig.welcomeMessage || "Bem-vindo ao {server}, {user}!";
+  message = message
+    .replace(/{user}/g, `<@${member.id}>`)
+    .replace(/{username}/g, member.user.username)
+    .replace(/{server}/g, member.guild.name)
+    .replace(/{memberCount}/g, member.guild.memberCount);
+  
+  try {
+    await channel.send(message);
+  } catch (e) {
+    console.error("Erro ao enviar boas-vindas:", e);
+  }
+});
+
+client.on("guildMemberRemove", async (member) => {
+  const guildConfig = getGuildConfig(member.guild.id);
+  
+  if (!guildConfig.goodbyeAtivo || !guildConfig.welcomeChannel) return;
+  
+  const channel = member.guild.channels.cache.get(guildConfig.welcomeChannel);
+  if (!channel) return;
+  
+  let message = guildConfig.goodbyeMessage || "{username} saiu do servidor...";
+  message = message
+    .replace(/{username}/g, member.user.username)
+    .replace(/{server}/g, member.guild.name)
+    .replace(/{memberCount}/g, member.guild.memberCount);
+  
+  try {
+    await channel.send(message);
+  } catch (e) {
+    console.error("Erro ao enviar despedida:", e);
+  }
 });
 
 // ===============================

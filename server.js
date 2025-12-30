@@ -102,6 +102,22 @@ app.get("/", (req, res) => {
   return res.send(getLoginHTML());
 });
 
+// ================= VERIFICAR TOKEN =================
+app.get("/api/verify", (req, res) => {
+  const token = req.query.token;
+  if (!token) {
+    return res.json({ valid: false });
+  }
+  
+  const tokens = cleanExpiredTokens(loadTokens());
+  saveTokens(tokens);
+  
+  if (tokens[token]) {
+    return res.json({ valid: true, user: tokens[token].user });
+  }
+  return res.json({ valid: false });
+});
+
 // ================= LOGIN =================
 app.get("/login", (req, res) => {
   console.log("Iniciando fluxo de login...");
@@ -251,7 +267,7 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     
     const { 
       atendimentoAtivo, autoCloseTime, logChannel,
-      welcomeAtivo, welcomeChannel, goodbyeAtivo,
+      welcomeAtivo, welcomeChannel, welcomeMessage, goodbyeAtivo, goodbyeMessage,
       antiLink, antiSpam, modLogChannel,
       economiaAtiva, xpAtivo, levelUpChannel, xpBase
     } = req.body;
@@ -261,7 +277,9 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     if (typeof logChannel === 'string') config[guildId].logChannel = logChannel;
     if (typeof welcomeAtivo === 'boolean') config[guildId].welcomeAtivo = welcomeAtivo;
     if (typeof welcomeChannel === 'string') config[guildId].welcomeChannel = welcomeChannel;
+    if (typeof welcomeMessage === 'string') config[guildId].welcomeMessage = welcomeMessage;
     if (typeof goodbyeAtivo === 'boolean') config[guildId].goodbyeAtivo = goodbyeAtivo;
+    if (typeof goodbyeMessage === 'string') config[guildId].goodbyeMessage = goodbyeMessage;
     if (typeof antiLink === 'boolean') config[guildId].antiLink = antiLink;
     if (typeof antiSpam === 'boolean') config[guildId].antiSpam = antiSpam;
     if (typeof modLogChannel === 'string') config[guildId].modLogChannel = modLogChannel;
@@ -374,26 +392,75 @@ function getLoginHTML() {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Login - Denoxis</title>
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
         <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
-            body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
-            .container { background: #23272a; padding: 3rem; border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); text-align: center; max-width: 400px; width: 90%; }
-            h1 { font-size: 2rem; margin-bottom: 0.5rem; color: #5865f2; }
-            p { color: #b9bbbe; margin-bottom: 2rem; }
-            .btn { background: #5865f2; color: white; border: none; padding: 14px 28px; border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: 600; width: 100%; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; }
-            .btn:hover { background: #4752c4; transform: translateY(-2px); }
+            body { font-family: 'Poppins', sans-serif; background: linear-gradient(135deg, #0f0f23 0%, #1a1a35 50%, #0f0f23 100%); color: white; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+            .bg-glow { position: absolute; width: 600px; height: 600px; background: radial-gradient(circle, rgba(88, 101, 242, 0.15) 0%, transparent 70%); top: 50%; left: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+            .bg-glow-2 { position: absolute; width: 400px; height: 400px; background: radial-gradient(circle, rgba(124, 58, 237, 0.1) 0%, transparent 70%); top: 30%; left: 30%; pointer-events: none; }
+            .container { background: linear-gradient(135deg, rgba(30, 30, 60, 0.9) 0%, rgba(20, 20, 45, 0.95) 100%); padding: 3rem; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(88, 101, 242, 0.1); text-align: center; max-width: 420px; width: 90%; border: 1px solid rgba(88, 101, 242, 0.2); position: relative; z-index: 1; }
+            .logo { font-size: 2.5rem; font-weight: 700; margin-bottom: 0.5rem; background: linear-gradient(135deg, #5865f2, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 2px; }
+            .tagline { color: #8080a0; margin-bottom: 2.5rem; font-size: 0.95rem; }
+            .features { display: flex; justify-content: center; gap: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+            .feature { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+            .feature-icon { font-size: 1.5rem; }
+            .feature-text { font-size: 0.7rem; color: #6b6b80; text-transform: uppercase; letter-spacing: 0.5px; }
+            .btn { background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; padding: 16px 32px; border-radius: 12px; cursor: pointer; font-size: 1rem; font-weight: 600; width: 100%; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 12px; text-decoration: none; font-family: inherit; }
+            .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(88, 101, 242, 0.4); }
             .discord-icon { width: 24px; height: 24px; }
+            .loading { display: none; }
+            .checking .btn { display: none; }
+            .checking .loading { display: block; color: #6b6b80; }
         </style>
     </head>
     <body>
-        <div class="container">
-            <h1>Denoxis</h1>
-            <p>Faça login com sua conta do Discord para acessar o painel de configuração.</p>
+        <div class="bg-glow"></div>
+        <div class="bg-glow-2"></div>
+        <div class="container" id="login-container">
+            <div class="logo">DENOXIS</div>
+            <p class="tagline">Suporte emocional e diversão para seu servidor</p>
+            <div class="features">
+                <div class="feature">
+                    <span class="feature-icon">&#128172;</span>
+                    <span class="feature-text">Suporte</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">&#128176;</span>
+                    <span class="feature-text">Economia</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">&#11088;</span>
+                    <span class="feature-text">Níveis</span>
+                </div>
+                <div class="feature">
+                    <span class="feature-icon">&#128737;</span>
+                    <span class="feature-text">Moderação</span>
+                </div>
+            </div>
             <a href="/login" class="btn">
                 <svg class="discord-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
                 Entrar com Discord
             </a>
+            <div class="loading">Verificando sessão...</div>
         </div>
+        <script>
+            (async function() {
+                const savedToken = localStorage.getItem('denoxis_token');
+                if (savedToken) {
+                    document.getElementById('login-container').classList.add('checking');
+                    try {
+                        const res = await fetch('/api/verify?token=' + savedToken);
+                        const data = await res.json();
+                        if (data.valid) {
+                            window.location.href = '/?token=' + savedToken;
+                            return;
+                        }
+                    } catch (e) {}
+                    localStorage.removeItem('denoxis_token');
+                    document.getElementById('login-container').classList.remove('checking');
+                }
+            })();
+        </script>
     </body>
     </html>
   `;
@@ -497,6 +564,10 @@ function getDashboardHTML(user, token) {
             .input-field { width: 80px; padding: 8px 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: rgba(15, 15, 35, 0.8); color: white; font-size: 0.9rem; font-family: inherit; text-align: center; transition: all 0.2s; }
             .input-field:focus { outline: none; border-color: #5865f2; box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.2); }
             .input-field.wide { width: 160px; text-align: left; }
+            .textarea-field { width: 100%; min-height: 70px; padding: 10px 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: rgba(15, 15, 35, 0.8); color: white; font-size: 0.85rem; font-family: inherit; resize: vertical; margin-top: 8px; transition: all 0.2s; }
+            .textarea-field:focus { outline: none; border-color: #5865f2; box-shadow: 0 0 0 3px rgba(88, 101, 242, 0.2); }
+            .config-card-wide { grid-column: 1 / -1; }
+            .config-row.full-width { flex-direction: column; align-items: stretch; }
             
             .save-section { margin-top: 1.25rem; display: flex; gap: 1rem; align-items: center; }
             .save-btn { background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; padding: 12px 32px; border-radius: 10px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 0.95rem; transition: all 0.3s; }
@@ -604,16 +675,16 @@ function getDashboardHTML(user, token) {
             if (window.location.search.includes('token=')) {
                 const cleanUrl = window.location.origin + window.location.pathname;
                 window.history.replaceState({}, document.title, cleanUrl);
-                sessionStorage.setItem('denoxis_token', TOKEN);
+                localStorage.setItem('denoxis_token', TOKEN);
             }
             
             function getToken() {
-                return sessionStorage.getItem('denoxis_token') || TOKEN;
+                return localStorage.getItem('denoxis_token') || TOKEN;
             }
             
             function logout() {
                 const t = getToken();
-                sessionStorage.removeItem('denoxis_token');
+                localStorage.removeItem('denoxis_token');
                 window.location.href = '/logout?token=' + t;
             }
             
@@ -735,10 +806,10 @@ function getDashboardHTML(user, token) {
                                     </div>
                                 </div>
                                 
-                                <div class="config-card">
+                                <div class="config-card config-card-wide">
                                     <div class="config-card-title">
                                         <span class="config-card-icon">&#128075;</span>
-                                        Boas-vindas
+                                        Boas-vindas e Despedida
                                     </div>
                                     <div class="config-row">
                                         <div>
@@ -757,6 +828,13 @@ function getDashboardHTML(user, token) {
                                         </div>
                                         <input type="text" class="input-field wide" id="welcomechannel-\${server.id}" value="\${cfg.welcomeChannel || ''}" placeholder="ID do canal">
                                     </div>
+                                    <div class="config-row full-width">
+                                        <div style="width: 100%;">
+                                            <div class="config-label">Mensagem de Boas-vindas</div>
+                                            <div class="config-hint">{user} = menção, {username} = nome, {server} = servidor</div>
+                                            <textarea class="textarea-field" id="welcomemsg-\${server.id}" placeholder="Bem-vindo ao {server}, {user}!">\${cfg.welcomeMessage || ''}</textarea>
+                                        </div>
+                                    </div>
                                     <div class="config-row">
                                         <div>
                                             <div class="config-label">Ativar Despedida</div>
@@ -766,6 +844,13 @@ function getDashboardHTML(user, token) {
                                             <input type="checkbox" id="goodbye-\${server.id}" \${cfg.goodbyeAtivo ? 'checked' : ''}>
                                             <span class="toggle-slider"></span>
                                         </label>
+                                    </div>
+                                    <div class="config-row full-width">
+                                        <div style="width: 100%;">
+                                            <div class="config-label">Mensagem de Despedida</div>
+                                            <div class="config-hint">{username} = nome do usuário</div>
+                                            <textarea class="textarea-field" id="goodbyemsg-\${server.id}" placeholder="{username} saiu do servidor...">\${cfg.goodbyeMessage || ''}</textarea>
+                                        </div>
                                     </div>
                                 </div>
                                 
@@ -875,7 +960,9 @@ function getDashboardHTML(user, token) {
                     logChannel: document.getElementById('logchannel-' + guildId).value || '',
                     welcomeAtivo: document.getElementById('welcome-' + guildId).checked,
                     welcomeChannel: document.getElementById('welcomechannel-' + guildId).value || '',
+                    welcomeMessage: document.getElementById('welcomemsg-' + guildId).value || '',
                     goodbyeAtivo: document.getElementById('goodbye-' + guildId).checked,
+                    goodbyeMessage: document.getElementById('goodbyemsg-' + guildId).value || '',
                     antiLink: document.getElementById('antilink-' + guildId).checked,
                     antiSpam: document.getElementById('antispam-' + guildId).checked,
                     modLogChannel: document.getElementById('modlog-' + guildId).value || '',
