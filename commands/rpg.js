@@ -137,10 +137,10 @@ function createCharacterCreationMenus(userId) {
     .setPlaceholder("🎨 Escolha o tom de pele")
     .addOptions([
       { label: "Pálido", value: "palido", emoji: "🤍" },
-      { label: "Claro", value: "claro", emoji: "🏻" },
-      { label: "Médio", value: "medio", emoji: "🏽" },
-      { label: "Moreno", value: "moreno", emoji: "🏾" },
-      { label: "Escuro", value: "escuro", emoji: "🏿" }
+      { label: "Claro", value: "claro", emoji: "🌸" },
+      { label: "Médio", value: "medio", emoji: "🟤" },
+      { label: "Moreno", value: "moreno", emoji: "🟫" },
+      { label: "Escuro", value: "escuro", emoji: "🖤" }
     ]);
 
   const hairColorMenu = new StringSelectMenuBuilder()
