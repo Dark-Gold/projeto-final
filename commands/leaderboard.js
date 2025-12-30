@@ -53,7 +53,7 @@ module.exports = {
       });
 
       const embed = new EmbedBuilder()
-        .setTitle("🏆 Leaderboard • XP do Servidor")
+        .setTitle("<:emoji_35:1324220279680643132> Leaderboard • XP do Servidor")
         .setDescription(description)
         .setColor("#1E88E5")
         .setFooter({

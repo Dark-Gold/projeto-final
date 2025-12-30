@@ -50,7 +50,7 @@ module.exports = {
     addMoney(target.id, amount);
 
     return interaction.reply(
-      `💸 Pagamento enviado!\nVocê enviou **${amount} Noxis** para **${target.username}**.`
+      `<:emoji_39:1324220379433799681> Pagamento enviado!\nVocê enviou **${amount} Noxis** para **${target.username}**.`
     );
   }
 };

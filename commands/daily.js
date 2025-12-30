@@ -54,6 +54,6 @@ module.exports = {
 
     fs.writeFileSync("./economy.json", JSON.stringify(db, null, 2));
 
-    return interaction.reply(`🎁 Você recebeu **${amount} Noxis!**`);
+    return interaction.reply(`<:emoji_39:1324220379433799681> Você recebeu **${amount} Noxis!**`);
   }
 };

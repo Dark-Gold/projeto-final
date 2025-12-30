@@ -15,15 +15,14 @@ module.exports = {
   async execute(interaction) {
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
-        // 🔑 ESTE ID TEM QUE BATER COM O INDEX
         .setCustomId("abrir_ticket_atendimento")
-        .setLabel("🧠 Abrir atendimento")
+        .setLabel("Abrir atendimento")
         .setStyle(ButtonStyle.Primary)
     );
 
     await interaction.reply({
       content:
-        "🧠 **Atendimento emocional**\n\n" +
+        "<:emoji_36:1324220318419304459> **Atendimento emocional**\n\n" +
         "Clique no botão abaixo para iniciar um atendimento privado com o assistente emocional.",
       components: [row]
     });

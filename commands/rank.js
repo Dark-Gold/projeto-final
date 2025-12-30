@@ -63,7 +63,7 @@ const user = db[guildId][userId];
       const title = getTitleByLevel(user.level);
 
      const embed = new EmbedBuilder()
-  .setTitle(`<:info:1023744255241502811> Rank de ${user.username}`)
+  .setTitle(`<:emoji_35:1324220279680643132> Rank de ${user.username}`)
   .setColor("#1E88E5")
 
   // ✅ FOTO NO CANTO DIREITO (FUNCIONA)
