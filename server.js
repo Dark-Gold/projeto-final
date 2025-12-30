@@ -723,7 +723,7 @@ function getDashboardHTML(user, token) {
                         <div class="daily-card">
                             <div class="daily-icon">&#127873;</div>
                             <h2>Recompensa Diária</h2>
-                            <p>Colete entre <strong>300 e 700 Noxis</strong> a cada 24 horas!</p>
+                            <p>Colete sua recompensa de <strong>Noxis</strong> a cada 24 horas!</p>
                             <button class="daily-claim-btn" id="daily-btn" onclick="claimDaily()">
                                 <span id="daily-btn-text">Coletar Recompensa</span>
                             </button>
