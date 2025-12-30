@@ -187,35 +187,27 @@ async function generateScene(session, type, action) {
   const { character, scenario, history } = session;
 
   const systemPrompt = `
-Você é um Mestre de RPG experiente narrando uma aventura em um ${scenario.prompt}.
+Você é um Mestre de RPG narrando uma aventura em um ${scenario.prompt}.
 
-Personagem do jogador:
-- Nome: ${character.name}
-- Classe: ${character.class.name} (${character.class.bonus})
-- HP: ${character.hp}/${character.maxHp}
-- Nível: ${character.level}
-- Ouro: ${character.gold}
-- Inventário: ${character.inventory.join(", ")}
+Personagem: ${character.name} (${character.class.name}) | HP: ${character.hp}/${character.maxHp} | Nv: ${character.level} | Ouro: ${character.gold}
 
-Regras:
-1. Narre de forma imersiva e emocionante em português
-2. Descreva cenas vividamente (2-3 parágrafos)
-3. Sempre termine com 2-3 opções de ação numeradas
-4. Inclua combates, puzzles, NPCs interessantes
-5. Seja justo mas desafiador
-6. Use a classe do personagem nas situações
-7. Adicione consequências às escolhas
+REGRAS IMPORTANTES:
+1. Seja BREVE: máximo 3-4 frases curtas por cena
+2. Vá direto ao ponto, sem enrolação
+3. Opções de ação: máximo 6 palavras cada
+4. Em combate: descreva apenas a ação e resultado
+5. Use a classe do personagem
 
-Formato da resposta (JSON):
+Formato JSON:
 {
-  "scene": "narrativa da cena",
-  "choices": ["opção 1", "opção 2", "opção 3"],
-  "hpChange": número (dano negativo, cura positivo, ou 0),
-  "goldChange": número (ganho positivo, perda negativo, ou 0),
-  "xpGain": número (XP ganho, ou 0),
-  "itemGained": "nome do item" ou null,
-  "inBattle": true/false (se está em combate),
-  "enemy": { "name": "nome do inimigo", "hp": número atual, "maxHp": número máximo, "level": nível } ou null
+  "scene": "cena curta (3-4 frases)",
+  "choices": ["ação curta 1", "ação curta 2", "ação curta 3"],
+  "hpChange": número,
+  "goldChange": número,
+  "xpGain": número,
+  "itemGained": "item" ou null,
+  "inBattle": true/false,
+  "enemy": { "name": "nome", "hp": num, "maxHp": num, "level": num } ou null
 }
 `;
 
@@ -223,11 +215,11 @@ Formato da resposta (JSON):
     model: "gpt-4o-mini",
     messages: [
       { role: "system", content: systemPrompt },
-      ...history.slice(-10),
-      { role: "user", content: type === "inicio" ? action : `O jogador escolhe: ${action}` }
+      ...history.slice(-6),
+      { role: "user", content: type === "inicio" ? action : `Ação: ${action}` }
     ],
-    temperature: 0.8,
-    max_tokens: 800
+    temperature: 0.7,
+    max_tokens: 350
   });
 
   const response = completion.choices[0].message.content;
@@ -258,6 +250,28 @@ function endSession(userId) {
   saveSessions(sessions);
 }
 
+function pauseSession(userId) {
+  const sessions = loadSessions();
+  if (sessions[userId]) {
+    sessions[userId].paused = true;
+    sessions[userId].pausedAt = Date.now();
+    saveSessions(sessions);
+    return sessions[userId];
+  }
+  return null;
+}
+
+function resumeSession(userId) {
+  const sessions = loadSessions();
+  if (sessions[userId] && sessions[userId].paused) {
+    sessions[userId].paused = false;
+    delete sessions[userId].pausedAt;
+    saveSessions(sessions);
+    return sessions[userId];
+  }
+  return sessions[userId] || null;
+}
+
 function getScenarios() {
   return Object.entries(SCENARIOS).map(([id, s]) => ({
     id,
@@ -281,6 +295,8 @@ module.exports = {
   continueAdventure,
   getSession,
   endSession,
+  pauseSession,
+  resumeSession,
   getScenarios,
   getClasses,
   SCENARIOS,

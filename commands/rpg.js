@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder, StringSelectMenuBuilder } = require("discord.js");
-const { startAdventure, continueAdventure, getSession, endSession, SCENARIOS, CLASSES } = require("../utils/rpgMaster");
+const { startAdventure, continueAdventure, getSession, endSession, pauseSession, resumeSession, SCENARIOS, CLASSES } = require("../utils/rpgMaster");
 const { generateBattleImage } = require("../utils/battleCanvas");
 const fs = require("fs");
 
@@ -80,8 +80,8 @@ function createChoiceButtons(choices, userId, inBattle = false) {
       .setStyle(ButtonStyle.Primary),
     new ButtonBuilder()
       .setCustomId(`rpg_end_${userId}`)
-      .setLabel("Sair")
-      .setEmoji("🚪")
+      .setLabel("Pausar")
+      .setEmoji("💾")
       .setStyle(ButtonStyle.Secondary)
   );
   rows.push(utilityRow);
@@ -250,13 +250,37 @@ module.exports = {
 
     if (subcommand === "iniciar") {
       const existingSession = getSession(userId);
+      
+      if (existingSession && existingSession.paused) {
+        const session = resumeSession(userId);
+        const char = session.character;
+        
+        const embed = new EmbedBuilder()
+          .setTitle("🎮 Aventura Retomada!")
+          .setDescription(`**${char.name}** acordou e está pronto para continuar em **${session.scenario.name}**!`)
+          .addFields(
+            { name: "Status", value: `❤️ HP: ${char.hp}/${char.maxHp} | ⭐ Nv: ${char.level} | 💰 ${char.gold}` }
+          )
+          .setColor(0x10b981);
+        
+        const sceneEmbed = new EmbedBuilder()
+          .setTitle("📜 Continuando...")
+          .setDescription(session.currentScene || "Sua aventura continua...")
+          .setColor(0x3b82f6);
+        
+        const choices = session.lastChoices || ["Explorar", "Descansar", "Investigar"];
+        const components = createChoiceButtons(choices, userId);
+        
+        return interaction.reply({ embeds: [embed, sceneEmbed], components });
+      }
+      
       if (existingSession) {
         const char = existingSession.character;
         return interaction.reply({
           embeds: [
             new EmbedBuilder()
               .setTitle("⚠️ Aventura em Andamento")
-              .setDescription(`Você já tem **${char.name}** explorando **${existingSession.scenario.name}**!\n\nUse os botões da última mensagem para continuar ou use \`/rpg encerrar\` para finalizar.`)
+              .setDescription(`Você já tem **${char.name}** explorando **${existingSession.scenario.name}**!\n\nUse os botões para continuar ou \`/rpg encerrar\` para deletar.`)
               .setColor(0xf59e0b)
           ],
           ephemeral: true
@@ -523,15 +547,15 @@ module.exports = {
 
     if (customId.startsWith("rpg_end_")) {
       const char = session.character;
-      endSession(userId);
+      pauseSession(userId);
       
       const embed = new EmbedBuilder()
-        .setTitle("🏁 Aventura Encerrada")
-        .setDescription(`**${char.name}** encerrou sua jornada em **${session.scenario.name}**.`)
+        .setTitle("💾 Aventura Pausada")
+        .setDescription(`**${char.name}** salvou o progresso e descansou.\n\nUse \`/rpg iniciar\` para continuar sua jornada!`)
         .addFields(
-          { name: "Resumo", value: `⭐ Nível: ${char.level} | 💰 Ouro: ${char.gold} | 🎒 Itens: ${char.inventory.length}` }
+          { name: "Progresso Salvo", value: `⭐ Nível: ${char.level} | 💰 Ouro: ${char.gold} | 🎒 Itens: ${char.inventory.length}` }
         )
-        .setColor(0x6366f1);
+        .setColor(0x10b981);
       
       await interaction.update({
         embeds: [embed],

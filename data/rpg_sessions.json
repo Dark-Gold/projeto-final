@@ -1,1 +1,79 @@
-{}
+{
+  "919449152402886696": {
+    "userId": "919449152402886696",
+    "character": {
+      "name": "samzin",
+      "class": {
+        "name": "Mago",
+        "emoji": "🔮",
+        "bonus": "feitiços e magia"
+      },
+      "hp": 100,
+      "maxHp": 100,
+      "level": 1,
+      "xp": 0,
+      "gold": 50,
+      "inventory": [
+        "Poção de Cura",
+        "Tocha"
+      ],
+      "skills": [],
+      "appearance": {
+        "gender": "masculino",
+        "skinColor": "claro",
+        "hairColor": "loiro",
+        "hairStyle": "curto",
+        "eyeColor": "castanho"
+      }
+    },
+    "scenario": {
+      "name": "Reino de Eldoria",
+      "emoji": "🏰",
+      "description": "Um reino medieval com magia, dragões e cavaleiros",
+      "prompt": "mundo medieval de fantasia chamado Eldoria, com reinos, magia arcana, dragões, elfos, anões e criaturas místicas"
+    },
+    "history": [
+      {
+        "role": "assistant",
+        "content": "Você se encontra na pequena aldeia de Eldergrove, uma charmosa e tranquila vila cercada por densas florestas e montanhas imponentes. O sol da manhã filtra-se através das folhas das árvores, criando um padrão de luz e sombra que dança no chão. O aroma fresco do mato e da umidade da terra enche o ar. A aldeia é habitada por distintas raças; elfos com suas orelhas pontudas e cabelos vibrantes, anões robustos que discutem em tavernas sobre os últimos feitos de bravura, e humanos que trabalham na lavoura. É aqui que você, Samzin, um jovem mago, decidiu iniciar sua jornada em busca de conhecimento e poder.\n\nEnquanto você caminha pelas ruas de pedras, nota que algo está errado. O alvoroço nas tavernas diminuiu e os moradores murmuram entre si com preocupação. Um velho anão, de longas barbas brancas e olhos cansados, se aproxima de você, segurando um graveto como uma bengala. \"Jovem mago!\" ele exclama, \"Uma sombra se abateu sobre a nossa aldeia. Uma criatura das trevas tem atacado os rebanhos e assombrado os nossos campos. Precisamos de alguém corajoso que enfrente essa ameaça. Você se atreve a nos ajudar?\" A responsabilidade pesa sobre seus ombros, mas a busca por aventura e conhecimento pulsa dentro de você.\n\nVocê aceita a missão do anão, e ele lhe dá direções para a Floresta Sombria, onde a criatura foi avistada pela última vez. \"Lembre-se, jovem! A magia é tanto uma bênção quanto uma maldição. Tenha cuidado!\". Com seu coração acelerado e sua varinha em punho, você se prepara para entrar na floresta, sentindo a magia vibrar ao seu redor e a expectativa de um confronto se aproximar."
+      },
+      {
+        "role": "user",
+        "content": "Ir diretamente para a Floresta Sombria"
+      },
+      {
+        "role": "assistant",
+        "content": "Determinado a enfrentar o desafio e provar seu valor como mago, você segue diretamente para a Floresta Sombria. A entrada da floresta é marcada por árvores altas e densas que parecem sussurrar segredos ancestrais. A luz do sol mal consegue penetrar o dossel acima, criando um ambiente sombrio e intrigante. Cada passo que você dá é acompanhado pelo som de folhas secas se quebrando sob seus pés, e uma sensação de expectativa começa a tomar conta de você. A atmosfera é densa, como se a própria floresta estivesse aguardando algo.\n\nÀ medida que avança, você percebe que as árvores parecem se fechar ao seu redor, criando um caminho estreito e claustrofóbico. O canto dos pássaros foi substituído por um silêncio inquietante. De repente, um rosnado profundo ecoa entre as árvores, fazendo seu coração disparar. Uma sombra se move rapidamente entre os troncos. Você se prepara para o que pode ser um encontro aterrorizante. Uma criatura aparece, revelando-se como um lobo espectral, com olhos brilhantes e um corpo envolto em uma névoa sombria. Ele parece faminto e pronto para atacar."
+      },
+      {
+        "role": "user",
+        "content": "Fugir e procurar um lugar seguro para se esconder."
+      },
+      {
+        "role": "assistant",
+        "content": "Num impulso instintivo, você decide que a prudência deve prevalecer. Com o lobo espectral avançando, seus instintos de sobrevivência tomam conta e você dá meia-volta, correndo rapidamente entre as árvores. O som dos galhos se quebrando e do seu coração acelerado ecoa em seus ouvidos enquanto você se distancia da criatura. A névoa que a envolve torna-se um pano de fundo sinuoso que tenta confundi-lo, mas você mantém o foco na fuga.\n\nApós alguns momentos de corrida frenética, você se depara com uma pequena caverna oculta por arbustos densos. Sem hesitar, você se espreme para dentro, sentindo a umidade e a escuridão ao seu redor. O espaço é pequeno e acolhedor, mas você se sente seguro, pelo menos temporariamente. Enquanto a respiração vai se acalmando, você escuta o lobo rugir e, em seguida, a pressão de seus passos se afastando. Parece que a criatura perdeu seu alvo, mas a tensão ainda paira no ar. Você se encontra agora em um lugar seguro, mas precisará decidir sobre seus próximos passos.\n\n1. Usar a Poção de Cura para recuperar energia e se preparar para o próximo encontro.\n2. Esperar na caverna por um tempo e observar se o lobo se afasta completamente.\n3. Sair da caverna e tentar encontrar outra rota pela floresta, evitando o lobo.\n\nEscolha sua ação:"
+      },
+      {
+        "role": "user",
+        "content": "Descansar"
+      },
+      {
+        "role": "assistant",
+        "content": "Você decide que a melhor estratégia é descansar na segurança da caverna, permitindo que seu corpo e mente se recuperem do susto e da adrenalina da fuga. A escuridão envolvente traz uma sensação de calma, e você se sente protegido contra os perigos externos. Enquanto repousa, você usa esse tempo para refletir sobre suas habilidades mágicas e as possibilidades que elas oferecem. O som suave da água gotejando nas paredes da caverna e o eco distante da floresta criam uma sinfonia tranquilizadora, ajudando a dissipar o medo que ainda paira em sua mente.\n\nCom o passar do tempo, você sente sua energia sendo renovada. A poção de cura que você carrega parece cada vez mais tentadora, mas você decide que, por enquanto, não é necessário utilizá-la. À medida que os minutos se transformam em uma hora, o silêncio ao seu redor se torna mais profundo, e você começa a ouvir sussurros suaves vindos do exterior. Com um último suspiro de alívio, você decide que é hora de se aventurar novamente. Ao sair da caverna, seus sentidos estão aguçados e prontos para o que vier a seguir.\n\nAgora, você deve decidir seu próximo movimento:\n\n1. Sair da caverna e continuar em direção ao coração da Floresta Sombria, preparado para encontrar o lobo novamente.\n2. Explorar a área ao redor da caverna em busca de recursos ou pistas sobre a criatura.\n3. Usar um feitiço de proteção antes de entrar na floresta, para garantir sua segurança contra possíveis ataques.\n\nEscolha sua ação:"
+      }
+    ],
+    "currentScene": "Você decide que a melhor estratégia é descansar na segurança da caverna, permitindo que seu corpo e mente se recuperem do susto e da adrenalina da fuga. A escuridão envolvente traz uma sensação de calma, e você se sente protegido contra os perigos externos. Enquanto repousa, você usa esse tempo para refletir sobre suas habilidades mágicas e as possibilidades que elas oferecem. O som suave da água gotejando nas paredes da caverna e o eco distante da floresta criam uma sinfonia tranquilizadora, ajudando a dissipar o medo que ainda paira em sua mente.\n\nCom o passar do tempo, você sente sua energia sendo renovada. A poção de cura que você carrega parece cada vez mais tentadora, mas você decide que, por enquanto, não é necessário utilizá-la. À medida que os minutos se transformam em uma hora, o silêncio ao seu redor se torna mais profundo, e você começa a ouvir sussurros suaves vindos do exterior. Com um último suspiro de alívio, você decide que é hora de se aventurar novamente. Ao sair da caverna, seus sentidos estão aguçados e prontos para o que vier a seguir.\n\nAgora, você deve decidir seu próximo movimento:\n\n1. Sair da caverna e continuar em direção ao coração da Floresta Sombria, preparado para encontrar o lobo novamente.\n2. Explorar a área ao redor da caverna em busca de recursos ou pistas sobre a criatura.\n3. Usar um feitiço de proteção antes de entrar na floresta, para garantir sua segurança contra possíveis ataques.\n\nEscolha sua ação:",
+    "createdAt": 1767116897643,
+    "lastChoices": [
+      "Continuar explorando",
+      "Descansar",
+      "Voltar"
+    ],
+    "currentEnemy": {
+      "name": "Lobo Espectral",
+      "hp": 30,
+      "maxHp": 30,
+      "level": 2
+    }
+  }
+}
