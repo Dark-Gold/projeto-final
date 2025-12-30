@@ -10,6 +10,6 @@ module.exports = {
     const amount = Math.floor(Math.random() * 200) + 50;
     addMoney(interaction.user.id, amount);
 
-    await interaction.reply(`🛠️ Você trabalhou e ganhou **${amount} coins!**`);
+    await interaction.reply(`🛠️ Você trabalhou e ganhou **${amount} Noxis!**`);
   }
 };

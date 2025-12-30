@@ -14,7 +14,7 @@ module.exports = {
     .addIntegerOption(option =>
       option
         .setName("quantia")
-        .setDescription("Quantidade de coins")
+        .setDescription("Quantidade de Noxis")
         .setRequired(true)
     ),
 
@@ -50,7 +50,7 @@ module.exports = {
     addMoney(target.id, amount);
 
     return interaction.reply(
-      `💸 Pagamento enviado!\nVocê enviou **${amount} coins** para **${target.username}**.`
+      `💸 Pagamento enviado!\nVocê enviou **${amount} Noxis** para **${target.username}**.`
     );
   }
 };

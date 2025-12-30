@@ -25,12 +25,12 @@ module.exports = {
       removeMoney(target.id, stolen);
       addMoney(interaction.user.id, stolen);
 
-      return interaction.reply(`🦹 Você roubou **${stolen} coins** de **${target.username}**!`);
+      return interaction.reply(`🦹 Você roubou **${stolen} Noxis** de **${target.username}**!`);
     } else {
       const penalty = 100;
       removeMoney(interaction.user.id, penalty);
 
-      return interaction.reply(`🚓 Você foi pego! Perdeu **${penalty} coins**.`);
+      return interaction.reply(`🚓 Você foi pego! Perdeu **${penalty} Noxis**.`);
     }
   }
 };

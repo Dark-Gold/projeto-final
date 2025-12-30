@@ -8,6 +8,6 @@ module.exports = {
 
   async execute(interaction) {
     const user = getUser(interaction.user.id);
-    await interaction.reply(`💰 Você tem **${user.money} coins**.`);
+    await interaction.reply(`💰 Você tem **${user.money} Noxis**.`);
   }
 };

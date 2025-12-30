@@ -186,7 +186,7 @@ async function createProfileCard(user, userData, economyData, rank, guildName, a
   const statWidth = 200;
   const statsData = [
     { label: "NÍVEL", value: level.toString(), icon: "⭐" },
-    { label: "MOEDAS", value: formatNumber(totalMoney), icon: "💰" },
+    { label: "NOXIS", value: formatNumber(totalMoney), icon: "💰" },
     { label: "XP TOTAL", value: formatNumber(currentXP), icon: "✨" }
   ];
 
