@@ -1,4 +1,5 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const { SlashCommandBuilder, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const { createCanvas, loadImage } = require("canvas");
 const fs = require("fs");
 
 function loadEconomy() {
@@ -25,6 +26,177 @@ function formatNumber(num) {
   return num.toString();
 }
 
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  ctx.lineTo(x + r, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+  ctx.lineTo(x, y + r);
+  ctx.quadraticCurveTo(x, y, x + r, y);
+  ctx.closePath();
+}
+
+async function createRankingCanvas(users, type, client) {
+  const width = 700;
+  const height = 500;
+  const canvas = createCanvas(width, height);
+  const ctx = canvas.getContext("2d");
+
+  const gradient = ctx.createLinearGradient(0, 0, width, height);
+  if (type === "noxis") {
+    gradient.addColorStop(0, "#1a1a2e");
+    gradient.addColorStop(0.5, "#16213e");
+    gradient.addColorStop(1, "#0f3460");
+  } else {
+    gradient.addColorStop(0, "#1a1a2e");
+    gradient.addColorStop(0.5, "#2d1b4e");
+    gradient.addColorStop(1, "#1a1a2e");
+  }
+  ctx.fillStyle = gradient;
+  roundRect(ctx, 0, 0, width, height, 20);
+  ctx.fill();
+
+  ctx.strokeStyle = type === "noxis" ? "#FFD700" : "#9B59B6";
+  ctx.lineWidth = 3;
+  roundRect(ctx, 0, 0, width, height, 20);
+  ctx.stroke();
+
+  const titleGradient = ctx.createLinearGradient(0, 30, 400, 30);
+  if (type === "noxis") {
+    titleGradient.addColorStop(0, "#FFD700");
+    titleGradient.addColorStop(1, "#FFA500");
+  } else {
+    titleGradient.addColorStop(0, "#9B59B6");
+    titleGradient.addColorStop(1, "#E91E63");
+  }
+  ctx.fillStyle = titleGradient;
+  ctx.font = "bold 32px Arial";
+  ctx.textAlign = "center";
+  const title = type === "noxis" ? "🌍 RANKING GLOBAL - TOP NOXIS" : "🌍 RANKING GLOBAL - TOP XP";
+  ctx.fillText(title, width / 2, 45);
+
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(50, 65);
+  ctx.lineTo(width - 50, 65);
+  ctx.stroke();
+
+  const medals = ["🥇", "🥈", "🥉"];
+  const medalColors = ["#FFD700", "#C0C0C0", "#CD7F32"];
+  const rowColors = [
+    "rgba(255, 215, 0, 0.15)",
+    "rgba(192, 192, 192, 0.12)",
+    "rgba(205, 127, 50, 0.12)",
+    "rgba(88, 101, 242, 0.08)",
+    "rgba(88, 101, 242, 0.08)"
+  ];
+
+  const startY = 85;
+  const rowHeight = 75;
+
+  for (let i = 0; i < Math.min(users.length, 5); i++) {
+    const user = users[i];
+    const y = startY + (i * rowHeight);
+
+    ctx.fillStyle = rowColors[i] || "rgba(255, 255, 255, 0.05)";
+    roundRect(ctx, 20, y, width - 40, rowHeight - 10, 12);
+    ctx.fill();
+
+    if (i < 3) {
+      ctx.strokeStyle = medalColors[i];
+      ctx.lineWidth = 2;
+      roundRect(ctx, 20, y, width - 40, rowHeight - 10, 12);
+      ctx.stroke();
+    }
+
+    ctx.font = "36px Arial";
+    ctx.textAlign = "left";
+    if (i < 3) {
+      ctx.fillText(medals[i], 35, y + 47);
+    } else {
+      ctx.fillStyle = "#72767d";
+      ctx.font = "bold 24px Arial";
+      ctx.fillText(`#${i + 1}`, 35, y + 45);
+    }
+
+    let avatarImg = null;
+    let username = user.username || `User`;
+    try {
+      const fetchedUser = await client.users.fetch(user.id);
+      username = fetchedUser.username;
+      if (fetchedUser.avatar) {
+        const avatarUrl = fetchedUser.displayAvatarURL({ extension: "png", size: 64 });
+        avatarImg = await loadImage(avatarUrl);
+      }
+    } catch (e) {}
+
+    const avatarX = 90;
+    const avatarY = y + 10;
+    const avatarSize = 45;
+
+    if (avatarImg) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(avatarX + avatarSize/2, avatarY + avatarSize/2, avatarSize/2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(avatarImg, avatarX, avatarY, avatarSize, avatarSize);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#5865F2";
+      ctx.beginPath();
+      ctx.arc(avatarX + avatarSize/2, avatarY + avatarSize/2, avatarSize/2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 20px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(username.charAt(0).toUpperCase(), avatarX + avatarSize/2, avatarY + avatarSize/2 + 7);
+    }
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 20px Arial";
+    ctx.fillText(username, 150, y + 35);
+
+    ctx.fillStyle = "#b9bbbe";
+    ctx.font = "14px Arial";
+    if (type === "noxis") {
+      ctx.fillText(`Total em Noxis`, 150, y + 55);
+    } else {
+      ctx.fillText(`Nível ${user.level} • ${formatNumber(user.totalXP)} XP total`, 150, y + 55);
+    }
+
+    ctx.textAlign = "right";
+    if (type === "noxis") {
+      const valueGradient = ctx.createLinearGradient(width - 150, y + 40, width - 40, y + 40);
+      valueGradient.addColorStop(0, "#FFD700");
+      valueGradient.addColorStop(1, "#FFA500");
+      ctx.fillStyle = valueGradient;
+      ctx.font = "bold 28px Arial";
+      ctx.fillText(`💰 ${formatNumber(user.total)}`, width - 40, y + 45);
+    } else {
+      const valueGradient = ctx.createLinearGradient(width - 150, y + 40, width - 40, y + 40);
+      valueGradient.addColorStop(0, "#9B59B6");
+      valueGradient.addColorStop(1, "#E91E63");
+      ctx.fillStyle = valueGradient;
+      ctx.font = "bold 28px Arial";
+      ctx.fillText(`⭐ Nv. ${user.level}`, width - 40, y + 45);
+    }
+  }
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+  ctx.font = "11px Arial";
+  ctx.textAlign = "right";
+  ctx.fillText("DENOXIS", width - 25, height - 15);
+
+  return canvas.toBuffer("image/png");
+}
+
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("rankglobal")
@@ -42,7 +214,7 @@ module.exports = {
         total: (data.money || 0) + (data.balance || 0)
       }))
       .sort((a, b) => b.total - a.total)
-      .slice(0, 10);
+      .slice(0, 5);
 
     const xpUsers = {};
     for (const guildId in xpData) {
@@ -68,53 +240,7 @@ module.exports = {
         totalXP: (data.level * 100 + 50) * (data.level - 1) + data.xp
       }))
       .sort((a, b) => b.totalXP - a.totalXP)
-      .slice(0, 10);
-
-    const medals = ["🥇", "🥈", "🥉", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"];
-
-    async function buildNoxisEmbed() {
-      let description = "";
-      for (let i = 0; i < noxisRanking.length; i++) {
-        const user = noxisRanking[i];
-        let username;
-        try {
-          const fetchedUser = await interaction.client.users.fetch(user.id);
-          username = fetchedUser.username;
-        } catch {
-          username = `User ${user.id.slice(-4)}`;
-        }
-        description += `${medals[i]} **${username}** - 💰 ${formatNumber(user.total)} Noxis\n`;
-      }
-      return new EmbedBuilder()
-        .setColor("#FFD700")
-        .setTitle("🌍 Ranking Global - Top Noxis")
-        .setDescription(description || "Nenhum usuário encontrado")
-        .setFooter({ text: "Ranking de todos os servidores" })
-        .setTimestamp();
-    }
-
-    async function buildXPEmbed() {
-      let description = "";
-      for (let i = 0; i < xpRanking.length; i++) {
-        const user = xpRanking[i];
-        let username = user.username;
-        if (!username) {
-          try {
-            const fetchedUser = await interaction.client.users.fetch(user.id);
-            username = fetchedUser.username;
-          } catch {
-            username = `User ${user.id.slice(-4)}`;
-          }
-        }
-        description += `${medals[i]} **${username}** - ⭐ Nível ${user.level} (${formatNumber(user.totalXP)} XP)\n`;
-      }
-      return new EmbedBuilder()
-        .setColor("#9B59B6")
-        .setTitle("🌍 Ranking Global - Top XP")
-        .setDescription(description || "Nenhum usuário encontrado")
-        .setFooter({ text: "Ranking de todos os servidores" })
-        .setTimestamp();
-    }
+      .slice(0, 5);
 
     const row = new ActionRowBuilder()
       .addComponents(
@@ -130,8 +256,10 @@ module.exports = {
           .setStyle(ButtonStyle.Secondary)
       );
 
-    const noxisEmbed = await buildNoxisEmbed();
-    const response = await interaction.editReply({ embeds: [noxisEmbed], components: [row] });
+    const noxisBuffer = await createRankingCanvas(noxisRanking, "noxis", interaction.client);
+    const attachment = new AttachmentBuilder(noxisBuffer, { name: "ranking.png" });
+
+    const response = await interaction.editReply({ files: [attachment], components: [row] });
 
     const collector = response.createMessageComponentCollector({ time: 60000 });
 
@@ -139,6 +267,8 @@ module.exports = {
       if (i.user.id !== interaction.user.id) {
         return i.reply({ content: "❌ Apenas quem usou o comando pode interagir!", ephemeral: true });
       }
+
+      await i.deferUpdate();
 
       const newRow = new ActionRowBuilder()
         .addComponents(
@@ -154,13 +284,12 @@ module.exports = {
             .setStyle(i.customId === "global_xp" ? ButtonStyle.Primary : ButtonStyle.Secondary)
         );
 
-      if (i.customId === "global_noxis") {
-        const embed = await buildNoxisEmbed();
-        await i.update({ embeds: [embed], components: [newRow] });
-      } else {
-        const embed = await buildXPEmbed();
-        await i.update({ embeds: [embed], components: [newRow] });
-      }
+      const type = i.customId === "global_noxis" ? "noxis" : "xp";
+      const data = type === "noxis" ? noxisRanking : xpRanking;
+      const buffer = await createRankingCanvas(data, type, interaction.client);
+      const newAttachment = new AttachmentBuilder(buffer, { name: "ranking.png" });
+
+      await i.editReply({ files: [newAttachment], components: [newRow] });
     });
 
     collector.on("end", async () => {
