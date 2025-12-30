@@ -566,6 +566,23 @@ client.on("interactionCreate", async (interaction) => {
       }
     }
 
+    // NAVEGAÇÃO DO RANKING RANK
+    if (interaction.isButton() && interaction.customId.startsWith("rank_")) {
+      const parts = interaction.customId.split("_");
+      const action = parts[1];
+      const currentPage = parseInt(parts[2]);
+      
+      const newPage = action === "prev" ? currentPage - 1 : currentPage + 1;
+      
+      const rankCommand = client.commands.get("rank");
+      if (rankCommand) {
+        interaction.options = {
+          getInteger: (name) => name === "pagina" ? newPage : null
+        };
+        await rankCommand.execute(interaction);
+      }
+    }
+
   } catch (err) {
     console.error("Erro interaction:", err);
     if (!interaction.replied && !interaction.deferred) {
