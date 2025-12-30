@@ -636,10 +636,17 @@ function getDashboardHTML(user, token) {
             .no-servers p { color: #6b6b80; font-size: 0.9rem; }
             
             @media (max-width: 768px) {
-                .sidebar { width: 100%; height: auto; position: relative; }
+                .sidebar { width: 100%; height: auto; position: relative; display: flex; flex-wrap: wrap; align-items: center; padding: 0.5rem; gap: 0.5rem; }
+                .sidebar-header { display: none; }
+                .user-card { display: none; }
+                .sidebar-nav { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0; width: 100%; }
+                .nav-item { padding: 0.6rem 1rem; border-left: none; flex: 1; justify-content: center; min-width: fit-content; }
+                .logout-btn { width: auto; margin: 0; padding: 0.6rem 1rem; }
                 .main-content { margin-left: 0; }
                 body { flex-direction: column; }
                 .config-grid { grid-template-columns: 1fr; }
+                .top-bar { padding: 1rem; }
+                .content { padding: 1rem; }
             }
         </style>
     </head>
