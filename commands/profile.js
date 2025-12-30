@@ -40,12 +40,12 @@ function loadInventory() {
 }
 
 const SHOP_ITEMS = {
-  title_vip: { name: 'VIP', icon: '👑', type: 'title' },
-  title_legend: { name: 'Lendário', icon: '🌟', type: 'title' },
-  badge_fire: { name: 'Fogo', icon: '🔥', type: 'badge' },
-  badge_diamond: { name: 'Diamante', icon: '💎', type: 'badge' },
-  xp_boost: { name: 'XP Boost', icon: '⚡', type: 'boost' },
-  lottery_ticket: { name: 'Loteria', icon: '🎰', type: 'consumable' }
+  title_vip: { name: 'VIP', symbol: '♛', color: '#FFD700', type: 'title' },
+  title_legend: { name: 'Lendário', symbol: '★', color: '#FF6B6B', type: 'title' },
+  badge_fire: { name: 'Fogo', symbol: '✦', color: '#FF4500', type: 'badge' },
+  badge_diamond: { name: 'Diamante', symbol: '◆', color: '#00BFFF', type: 'badge' },
+  xp_boost: { name: 'XP Boost', symbol: '⚡', color: '#FFE66D', type: 'boost' },
+  lottery_ticket: { name: 'Loteria', symbol: '♠', color: '#9B59B6', type: 'consumable' }
 };
 
 function getTitle(level) {
@@ -273,27 +273,29 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
 
   const badgeItems = userItems.filter(id => SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type));
   if (badgeItems.length > 0) {
-    const badgeStartX = width - 30 - (badgeItems.length * 35);
-    const badgeY = 140;
+    const badgeStartX = width - 50 - (badgeItems.length * 45);
+    const badgeY = 160;
     
     badgeItems.forEach((itemId, i) => {
       const item = SHOP_ITEMS[itemId];
-      const bx = badgeStartX + (i * 40);
+      const bx = badgeStartX + (i * 50);
       
-      ctx.fillStyle = "rgba(30, 30, 50, 0.9)";
+      ctx.fillStyle = "rgba(20, 20, 40, 0.95)";
       ctx.beginPath();
-      ctx.arc(bx, badgeY, 18, 0, Math.PI * 2);
+      ctx.arc(bx, badgeY, 22, 0, Math.PI * 2);
       ctx.fill();
       
-      ctx.strokeStyle = item.type === 'title' ? "#FFD700" : "#5865f2";
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = item.color;
+      ctx.lineWidth = 3;
       ctx.stroke();
       
-      ctx.font = "18px Arial";
+      ctx.font = "bold 22px Arial";
       ctx.textAlign = "center";
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText(item.icon, bx, badgeY + 6);
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = item.color;
+      ctx.fillText(item.symbol, bx, badgeY);
       ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
     });
   }
 
