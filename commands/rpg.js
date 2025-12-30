@@ -227,6 +227,9 @@ module.exports = {
               { name: "🏴‍☠️ Mar das Almas - Piratas", value: "pirata" }
             )))
     .addSubcommand(sub =>
+      sub.setName("continuar")
+        .setDescription("▶️ Retomar aventura pausada"))
+    .addSubcommand(sub =>
       sub.setName("status")
         .setDescription("📊 Ver ficha completa do personagem"))
     .addSubcommand(sub =>
@@ -341,6 +344,45 @@ module.exports = {
         components: [...menus.slice(0, 4), confirmRow],
         ephemeral: false 
       });
+    }
+
+    if (subcommand === "continuar") {
+      const session = getSession(userId);
+      
+      if (!session) {
+        return interaction.reply({
+          embeds: [
+            new EmbedBuilder()
+              .setTitle("❌ Sem Aventura Salva")
+              .setDescription("Você não tem nenhuma aventura para continuar.\n\nUse `/rpg iniciar` para começar!")
+              .setColor(0xef4444)
+          ],
+          ephemeral: true
+        });
+      }
+      
+      if (session.paused) {
+        resumeSession(userId);
+      }
+      
+      const char = session.character;
+      
+      const embed = new EmbedBuilder()
+        .setTitle("🎮 Aventura Retomada!")
+        .setDescription(`**${char.name}** está pronto para continuar!`)
+        .addFields(
+          { name: "Status", value: `❤️ ${char.hp}/${char.maxHp} | ⭐ Nv.${char.level} | 💰 ${char.gold}` }
+        )
+        .setColor(0x10b981);
+      
+      const sceneEmbed = new EmbedBuilder()
+        .setDescription(session.currentScene || "Sua aventura continua...")
+        .setColor(0x3b82f6);
+      
+      const choices = session.lastChoices || ["Explorar", "Descansar", "Investigar"];
+      const components = createChoiceButtons(choices, userId);
+      
+      return interaction.reply({ embeds: [embed, sceneEmbed], components });
     }
 
     if (subcommand === "status") {

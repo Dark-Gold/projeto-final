@@ -60,9 +60,17 @@
       {
         "role": "assistant",
         "content": "Você decide que a melhor estratégia é descansar na segurança da caverna, permitindo que seu corpo e mente se recuperem do susto e da adrenalina da fuga. A escuridão envolvente traz uma sensação de calma, e você se sente protegido contra os perigos externos. Enquanto repousa, você usa esse tempo para refletir sobre suas habilidades mágicas e as possibilidades que elas oferecem. O som suave da água gotejando nas paredes da caverna e o eco distante da floresta criam uma sinfonia tranquilizadora, ajudando a dissipar o medo que ainda paira em sua mente.\n\nCom o passar do tempo, você sente sua energia sendo renovada. A poção de cura que você carrega parece cada vez mais tentadora, mas você decide que, por enquanto, não é necessário utilizá-la. À medida que os minutos se transformam em uma hora, o silêncio ao seu redor se torna mais profundo, e você começa a ouvir sussurros suaves vindos do exterior. Com um último suspiro de alívio, você decide que é hora de se aventurar novamente. Ao sair da caverna, seus sentidos estão aguçados e prontos para o que vier a seguir.\n\nAgora, você deve decidir seu próximo movimento:\n\n1. Sair da caverna e continuar em direção ao coração da Floresta Sombria, preparado para encontrar o lobo novamente.\n2. Explorar a área ao redor da caverna em busca de recursos ou pistas sobre a criatura.\n3. Usar um feitiço de proteção antes de entrar na floresta, para garantir sua segurança contra possíveis ataques.\n\nEscolha sua ação:"
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você decide explorar a área ao redor da caverna, movendo-se com cautela e mantendo os sentidos alerta. A vegetação é densa, mas você consegue notar algumas flores místicas que brilham suavemente sob a luz da lua. Ao se aproximar, percebe que elas têm um aroma doce e envolvente, e podem ter propriedades mágicas valiosas. Enquanto você examina as flores, ouve um leve roçar de folhas atrás de você.\n\nAntes que você possa se virar, uma figura encapuzada emerge das sombras. É um elfo, com olhos penetrantes e uma expressão de curiosidade. Ele segura um arco e uma flecha, mas não parece hostil. \"Você não deveria estar aqui, humano\", ele diz, sua voz suave, mas firme. \"A Floresta Sombria guarda segredos que não são para os fracos.\"\n\nVocê tem a oportunidade de responder ou agir:\n\n1. Tentar convencer o elfo a ajudá-lo em sua jornada.\n2. Perguntar sobre as flores e suas propriedades mágicas.\n3. Preparar um feitiço de proteção em caso de ataque.\n\nEscolha sua ação:"
       }
     ],
-    "currentScene": "Você decide que a melhor estratégia é descansar na segurança da caverna, permitindo que seu corpo e mente se recuperem do susto e da adrenalina da fuga. A escuridão envolvente traz uma sensação de calma, e você se sente protegido contra os perigos externos. Enquanto repousa, você usa esse tempo para refletir sobre suas habilidades mágicas e as possibilidades que elas oferecem. O som suave da água gotejando nas paredes da caverna e o eco distante da floresta criam uma sinfonia tranquilizadora, ajudando a dissipar o medo que ainda paira em sua mente.\n\nCom o passar do tempo, você sente sua energia sendo renovada. A poção de cura que você carrega parece cada vez mais tentadora, mas você decide que, por enquanto, não é necessário utilizá-la. À medida que os minutos se transformam em uma hora, o silêncio ao seu redor se torna mais profundo, e você começa a ouvir sussurros suaves vindos do exterior. Com um último suspiro de alívio, você decide que é hora de se aventurar novamente. Ao sair da caverna, seus sentidos estão aguçados e prontos para o que vier a seguir.\n\nAgora, você deve decidir seu próximo movimento:\n\n1. Sair da caverna e continuar em direção ao coração da Floresta Sombria, preparado para encontrar o lobo novamente.\n2. Explorar a área ao redor da caverna em busca de recursos ou pistas sobre a criatura.\n3. Usar um feitiço de proteção antes de entrar na floresta, para garantir sua segurança contra possíveis ataques.\n\nEscolha sua ação:",
+    "currentScene": "Você decide explorar a área ao redor da caverna, movendo-se com cautela e mantendo os sentidos alerta. A vegetação é densa, mas você consegue notar algumas flores místicas que brilham suavemente sob a luz da lua. Ao se aproximar, percebe que elas têm um aroma doce e envolvente, e podem ter propriedades mágicas valiosas. Enquanto você examina as flores, ouve um leve roçar de folhas atrás de você.\n\nAntes que você possa se virar, uma figura encapuzada emerge das sombras. É um elfo, com olhos penetrantes e uma expressão de curiosidade. Ele segura um arco e uma flecha, mas não parece hostil. \"Você não deveria estar aqui, humano\", ele diz, sua voz suave, mas firme. \"A Floresta Sombria guarda segredos que não são para os fracos.\"\n\nVocê tem a oportunidade de responder ou agir:\n\n1. Tentar convencer o elfo a ajudá-lo em sua jornada.\n2. Perguntar sobre as flores e suas propriedades mágicas.\n3. Preparar um feitiço de proteção em caso de ataque.\n\nEscolha sua ação:",
     "createdAt": 1767116897643,
     "lastChoices": [
       "Continuar explorando",
@@ -74,6 +82,8 @@
       "hp": 30,
       "maxHp": 30,
       "level": 2
-    }
+    },
+    "paused": true,
+    "pausedAt": 1767122297435
   }
 }
