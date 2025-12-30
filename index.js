@@ -30,6 +30,8 @@ const client = new Client({
 // ===============================
 const { psychologistReply } = require("./utils/aiPsychologist");
 const { generateEmotionalSummary } = require("./utils/emotionalSummary");
+const { detectToxicity } = require("./utils/toxicityDetector");
+const { filterContent } = require("./utils/contentFilter");
 
 // ===============================
 // ⚙️ CONFIG (PAINEL)
@@ -189,6 +191,68 @@ client.on("messageCreate", async (message) => {
         
         spamTracker.set(key, []);
         return;
+      }
+    }
+  }
+  
+  // IA: Detector de Toxicidade
+  if (guildConfig.toxicityDetector) {
+    const member = message.member;
+    if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
+      try {
+        const result = await detectToxicity(message.content);
+        
+        if (result.toxic && result.score >= 60) {
+          await message.delete();
+          
+          const severity = result.score >= 80 ? "alta" : "média";
+          const warn = await message.channel.send(
+            `⚠️ ${message.author}, sua mensagem foi removida por conteúdo tóxico (${severity}).`
+          );
+          setTimeout(() => warn.delete().catch(() => {}), 5000);
+          
+          await sendModLog(message.guild, guildConfig,
+            `🧠 **Toxicidade IA** | ${message.author.tag} (Score: ${result.score}%)\n` +
+            `📁 Categorias: ${result.categories.join(", ") || "N/A"}\n` +
+            `💬 Canal: <#${message.channel.id}>`
+          );
+          return;
+        }
+      } catch (e) {
+        console.error("Erro toxicidade:", e);
+      }
+    }
+  }
+  
+  // IA: Filtro de Conteúdo
+  if (guildConfig.contentFilter) {
+    const member = message.member;
+    if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
+      try {
+        const result = await filterContent(message.content);
+        
+        if (result.flagged && result.severity !== "baixa") {
+          await message.delete();
+          
+          const warn = await message.channel.send(
+            `⚠️ ${message.author}, sua mensagem contém conteúdo inapropriado e foi removida.`
+          );
+          setTimeout(() => warn.delete().catch(() => {}), 5000);
+          
+          const flaggedCategories = Object.entries(result.categories)
+            .filter(([_, v]) => v)
+            .map(([k, _]) => k);
+          
+          await sendModLog(message.guild, guildConfig,
+            `🔞 **Filtro de Conteúdo IA** | ${message.author.tag}\n` +
+            `📁 Categorias: ${flaggedCategories.join(", ")}\n` +
+            `⚠️ Severidade: ${result.severity}\n` +
+            `💬 Canal: <#${message.channel.id}>`
+          );
+          return;
+        }
+      } catch (e) {
+        console.error("Erro filtro:", e);
       }
     }
   }

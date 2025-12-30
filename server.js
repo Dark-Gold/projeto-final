@@ -269,6 +269,7 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
       atendimentoAtivo, autoCloseTime, logChannel,
       welcomeAtivo, welcomeChannel, welcomeMessage, goodbyeAtivo, goodbyeMessage,
       antiLink, antiInvite, antiSpam, spamLimit, antiCaps, antiBadWords, modLogChannel,
+      toxicityDetector, contentFilter,
       modAction, warnLimit, muteTime, muteRole,
       logJoin, logDelete, logEdit, logChannelGeneral,
       immuneRole, modRole, ignoredChannel,
@@ -305,6 +306,10 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     if (typeof antiCaps === 'boolean') config[guildId].antiCaps = antiCaps;
     if (typeof antiBadWords === 'boolean') config[guildId].antiBadWords = antiBadWords;
     if (typeof modLogChannel === 'string') config[guildId].modLogChannel = modLogChannel;
+    
+    // Moderação com IA
+    if (typeof toxicityDetector === 'boolean') config[guildId].toxicityDetector = toxicityDetector;
+    if (typeof contentFilter === 'boolean') config[guildId].contentFilter = contentFilter;
     
     // Punições automáticas
     if (typeof modAction === 'string') config[guildId].modAction = modAction;
@@ -1456,6 +1461,33 @@ function getDashboardHTML(user, token) {
                                 
                                 <div class="config-card">
                                     <div class="config-card-title">
+                                        <span class="config-card-icon">&#129302;</span>
+                                        Moderação com IA
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Detector de Toxicidade</div>
+                                            <div class="config-hint">IA analisa mensagens tóxicas</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="toxicity-\${server.id}" \${cfg.toxicityDetector ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Filtro de Conteúdo</div>
+                                            <div class="config-hint">IA detecta conteúdo inapropriado</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="contentfilter-\${server.id}" \${cfg.contentFilter ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
                                         <span class="config-card-icon">&#9888;</span>
                                         Punições Automáticas
                                     </div>
@@ -1931,6 +1963,8 @@ function getDashboardHTML(user, token) {
                     antiCaps: document.getElementById('anticaps-' + guildId).checked,
                     antiBadWords: document.getElementById('badwords-' + guildId).checked,
                     modLogChannel: document.getElementById('modlog-' + guildId).value || '',
+                    toxicityDetector: document.getElementById('toxicity-' + guildId).checked,
+                    contentFilter: document.getElementById('contentfilter-' + guildId).checked,
                     modAction: document.getElementById('modaction-' + guildId).value || 'warn',
                     warnLimit: parseInt(document.getElementById('warnlimit-' + guildId).value) || 3,
                     muteTime: parseInt(document.getElementById('mutetime-' + guildId).value) || 10,
