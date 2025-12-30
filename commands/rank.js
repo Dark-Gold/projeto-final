@@ -1,6 +1,25 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 const fs = require("fs");
 
+function loadProfiles() {
+  try {
+    if (fs.existsSync("./profiles.json")) {
+      return JSON.parse(fs.readFileSync("./profiles.json", "utf8"));
+    }
+  } catch (e) {}
+  return {};
+}
+
+const bannerImages = {
+  gradient1: "https://i.imgur.com/3QZ6J4m.png",
+  gradient2: "https://i.imgur.com/7X8Y9Zw.png", 
+  gradient3: "https://i.imgur.com/KL5M2N3.png",
+  gradient4: "https://i.imgur.com/PQ7R8S9.png",
+  gradient5: "https://i.imgur.com/TU0V1W2.png",
+  gradient6: "https://i.imgur.com/XY3Z4A5.png",
+  default: "https://cdn.discordapp.com/attachments/1023357445810171967/1449236304771547338/ChatGPT_Image_13_de_dez._de_2025_00_07_09.png?ex=6942c73c&is=694175bc&hm=cfa0f68d4c4c2993a66a3d4c95ada68328db303e604a804b428fec3a19344977"
+};
+
 //TÍTULOS POR NÍVEL (OPÇÃO 2)
 const titles = [
   { level: 1, name: "<:TitlesImage1:1449875218645389456> Iniciante" },
@@ -45,6 +64,14 @@ if (!db[guildId] || !db[guildId][userId]) {
 
 const user = db[guildId][userId];
 
+      // 🎨 Carregar personalização do usuário
+      const profiles = loadProfiles();
+      const profile = profiles[userId] || {};
+      const profileColor = profile.color || "#1E88E5";
+      const profileBio = profile.bio || "";
+      const profileBanner = profile.banner || "default";
+      const bannerUrl = bannerImages[profileBanner] || bannerImages.default;
+
       // 🔢 cálculos
       const needed = user.level * 100 + 50;
       const remaining = needed - user.xp;
@@ -62,15 +89,19 @@ const user = db[guildId][userId];
       // 🏅 título
       const title = getTitleByLevel(user.level);
 
+      // 📝 Bio do usuário
+      const bioText = profileBio ? `*"${profileBio}"*\n\n` : "";
+
      const embed = new EmbedBuilder()
   .setTitle(`<:emoji_35:1455382028769038521> Rank de ${user.username}`)
-  .setColor("#1E88E5")
+  .setColor(profileColor)
 
   // ✅ FOTO NO CANTO DIREITO (FUNCIONA)
   .setThumbnail(interaction.user.displayAvatarURL({ size: 256 }))
 
   .setDescription(
     `**${title}**\n\n` +
+    bioText +
     `<:Level_Perks:1449498426386681876> **Nível:** ${user.level}\n` +
     `<:Xp2:1449581323424632883> **XP:** ${user.xp} / ${needed}\n` +
     `⏭ **Faltam:** ${remaining} XP\n\n` +
@@ -78,7 +109,7 @@ const user = db[guildId][userId];
     `${bar} **${percent}%**\n\n` +
     `<:xp:1449536291317223434> **XP Total:** ${totalXP}`
   )
-  .setImage("https://cdn.discordapp.com/attachments/1023357445810171967/1449236304771547338/ChatGPT_Image_13_de_dez._de_2025_00_07_09.png?ex=6942c73c&is=694175bc&hm=cfa0f68d4c4c2993a66a3d4c95ada68328db303e604a804b428fec3a19344977")
+  .setImage(bannerUrl)
   .setFooter({
     text: "Sistema de níveis • Denoxis",
     iconURL: interaction.client.user.displayAvatarURL()
