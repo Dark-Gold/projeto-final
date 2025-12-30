@@ -659,7 +659,6 @@ function getDashboardHTML(user, token) {
             </div>
             
             <nav class="sidebar-nav">
-                <div class="nav-section">Navegação</div>
                 <div class="nav-item active" onclick="showPage('servers')">
                     <span class="nav-icon">&#127968;</span>
                     <span>Servidores</span>
@@ -668,8 +667,6 @@ function getDashboardHTML(user, token) {
                     <span class="nav-icon">&#127873;</span>
                     <span>Recompensa Diária</span>
                 </div>
-                
-                <div class="nav-section">Recursos</div>
                 <div class="nav-item" onclick="window.open('https://discord.gg/seu-servidor', '_blank')">
                     <span class="nav-icon">&#128172;</span>
                     <span>Suporte</span>
