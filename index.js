@@ -549,6 +549,23 @@ client.on("interactionCreate", async (interaction) => {
       }, 3000);
     }
 
+    // NAVEGAÇÃO DO RANKING TOP
+    if (interaction.isButton() && interaction.customId.startsWith("top_")) {
+      const parts = interaction.customId.split("_");
+      const action = parts[1];
+      const currentPage = parseInt(parts[2]);
+      
+      const newPage = action === "prev" ? currentPage - 1 : currentPage + 1;
+      
+      const topCommand = client.commands.get("top");
+      if (topCommand) {
+        interaction.options = {
+          getInteger: (name) => name === "pagina" ? newPage : null
+        };
+        await topCommand.execute(interaction);
+      }
+    }
+
   } catch (err) {
     console.error("Erro interaction:", err);
     if (!interaction.replied && !interaction.deferred) {
