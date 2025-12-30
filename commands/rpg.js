@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder, StringSelectMenuBuilder } = require("discord.js");
 const { startAdventure, continueAdventure, getSession, endSession, pauseSession, resumeSession, SCENARIOS, CLASSES } = require("../utils/rpgMaster");
 const { generateBattleImage } = require("../utils/battleCanvas");
+const { generateExplorationImage, cleanupOldExplorations } = require("../utils/explorationCanvas");
 const fs = require("fs");
 
 const CONFIG_FILE = "./config.json";
@@ -344,22 +345,43 @@ module.exports = {
       
       const char = session.character;
       
-      const embed = new EmbedBuilder()
-        .setTitle("🎮 Aventura Retomada!")
-        .setDescription(`**${char.name}** está pronto para continuar!`)
-        .addFields(
-          { name: "Status", value: `❤️ ${char.hp}/${char.maxHp} | ⭐ Nv.${char.level} | 💰 ${char.gold}` }
-        )
-        .setColor(0x10b981);
-      
-      const sceneEmbed = new EmbedBuilder()
-        .setDescription(session.currentScene || "Sua aventura continua...")
-        .setColor(0x3b82f6);
-      
-      const choices = session.lastChoices || ["Explorar", "Descansar", "Investigar"];
-      const components = createChoiceButtons(choices, userId);
-      
-      return interaction.reply({ embeds: [embed, sceneEmbed], components });
+      try {
+        const explorationImagePath = await generateExplorationImage(session);
+        cleanupOldExplorations(userId);
+        const attachment = new AttachmentBuilder(explorationImagePath, { name: "exploration.png" });
+        
+        const embed = new EmbedBuilder()
+          .setTitle(`${session.scenario.emoji} ${session.scenario.name}`)
+          .setDescription(`${char.class.emoji} **${char.name}** retoma sua jornada!`)
+          .addFields(
+            { name: "❤️ HP", value: `\`${char.hp}/${char.maxHp}\``, inline: true },
+            { name: "⭐ Nível", value: `\`${char.level}\``, inline: true },
+            { name: "💰 Ouro", value: `\`${char.gold}\``, inline: true }
+          )
+          .setImage("attachment://exploration.png")
+          .setColor(0x10b981);
+        
+        const sceneEmbed = new EmbedBuilder()
+          .setDescription(session.currentScene || "Sua aventura continua...")
+          .setColor(0x3b82f6);
+        
+        const choices = session.lastChoices || ["Explorar", "Descansar", "Investigar"];
+        const components = createChoiceButtons(choices, userId);
+        
+        return interaction.reply({ embeds: [embed, sceneEmbed], components, files: [attachment] });
+      } catch (err) {
+        console.error("Erro ao gerar exploração:", err);
+        const embed = new EmbedBuilder()
+          .setTitle("🎮 Aventura Retomada!")
+          .setDescription(`**${char.name}** está pronto para continuar!`)
+          .addFields({ name: "Status", value: `❤️ ${char.hp}/${char.maxHp} | ⭐ Nv.${char.level} | 💰 ${char.gold}` })
+          .setColor(0x10b981);
+        
+        const choices = session.lastChoices || ["Explorar", "Descansar", "Investigar"];
+        const components = createChoiceButtons(choices, userId);
+        
+        return interaction.reply({ embeds: [embed], components });
+      }
     }
 
     if (subcommand === "status") {
@@ -477,32 +499,6 @@ module.exports = {
       const charClass = CLASSES[pending.classe];
       const scenario = SCENARIOS[pending.cenario];
 
-      const headerEmbed = new EmbedBuilder()
-        .setTitle(`${scenario.emoji} Nova Aventura em ${scenario.name}`)
-        .setDescription(`*Uma jornada épica está prestes a começar...*`)
-        .setColor(0x8b5cf6)
-        .setThumbnail(interaction.user.displayAvatarURL());
-
-      const charEmbed = new EmbedBuilder()
-        .setTitle(`${charClass.emoji} ${pending.nome}`)
-        .setDescription(`**Classe:** ${charClass.name}\n**Especialidade:** ${charClass.bonus}`)
-        .addFields(
-          { name: "❤️ Vida", value: `\`${result.character.hp}/${result.character.maxHp}\``, inline: true },
-          { name: "⭐ Nível", value: `\`${result.character.level}\``, inline: true },
-          { name: "💰 Ouro", value: `\`${result.character.gold}\``, inline: true }
-        )
-        .setColor(0x10b981);
-
-      const sceneEmbed = new EmbedBuilder()
-        .setTitle("📜 Capítulo 1: O Início")
-        .setDescription(result.scene)
-        .setColor(0x3b82f6)
-        .setFooter({ text: "💡 Dica: Seu avatar aparecerá nas batalhas!" });
-
-      const components = result.choices && result.choices.length > 0 
-        ? createChoiceButtons(result.choices, userId)
-        : [];
-
       const updatedSession = getSession(userId);
       if (updatedSession) {
         updatedSession.lastChoices = result.choices;
@@ -511,7 +507,56 @@ module.exports = {
         fs.writeFileSync("./data/rpg_sessions.json", JSON.stringify(sessions, null, 2));
       }
 
-      return interaction.editReply({ embeds: [headerEmbed, charEmbed, sceneEmbed], components });
+      try {
+        const explorationImagePath = await generateExplorationImage(updatedSession || { scenario, userId, character: result.character });
+        cleanupOldExplorations(userId);
+        const attachment = new AttachmentBuilder(explorationImagePath, { name: "exploration.png" });
+
+        const mainEmbed = new EmbedBuilder()
+          .setTitle(`${scenario.emoji} ${scenario.name}`)
+          .setDescription(`${charClass.emoji} **${pending.nome}** inicia sua jornada!`)
+          .addFields(
+            { name: "❤️ Vida", value: `\`${result.character.hp}/${result.character.maxHp}\``, inline: true },
+            { name: "⭐ Nível", value: `\`${result.character.level}\``, inline: true },
+            { name: "💰 Ouro", value: `\`${result.character.gold}\``, inline: true }
+          )
+          .setImage("attachment://exploration.png")
+          .setColor(0x8b5cf6);
+
+        const sceneEmbed = new EmbedBuilder()
+          .setTitle("📜 Capítulo 1: O Início")
+          .setDescription(result.scene)
+          .setColor(0x3b82f6);
+
+        const components = result.choices && result.choices.length > 0 
+          ? createChoiceButtons(result.choices, userId)
+          : [];
+
+        return interaction.editReply({ embeds: [mainEmbed, sceneEmbed], components, files: [attachment] });
+      } catch (err) {
+        console.error("Erro ao gerar exploração inicial:", err);
+        
+        const charEmbed = new EmbedBuilder()
+          .setTitle(`${charClass.emoji} ${pending.nome}`)
+          .setDescription(`**Classe:** ${charClass.name}\n**Especialidade:** ${charClass.bonus}`)
+          .addFields(
+            { name: "❤️ Vida", value: `\`${result.character.hp}/${result.character.maxHp}\``, inline: true },
+            { name: "⭐ Nível", value: `\`${result.character.level}\``, inline: true },
+            { name: "💰 Ouro", value: `\`${result.character.gold}\``, inline: true }
+          )
+          .setColor(0x10b981);
+
+        const sceneEmbed = new EmbedBuilder()
+          .setTitle("📜 Capítulo 1: O Início")
+          .setDescription(result.scene)
+          .setColor(0x3b82f6);
+
+        const components = result.choices && result.choices.length > 0 
+          ? createChoiceButtons(result.choices, userId)
+          : [];
+
+        return interaction.editReply({ embeds: [charEmbed, sceneEmbed], components });
+      }
     }
 
     if (customId.startsWith("rpg_cancel_create_")) {
@@ -662,25 +707,6 @@ module.exports = {
         }
       }
 
-      const statsEmbed = new EmbedBuilder()
-        .setTitle(`${session.scenario.emoji} ${session.scenario.name}`)
-        .setDescription(`${char.class.emoji} **${char.name}** - ${char.class.name}`)
-        .addFields(
-          { name: "❤️ HP", value: createHpBar(char.hp, char.maxHp, 6) + ` \`${char.hp}/${char.maxHp}\``, inline: true },
-          { name: "⭐ Nv.${char.level}", value: `✨ ${char.xp}/${char.level * 100} XP`, inline: true },
-          { name: "💰 Ouro", value: `\`${char.gold}\``, inline: true }
-        )
-        .setColor(char.hp < char.maxHp * 0.3 ? 0xef4444 : 0x10b981);
-
-      const sceneEmbed = new EmbedBuilder()
-        .setDescription(result.scene)
-        .setColor(0x3b82f6)
-        .setFooter({ text: "🎮 Escolha sua próxima ação!" });
-
-      const components = result.choices && result.choices.length > 0 
-        ? createChoiceButtons(result.choices, userId)
-        : [];
-
       const updatedSession = getSession(userId);
       if (updatedSession) {
         updatedSession.lastChoices = result.choices;
@@ -689,7 +715,54 @@ module.exports = {
         fs.writeFileSync("./data/rpg_sessions.json", JSON.stringify(sessions, null, 2));
       }
 
-      return interaction.editReply({ embeds: [statsEmbed, sceneEmbed], components, files: [] });
+      try {
+        const explorationImagePath = await generateExplorationImage(updatedSession || session);
+        cleanupOldExplorations(userId);
+        const attachment = new AttachmentBuilder(explorationImagePath, { name: "exploration.png" });
+
+        const statsEmbed = new EmbedBuilder()
+          .setTitle(`${session.scenario.emoji} ${session.scenario.name}`)
+          .setDescription(`${char.class.emoji} **${char.name}** - ${char.class.name}`)
+          .addFields(
+            { name: "❤️ HP", value: createHpBar(char.hp, char.maxHp, 6) + ` \`${char.hp}/${char.maxHp}\``, inline: true },
+            { name: `⭐ Nv.${char.level}`, value: `✨ ${char.xp}/${char.level * 100} XP`, inline: true },
+            { name: "💰 Ouro", value: `\`${char.gold}\``, inline: true }
+          )
+          .setImage("attachment://exploration.png")
+          .setColor(char.hp < char.maxHp * 0.3 ? 0xef4444 : 0x10b981);
+
+        const sceneEmbed = new EmbedBuilder()
+          .setDescription(result.scene)
+          .setColor(0x3b82f6);
+
+        const components = result.choices && result.choices.length > 0 
+          ? createChoiceButtons(result.choices, userId)
+          : [];
+
+        return interaction.editReply({ embeds: [statsEmbed, sceneEmbed], components, files: [attachment] });
+      } catch (err) {
+        console.error("Erro ao gerar exploração:", err);
+
+        const statsEmbed = new EmbedBuilder()
+          .setTitle(`${session.scenario.emoji} ${session.scenario.name}`)
+          .setDescription(`${char.class.emoji} **${char.name}** - ${char.class.name}`)
+          .addFields(
+            { name: "❤️ HP", value: createHpBar(char.hp, char.maxHp, 6) + ` \`${char.hp}/${char.maxHp}\``, inline: true },
+            { name: `⭐ Nv.${char.level}`, value: `✨ ${char.xp}/${char.level * 100} XP`, inline: true },
+            { name: "💰 Ouro", value: `\`${char.gold}\``, inline: true }
+          )
+          .setColor(char.hp < char.maxHp * 0.3 ? 0xef4444 : 0x10b981);
+
+        const sceneEmbed = new EmbedBuilder()
+          .setDescription(result.scene)
+          .setColor(0x3b82f6);
+
+        const components = result.choices && result.choices.length > 0 
+          ? createChoiceButtons(result.choices, userId)
+          : [];
+
+        return interaction.editReply({ embeds: [statsEmbed, sceneEmbed], components, files: [] });
+      }
     }
   },
 

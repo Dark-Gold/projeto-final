@@ -2,7 +2,7 @@
   "919449152402886696": {
     "userId": "919449152402886696",
     "character": {
-      "name": "samzin",
+      "name": "sam",
       "class": {
         "name": "Mago",
         "emoji": "🔮",
@@ -11,7 +11,7 @@
       "hp": 100,
       "maxHp": 100,
       "level": 1,
-      "xp": 0,
+      "xp": 10,
       "gold": 50,
       "inventory": [
         "Poção de Cura",
@@ -20,9 +20,9 @@
       "skills": [],
       "appearance": {
         "gender": "masculino",
-        "skinColor": "claro",
-        "hairColor": "loiro",
-        "hairStyle": "curto",
+        "skinColor": "medio",
+        "hairColor": "preto",
+        "hairStyle": "rabo",
         "eyeColor": "castanho"
       }
     },
@@ -34,32 +34,28 @@
     },
     "history": [
       {
+        "role": "user",
+        "content": "Explorar a aldeia"
+      },
+      {
         "role": "assistant",
-        "content": "Você se encontra na pequena aldeia de Eldergrove, uma charmosa e tranquila vila cercada por densas florestas e montanhas imponentes. O sol da manhã filtra-se através das folhas das árvores, criando um padrão de luz e sombra que dança no chão. O aroma fresco do mato e da umidade da terra enche o ar. A aldeia é habitada por distintas raças; elfos com suas orelhas pontudas e cabelos vibrantes, anões robustos que discutem em tavernas sobre os últimos feitos de bravura, e humanos que trabalham na lavoura. É aqui que você, Samzin, um jovem mago, decidiu iniciar sua jornada em busca de conhecimento e poder.\n\nEnquanto você caminha pelas ruas de pedras, nota que algo está errado. O alvoroço nas tavernas diminuiu e os moradores murmuram entre si com preocupação. Um velho anão, de longas barbas brancas e olhos cansados, se aproxima de você, segurando um graveto como uma bengala. \"Jovem mago!\" ele exclama, \"Uma sombra se abateu sobre a nossa aldeia. Uma criatura das trevas tem atacado os rebanhos e assombrado os nossos campos. Precisamos de alguém corajoso que enfrente essa ameaça. Você se atreve a nos ajudar?\" A responsabilidade pesa sobre seus ombros, mas a busca por aventura e conhecimento pulsa dentro de você.\n\nVocê aceita a missão do anão, e ele lhe dá direções para a Floresta Sombria, onde a criatura foi avistada pela última vez. \"Lembre-se, jovem! A magia é tanto uma bênção quanto uma maldição. Tenha cuidado!\". Com seu coração acelerado e sua varinha em punho, você se prepara para entrar na floresta, sentindo a magia vibrar ao seu redor e a expectativa de um confronto se aproximar."
+        "content": "Você explora a aldeia e encontra alguns aldeões preocupados, que falam sobre o dragão. Um mercador oferece itens mágicos em troca de ouro, e uma jovem elfa menciona uma antiga lenda sobre um artefato que pode ajudar contra o dragão. A atmosfera está tensa, mas há esperança entre os moradores."
       },
       {
         "role": "user",
-        "content": "Ir diretamente para a Floresta Sombria"
+        "content": "Procurar mais informações sobre o dragão"
       },
       {
         "role": "assistant",
-        "content": "Determinado a enfrentar o desafio e provar seu valor como mago, você segue diretamente para a Floresta Sombria. A entrada da floresta é marcada por árvores altas e densas que parecem sussurrar segredos ancestrais. A luz do sol mal consegue penetrar o dossel acima, criando um ambiente sombrio e intrigante. Cada passo que você dá é acompanhado pelo som de folhas secas se quebrando sob seus pés, e uma sensação de expectativa começa a tomar conta de você. A atmosfera é densa, como se a própria floresta estivesse aguardando algo.\n\nÀ medida que avança, você percebe que as árvores parecem se fechar ao seu redor, criando um caminho estreito e claustrofóbico. O canto dos pássaros foi substituído por um silêncio inquietante. De repente, um rosnado profundo ecoa entre as árvores, fazendo seu coração disparar. Uma sombra se move rapidamente entre os troncos. Você se prepara para o que pode ser um encontro aterrorizante. Uma criatura aparece, revelando-se como um lobo espectral, com olhos brilhantes e um corpo envolto em uma névoa sombria. Ele parece faminto e pronto para atacar."
+        "content": "Você se aproxima do ancião e pergunta sobre o dragão. Ele conta que a criatura é conhecida como Drakonis, um dragão de fogo que aterroriza a região há meses, roubando gado e destruindo colheitas. O ancião também menciona uma antiga ferida na montanha que pode ser a entrada da caverna onde o dragão se esconde."
       },
       {
         "role": "user",
-        "content": "Fugir e procurar um lugar seguro para se esconder."
+        "content": "Voltar"
       },
       {
         "role": "assistant",
-        "content": "Num impulso instintivo, você decide que a prudência deve prevalecer. Com o lobo espectral avançando, seus instintos de sobrevivência tomam conta e você dá meia-volta, correndo rapidamente entre as árvores. O som dos galhos se quebrando e do seu coração acelerado ecoa em seus ouvidos enquanto você se distancia da criatura. A névoa que a envolve torna-se um pano de fundo sinuoso que tenta confundi-lo, mas você mantém o foco na fuga.\n\nApós alguns momentos de corrida frenética, você se depara com uma pequena caverna oculta por arbustos densos. Sem hesitar, você se espreme para dentro, sentindo a umidade e a escuridão ao seu redor. O espaço é pequeno e acolhedor, mas você se sente seguro, pelo menos temporariamente. Enquanto a respiração vai se acalmando, você escuta o lobo rugir e, em seguida, a pressão de seus passos se afastando. Parece que a criatura perdeu seu alvo, mas a tensão ainda paira no ar. Você se encontra agora em um lugar seguro, mas precisará decidir sobre seus próximos passos.\n\n1. Usar a Poção de Cura para recuperar energia e se preparar para o próximo encontro.\n2. Esperar na caverna por um tempo e observar se o lobo se afasta completamente.\n3. Sair da caverna e tentar encontrar outra rota pela floresta, evitando o lobo.\n\nEscolha sua ação:"
-      },
-      {
-        "role": "user",
-        "content": "Descansar"
-      },
-      {
-        "role": "assistant",
-        "content": "Você decide que a melhor estratégia é descansar na segurança da caverna, permitindo que seu corpo e mente se recuperem do susto e da adrenalina da fuga. A escuridão envolvente traz uma sensação de calma, e você se sente protegido contra os perigos externos. Enquanto repousa, você usa esse tempo para refletir sobre suas habilidades mágicas e as possibilidades que elas oferecem. O som suave da água gotejando nas paredes da caverna e o eco distante da floresta criam uma sinfonia tranquilizadora, ajudando a dissipar o medo que ainda paira em sua mente.\n\nCom o passar do tempo, você sente sua energia sendo renovada. A poção de cura que você carrega parece cada vez mais tentadora, mas você decide que, por enquanto, não é necessário utilizá-la. À medida que os minutos se transformam em uma hora, o silêncio ao seu redor se torna mais profundo, e você começa a ouvir sussurros suaves vindos do exterior. Com um último suspiro de alívio, você decide que é hora de se aventurar novamente. Ao sair da caverna, seus sentidos estão aguçados e prontos para o que vier a seguir.\n\nAgora, você deve decidir seu próximo movimento:\n\n1. Sair da caverna e continuar em direção ao coração da Floresta Sombria, preparado para encontrar o lobo novamente.\n2. Explorar a área ao redor da caverna em busca de recursos ou pistas sobre a criatura.\n3. Usar um feitiço de proteção antes de entrar na floresta, para garantir sua segurança contra possíveis ataques.\n\nEscolha sua ação:"
+        "content": "Você decide voltar para a entrada da aldeia, sentindo o olhar apreensivo dos aldeões em suas costas. Ao chegar, o mercador o cumprimenta, lembrando que ele ainda tem itens mágicos que podem ser úteis. Você sente que a hora de enfrentar Drakonis está se aproximando."
       },
       {
         "role": "user",
@@ -67,7 +63,7 @@
       },
       {
         "role": "assistant",
-        "content": "Você decide explorar a área ao redor da caverna, movendo-se com cautela e mantendo os sentidos alerta. A vegetação é densa, mas você consegue notar algumas flores místicas que brilham suavemente sob a luz da lua. Ao se aproximar, percebe que elas têm um aroma doce e envolvente, e podem ter propriedades mágicas valiosas. Enquanto você examina as flores, ouve um leve roçar de folhas atrás de você.\n\nAntes que você possa se virar, uma figura encapuzada emerge das sombras. É um elfo, com olhos penetrantes e uma expressão de curiosidade. Ele segura um arco e uma flecha, mas não parece hostil. \"Você não deveria estar aqui, humano\", ele diz, sua voz suave, mas firme. \"A Floresta Sombria guarda segredos que não são para os fracos.\"\n\nVocê tem a oportunidade de responder ou agir:\n\n1. Tentar convencer o elfo a ajudá-lo em sua jornada.\n2. Perguntar sobre as flores e suas propriedades mágicas.\n3. Preparar um feitiço de proteção em caso de ataque.\n\nEscolha sua ação:"
+        "content": "Você avança pela aldeia, observando as casas simples e as pessoas que trabalham nos campos. Em uma esquina, você encontra uma taverna onde um bardo canta sobre os feitos de heróis passados. Dentro, há alguns aventureiros conversando sobre rumores de tesouros escondidos nas montanhas."
       },
       {
         "role": "user",
@@ -75,7 +71,7 @@
       },
       {
         "role": "assistant",
-        "content": "Você ignora a figura do elfo por enquanto e decide continuar sua exploração pela área ao redor da caverna. Suas pernas se movem com agilidade, e você se afasta da presença ameaçadora do elfo, observando o chão coberto de folhas e raízes. Enquanto avança, encontra uma pequena fonte de água cristalina, onde a luz da lua reflete nas superfícies, criando um espetáculo mágico.\n\nÀ beira da fonte, você percebe um brilho intenso abaixo da água. Ao se aproximar, descobre uma pedra preciosa, provavelmente um safira, que parece pulsar com uma energia arcana. Essa descoberta pode ser crucial para sua jornada e talvez até ajude em suas magias. Contudo, ao estender a mão para pegá-la, você nota que o elfo está se aproximando novamente, agora mais curioso que hostil.\n\nCom a pedra nas mãos, você deve decidir seu próximo passo:\n\n1. Tentar negociar a pedra preciosa com o elfo.\n2. Colocar a pedra na mochila e continuar explorando.\n3. Usar um feitiço para investigar a energia da pedra.\n\nEscolha sua ação:"
+        "content": "Enquanto você continua a explorar, percebe uma trilha que leva a uma floresta densa próxima. O som de um riacho e o canto dos pássaros criam uma atmosfera tranquila, mas você sente que pode haver perigos à espreita. Ao se aprofundar, uma sombra se move entre as árvores, atraindo sua atenção."
       },
       {
         "role": "user",
@@ -83,7 +79,7 @@
       },
       {
         "role": "assistant",
-        "content": "Você decide ignorar a presença do elfo e continuar sua exploração ao redor da fonte. A curiosidade o guia e você se afasta da água, adentrando mais na floresta. As árvores são altas e imponentes, e a vegetação é vibrante, mas o ambiente se torna mais escuro e denso.\n\nConforme avança, você encontra vestígios de uma antiga construção em ruínas, coberta por musgos e trepadeiras. Estrondos distantes ecoam, indicando que algo grande se movimenta nas proximidades. As ruínas podem conter segredos perdidos ou tesouros, mas a sensação de estar sendo observado aumenta.\n\nVocê deve agora decidir como proceder:\n\n1. Explorar as ruínas em busca de tesouros.\n2. Voltar para a fonte e conversar com o elfo.\n3. Preparar um feitiço de invisibilidade para investigar sem ser notado.\n\nEscolha sua ação:"
+        "content": "Você avança cuidadosamente pela floresta, mantendo os olhos abertos para qualquer sinal de movimento. A sombra se revela como um grupo de goblins, que parecem estar organizando um acampamento. Eles não perceberam sua presença, mas a tensão no ar é palpável."
       },
       {
         "role": "user",
@@ -91,7 +87,7 @@
       },
       {
         "role": "assistant",
-        "content": "Você avança em direção às ruínas, sentindo a excitação da descoberta. As pedras estão desgastadas pelo tempo, mas símbolos arcanos ainda são visíveis nas paredes. Ao entrar, você nota um altar no centro, coberto de poeira e teias de aranha, e um brilho suave em uma das paredes atrai sua atenção.\n\nEnquanto você examina o altar, uma sombra se move rapidamente entre as colunas. De repente, um goblin aparece, brandindo uma pequena faca e gritando. \"O que você está fazendo aqui, mago?\" ele desafia, preparando-se para atacar.\n\nVocê está em combate! \n\n1. Lançar um feitiço de fogo.\n2. Usar magia de atordoamento.\n3. Tentar negociar com o goblin.\n\nEscolha sua ação:"
+        "content": "Você decide se mover silenciosamente, contornando o acampamento dos goblins. Ao chegar a uma clareira, avista um antigo altar coberto de musgo, com símbolos arcanos esculpidos na pedra. A energia mágica parece pulsar ao seu redor, sugerindo que o altar pode conter segredos poderosos."
       },
       {
         "role": "user",
@@ -99,7 +95,7 @@
       },
       {
         "role": "assistant",
-        "content": "Você ignora o goblin e decide continuar explorando as ruínas, focando nos mistérios que elas possam esconder. Enquanto avança, você descobre um corredor estreito que leva a uma sala secreta. A sala está repleta de artefatos antigos, livros empoeirados e um globo luminoso flutuando no centro.\n\nO globo emite uma luz suave e parece pulsar com um poder mágico. Você sente a energia arcana ao seu redor, sugerindo que este pode ser um local de grande importância. Contudo, o goblin, furioso por você ignorá-lo, se aproxima novamente, pronto para o combate.\n\nVocê está em combate!\n\n1. Lançar um feitiço de gelo.\n2. Usar um feitiço de proteção.\n3. Tentar desviar e fugir para a sala secreta.\n\nEscolha sua ação:"
+        "content": "Enquanto você examina o altar, percebe que os símbolos começam a brilhar suavemente. De repente, uma energia mágica irrompe, e uma criatura etérea surge do altar, desafiando você. Ela parece guardiã do local e está pronta para testar suas habilidades mágicas."
       },
       {
         "role": "user",
@@ -107,22 +103,24 @@
       },
       {
         "role": "assistant",
-        "content": "Você decide ignorar o goblin mais uma vez e avança em direção à sala secreta. O globo flutuante emite uma luz cada vez mais intensa, e ao se aproximar, você percebe que ele contém um mapa mágico. O mapa revela a localização de um antigo templo, onde se diz que um poderoso artefato está escondido.\n\nEnquanto você examina o globo, o goblin, em um acesso de fúria, tenta atacá-lo, mas erra o golpe. O globo brilha ainda mais intensamente, sugerindo que ele pode estar reagindo à presença de magia.\n\nVocê deve decidir sua próxima ação:\n\n1. Tentar interagir com o globo.\n2. Lançar um feitiço contra o goblin.\n3. Fugir da sala e buscar uma saída.\n\nEscolha sua ação:"
+        "content": "Você ignora a criatura etérea e decide explorar mais a fundo a clareira. Ao seu redor, você encontra uma pequena caverna parcialmente oculta por arbustos. O som de água corrente ecoa de dentro, e uma luz suave brilha em seu interior, atraindo sua curiosidade. É um local misterioso que pode esconder tesouros ou perigos."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Ao se aproximar da entrada da caverna, você sente uma leve brisa mágica e o aroma de ervas. Dentro, a luz suave revela um lago subterrâneo, com uma pedra brilhante no fundo. Você percebe que a superfície da água reflete imagens de eventos passados e futuros, sugerindo que pode haver conhecimento oculto à sua espera."
       }
     ],
-    "currentScene": "Você decide ignorar o goblin mais uma vez e avança em direção à sala secreta. O globo flutuante emite uma luz cada vez mais intensa, e ao se aproximar, você percebe que ele contém um mapa mágico. O mapa revela a localização de um antigo templo, onde se diz que um poderoso artefato está escondido.\n\nEnquanto você examina o globo, o goblin, em um acesso de fúria, tenta atacá-lo, mas erra o golpe. O globo brilha ainda mais intensamente, sugerindo que ele pode estar reagindo à presença de magia.\n\nVocê deve decidir sua próxima ação:\n\n1. Tentar interagir com o globo.\n2. Lançar um feitiço contra o goblin.\n3. Fugir da sala e buscar uma saída.\n\nEscolha sua ação:",
-    "createdAt": 1767116897643,
+    "currentScene": "Ao se aproximar da entrada da caverna, você sente uma leve brisa mágica e o aroma de ervas. Dentro, a luz suave revela um lago subterrâneo, com uma pedra brilhante no fundo. Você percebe que a superfície da água reflete imagens de eventos passados e futuros, sugerindo que pode haver conhecimento oculto à sua espera.",
+    "createdAt": 1767123986681,
     "lastChoices": [
       "Continuar explorando",
       "Descansar",
       "Voltar"
     ],
-    "currentEnemy": {
-      "name": "Lobo Espectral",
-      "hp": 30,
-      "maxHp": 30,
-      "level": 2
-    },
-    "paused": false
+    "currentEnemy": null
   }
 }
