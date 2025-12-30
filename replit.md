@@ -37,17 +37,18 @@ Preferred communication style: Simple, everyday language.
 
 ### Web Dashboard
 - **Express.js v5** server with Discord OAuth2 authentication
-- Session management via `express-session`
-- Modern Loritta-inspired design with sidebar navigation
+- Session persistence via localStorage (auto-restore on page refresh)
+- Modern Loritta-inspired design with purple/blue gradient theme
 - Dashboard pages:
   - **Servidores** - Server configuration management
   - **Recompensa Diária** - Daily Noxis claim (exclusive to dashboard)
 - Per-server configuration categories:
-  - **Atendimento Emocional** - Ticket system settings
-  - **Boas-vindas** - Welcome/goodbye messages
-  - **Moderação** - Anti-link, anti-spam, mod logs
-  - **Economia** - Toggle Noxis economy
-  - **XP e Níveis** - Level up channel, XP per message
+  - **Atendimento Emocional** - Ticket system settings, auto-close time, log channel, custom ticket message
+  - **Boas-vindas e Despedida** - Welcome/goodbye messages with variables ({user}, {username}, {server}, {memberCount})
+  - **Moderação** - Anti-link, anti-spam (configurable limit), anti-palavrões, mod logs
+  - **Auto-Role** - Automatic role assignment on member join
+  - **Economia** - Toggle, work min/max values, work cooldown, rob success chance
+  - **XP e Níveis** - Level up channel, XP per message, XP multiplier, level notifications, custom level up message
 
 ### Economy & Leveling
 - Virtual currency (Noxis) system with commands: balance, work, pay, rob
