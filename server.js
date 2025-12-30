@@ -268,25 +268,51 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     const { 
       atendimentoAtivo, autoCloseTime, logChannel,
       welcomeAtivo, welcomeChannel, welcomeMessage, goodbyeAtivo, goodbyeMessage,
-      antiLink, antiSpam, modLogChannel,
-      economiaAtiva, xpAtivo, levelUpChannel, xpBase
+      antiLink, antiSpam, spamLimit, antiBadWords, modLogChannel,
+      autoRoleAtivo, autoRoleId,
+      economiaAtiva, workMin, workMax, workCooldown, robChance,
+      xpAtivo, levelUpChannel, xpBase, xpMultiplier, levelNotify,
+      levelUpMessage, ticketOpenMessage
     } = req.body;
     
+    // Atendimento Emocional
     if (typeof atendimentoAtivo === 'boolean') config[guildId].atendimentoAtivo = atendimentoAtivo;
     if (typeof autoCloseTime === 'number' && autoCloseTime >= 1 && autoCloseTime <= 60) config[guildId].autoCloseTime = autoCloseTime;
     if (typeof logChannel === 'string') config[guildId].logChannel = logChannel;
+    if (typeof ticketOpenMessage === 'string') config[guildId].ticketOpenMessage = ticketOpenMessage;
+    
+    // Boas-vindas e Despedida
     if (typeof welcomeAtivo === 'boolean') config[guildId].welcomeAtivo = welcomeAtivo;
     if (typeof welcomeChannel === 'string') config[guildId].welcomeChannel = welcomeChannel;
     if (typeof welcomeMessage === 'string') config[guildId].welcomeMessage = welcomeMessage;
     if (typeof goodbyeAtivo === 'boolean') config[guildId].goodbyeAtivo = goodbyeAtivo;
     if (typeof goodbyeMessage === 'string') config[guildId].goodbyeMessage = goodbyeMessage;
+    
+    // Moderação
     if (typeof antiLink === 'boolean') config[guildId].antiLink = antiLink;
     if (typeof antiSpam === 'boolean') config[guildId].antiSpam = antiSpam;
+    if (typeof spamLimit === 'number' && spamLimit >= 3 && spamLimit <= 15) config[guildId].spamLimit = spamLimit;
+    if (typeof antiBadWords === 'boolean') config[guildId].antiBadWords = antiBadWords;
     if (typeof modLogChannel === 'string') config[guildId].modLogChannel = modLogChannel;
+    
+    // Auto-Role
+    if (typeof autoRoleAtivo === 'boolean') config[guildId].autoRoleAtivo = autoRoleAtivo;
+    if (typeof autoRoleId === 'string') config[guildId].autoRoleId = autoRoleId;
+    
+    // Economia
     if (typeof economiaAtiva === 'boolean') config[guildId].economiaAtiva = economiaAtiva;
+    if (typeof workMin === 'number' && workMin >= 10 && workMin <= 500) config[guildId].workMin = workMin;
+    if (typeof workMax === 'number' && workMax >= 50 && workMax <= 1000) config[guildId].workMax = workMax;
+    if (typeof workCooldown === 'number' && workCooldown >= 1 && workCooldown <= 120) config[guildId].workCooldown = workCooldown;
+    if (typeof robChance === 'number' && robChance >= 10 && robChance <= 80) config[guildId].robChance = robChance;
+    
+    // XP e Níveis
     if (typeof xpAtivo === 'boolean') config[guildId].xpAtivo = xpAtivo;
     if (typeof levelUpChannel === 'string') config[guildId].levelUpChannel = levelUpChannel;
     if (typeof xpBase === 'number' && xpBase >= 1 && xpBase <= 100) config[guildId].xpBase = xpBase;
+    if (typeof xpMultiplier === 'number' && xpMultiplier >= 0.5 && xpMultiplier <= 5) config[guildId].xpMultiplier = xpMultiplier;
+    if (typeof levelNotify === 'boolean') config[guildId].levelNotify = levelNotify;
+    if (typeof levelUpMessage === 'string') config[guildId].levelUpMessage = levelUpMessage;
     
     saveConfig(config);
     res.json({ success: true, config: config[guildId] });
@@ -881,10 +907,51 @@ function getDashboardHTML(user, token) {
                                     </div>
                                     <div class="config-row">
                                         <div>
+                                            <div class="config-label">Limite Spam (msgs)</div>
+                                            <div class="config-hint">Msgs em 5s para aviso</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="spamlimit-\${server.id}" value="\${cfg.spamLimit || 5}" min="3" max="15">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Anti-Palavrões</div>
+                                            <div class="config-hint">Filtrar palavras ofensivas</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="badwords-\${server.id}" \${cfg.antiBadWords ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
                                             <div class="config-label">Canal de Logs Mod</div>
                                             <div class="config-hint">Logs de moderação</div>
                                         </div>
                                         <input type="text" class="input-field wide" id="modlog-\${server.id}" value="\${cfg.modLogChannel || ''}" placeholder="ID do canal">
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#128100;</span>
+                                        Auto-Role
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Ativar Auto-Role</div>
+                                            <div class="config-hint">Cargo automático ao entrar</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="autorole-\${server.id}" \${cfg.autoRoleAtivo ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Cargo Automático</div>
+                                            <div class="config-hint">ID do cargo</div>
+                                        </div>
+                                        <input type="text" class="input-field wide" id="autoroleid-\${server.id}" value="\${cfg.autoRoleId || ''}" placeholder="ID do cargo">
                                     </div>
                                 </div>
                                 
@@ -902,6 +969,34 @@ function getDashboardHTML(user, token) {
                                             <input type="checkbox" id="economia-\${server.id}" \${cfg.economiaAtiva !== false ? 'checked' : ''}>
                                             <span class="toggle-slider"></span>
                                         </label>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Work Mínimo</div>
+                                            <div class="config-hint">Valor mínimo de Noxis</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="workmin-\${server.id}" value="\${cfg.workMin || 50}" min="10" max="500">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Work Máximo</div>
+                                            <div class="config-hint">Valor máximo de Noxis</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="workmax-\${server.id}" value="\${cfg.workMax || 200}" min="50" max="1000">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Cooldown Work (min)</div>
+                                            <div class="config-hint">Tempo entre trabalhos</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="workcooldown-\${server.id}" value="\${cfg.workCooldown || 30}" min="1" max="120">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Taxa de Roubo (%)</div>
+                                            <div class="config-hint">Chance de sucesso do /rob</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="robchance-\${server.id}" value="\${cfg.robChance || 40}" min="10" max="80">
                                     </div>
                                 </div>
                                 
@@ -934,6 +1029,44 @@ function getDashboardHTML(user, token) {
                                         </div>
                                         <input type="number" class="input-field" id="xpbase-\${server.id}" value="\${cfg.xpBase || 15}" min="1" max="100">
                                     </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Multiplicador XP</div>
+                                            <div class="config-hint">1.0 = normal, 2.0 = dobro</div>
+                                        </div>
+                                        <input type="number" class="input-field" id="xpmult-\${server.id}" value="\${cfg.xpMultiplier || 1}" min="0.5" max="5" step="0.1">
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Avisar Level Up</div>
+                                            <div class="config-hint">Anunciar quando subir</div>
+                                        </div>
+                                        <label class="toggle">
+                                            <input type="checkbox" id="levelnotify-\${server.id}" \${cfg.levelNotify !== false ? 'checked' : ''}>
+                                            <span class="toggle-slider"></span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card config-card-wide">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#128232;</span>
+                                        Mensagens Personalizadas
+                                    </div>
+                                    <div class="config-row full-width">
+                                        <div style="width: 100%;">
+                                            <div class="config-label">Mensagem de Level Up</div>
+                                            <div class="config-hint">{user} = menção, {level} = nível, {title} = título</div>
+                                            <textarea class="textarea-field" id="levelmsg-\${server.id}" placeholder="Parabéns {user}! Você subiu para o nível {level}!">\${cfg.levelUpMessage || ''}</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="config-row full-width">
+                                        <div style="width: 100%;">
+                                            <div class="config-label">Mensagem de Ticket Aberto</div>
+                                            <div class="config-hint">{user} = menção do usuário</div>
+                                            <textarea class="textarea-field" id="ticketmsg-\${server.id}" placeholder="Olá {user}, como posso ajudar você hoje?">\${cfg.ticketOpenMessage || ''}</textarea>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             
@@ -965,11 +1098,23 @@ function getDashboardHTML(user, token) {
                     goodbyeMessage: document.getElementById('goodbyemsg-' + guildId).value || '',
                     antiLink: document.getElementById('antilink-' + guildId).checked,
                     antiSpam: document.getElementById('antispam-' + guildId).checked,
+                    spamLimit: parseInt(document.getElementById('spamlimit-' + guildId).value) || 5,
+                    antiBadWords: document.getElementById('badwords-' + guildId).checked,
                     modLogChannel: document.getElementById('modlog-' + guildId).value || '',
+                    autoRoleAtivo: document.getElementById('autorole-' + guildId).checked,
+                    autoRoleId: document.getElementById('autoroleid-' + guildId).value || '',
                     economiaAtiva: document.getElementById('economia-' + guildId).checked,
+                    workMin: parseInt(document.getElementById('workmin-' + guildId).value) || 50,
+                    workMax: parseInt(document.getElementById('workmax-' + guildId).value) || 200,
+                    workCooldown: parseInt(document.getElementById('workcooldown-' + guildId).value) || 30,
+                    robChance: parseInt(document.getElementById('robchance-' + guildId).value) || 40,
                     xpAtivo: document.getElementById('xp-' + guildId).checked,
                     levelUpChannel: document.getElementById('levelchannel-' + guildId).value || '',
-                    xpBase: parseInt(document.getElementById('xpbase-' + guildId).value) || 15
+                    xpBase: parseInt(document.getElementById('xpbase-' + guildId).value) || 15,
+                    xpMultiplier: parseFloat(document.getElementById('xpmult-' + guildId).value) || 1,
+                    levelNotify: document.getElementById('levelnotify-' + guildId).checked,
+                    levelUpMessage: document.getElementById('levelmsg-' + guildId).value || '',
+                    ticketOpenMessage: document.getElementById('ticketmsg-' + guildId).value || ''
                 };
                 
                 try {

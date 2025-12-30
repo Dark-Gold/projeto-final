@@ -121,6 +121,29 @@ client.on("messageCreate", async (message) => {
     }
   }
   
+  // Anti-Palavrões
+  if (guildConfig.antiBadWords) {
+    const badWords = ["porra", "caralho", "merda", "foda", "pqp", "vsf", "fdp", "puta", "viado", "arrombado", "cuzão", "buceta", "piroca"];
+    const lowerContent = message.content.toLowerCase();
+    const hasBadWord = badWords.some(word => lowerContent.includes(word));
+    
+    if (hasBadWord) {
+      const member = message.member;
+      if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
+        try {
+          await message.delete();
+          const warn = await message.channel.send(`⚠️ ${message.author}, palavras ofensivas não são permitidas!`);
+          setTimeout(() => warn.delete().catch(() => {}), 5000);
+          
+          await sendModLog(message.guild, guildConfig, 
+            `🤬 **Anti-Palavrões** | ${message.author.tag} usou palavras ofensivas em <#${message.channel.id}>`
+          );
+        } catch (e) {}
+        return;
+      }
+    }
+  }
+  
   // Anti-Spam
   if (guildConfig.antiSpam) {
     const member = message.member;
@@ -139,8 +162,9 @@ client.on("messageCreate", async (message) => {
       const recentMessages = timestamps.filter(t => now - t < 5000);
       spamTracker.set(key, recentMessages);
       
-      // 5+ messages in 5 seconds = spam
-      if (recentMessages.length >= 5) {
+      // Use configurable spam limit
+      const spamLimit = guildConfig.spamLimit || 5;
+      if (recentMessages.length >= spamLimit) {
         const warnings = (spamWarnings.get(key) || 0) + 1;
         spamWarnings.set(key, warnings);
         
@@ -170,8 +194,31 @@ client.on("messageCreate", async (message) => {
   }
 });
 
-// XP System
-client.on("messageCreate", (message) => {
+// XP System with Level Up
+const TITLES = {
+  1: "Iniciante",
+  20: "Aprendiz",
+  40: "Experiente",
+  70: "Veterano",
+  90: "Mestre",
+  110: "Grão-Mestre",
+  140: "Lendário",
+  200: "Mítico"
+};
+
+function getTitle(level) {
+  let title = "Iniciante";
+  for (const [lvl, t] of Object.entries(TITLES)) {
+    if (level >= parseInt(lvl)) title = t;
+  }
+  return title;
+}
+
+function xpForLevel(level) {
+  return 100 * level * level;
+}
+
+client.on("messageCreate", async (message) => {
   if (message.author.bot || !message.guild) return;
   
   const guildConfig = getGuildConfig(message.guild.id);
@@ -188,9 +235,41 @@ client.on("messageCreate", (message) => {
     db[message.guild.id][message.author.id] = { xp: 0, level: 1 };
   }
 
-  const xpGain = guildConfig.xpBase || 15;
-  db[message.guild.id][message.author.id].xp += xpGain;
+  const xpBase = guildConfig.xpBase || 15;
+  const multiplier = guildConfig.xpMultiplier || 1;
+  const xpGain = Math.floor(xpBase * multiplier);
+  
+  const userData = db[message.guild.id][message.author.id];
+  const oldLevel = userData.level;
+  userData.xp += xpGain;
+  
+  // Check level up
+  while (userData.xp >= xpForLevel(userData.level)) {
+    userData.level++;
+  }
+  
   saveXP(db);
+  
+  // Level up notification
+  if (userData.level > oldLevel && guildConfig.levelNotify !== false) {
+    const title = getTitle(userData.level);
+    let levelMsg = guildConfig.levelUpMessage || "Parabéns {user}! Você subiu para o **nível {level}**! 🎉";
+    levelMsg = levelMsg
+      .replace(/{user}/g, `<@${message.author.id}>`)
+      .replace(/{level}/g, userData.level)
+      .replace(/{title}/g, title);
+    
+    try {
+      const channelId = guildConfig.levelUpChannel;
+      const targetChannel = channelId 
+        ? message.guild.channels.cache.get(channelId) 
+        : message.channel;
+      
+      if (targetChannel) {
+        await targetChannel.send(levelMsg);
+      }
+    } catch (e) {}
+  }
 });
 
 // ===============================
@@ -199,6 +278,19 @@ client.on("messageCreate", (message) => {
 client.on("guildMemberAdd", async (member) => {
   const guildConfig = getGuildConfig(member.guild.id);
   
+  // Auto-Role
+  if (guildConfig.autoRoleAtivo && guildConfig.autoRoleId) {
+    try {
+      const role = member.guild.roles.cache.get(guildConfig.autoRoleId);
+      if (role) {
+        await member.roles.add(role);
+      }
+    } catch (e) {
+      console.error("Erro ao adicionar auto-role:", e);
+    }
+  }
+  
+  // Boas-vindas
   if (!guildConfig.welcomeAtivo || !guildConfig.welcomeChannel) return;
   
   const channel = member.guild.channels.cache.get(guildConfig.welcomeChannel);
@@ -401,10 +493,12 @@ client.on("interactionCreate", async (interaction) => {
       conversations.set(channel.id, []);
       scheduleAutoClose(channel, guildConfig);
 
+      let ticketMessage = guildConfig.ticketOpenMessage || 
+        "💙 Olá {user}, este é seu atendimento privado.\n⚠️ *Não substituo um profissional de saúde mental.*";
+      ticketMessage = ticketMessage.replace(/{user}/g, `${interaction.user}`);
+      
       await channel.send({
-        content:
-          `💙 Olá ${interaction.user}, este é seu atendimento privado.\n` +
-          `⚠️ *Não substituo um profissional de saúde mental.*`,
+        content: ticketMessage,
         components: [row]
       });
 

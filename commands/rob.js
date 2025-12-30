@@ -41,9 +41,10 @@ module.exports = {
     if (victim.money < 50)
       return interaction.reply("❌ O usuário não tem dinheiro suficiente.");
 
+    const robChance = (guildConfig.robChance || 40) / 100;
     const chance = Math.random();
 
-    if (chance < 0.5) {
+    if (chance < robChance) {
       const stolen = Math.floor(victim.money * 0.3);
       removeMoney(target.id, stolen);
       addMoney(interaction.user.id, stolen);
