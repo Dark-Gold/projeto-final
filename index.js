@@ -630,6 +630,15 @@ client.on("interactionCreate", async (interaction) => {
       }
     }
 
+    // BOTÕES DO RPG
+    if (interaction.isButton() && interaction.customId.startsWith("rpg_")) {
+      const rpgCommand = client.commands.get("rpg");
+      if (rpgCommand && rpgCommand.handleButton) {
+        await rpgCommand.handleButton(interaction);
+      }
+      return;
+    }
+
     // NAVEGAÇÃO DO RANKING RANK
     if (interaction.isButton() && interaction.customId.startsWith("rank_")) {
       const parts = interaction.customId.split("_");

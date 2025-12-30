@@ -33,9 +33,9 @@ Preferred communication style: Simple, everyday language.
 - `/roleplay limpar` - Clear conversation history with a character
 - `/historia` - Generate AI stories with customizable theme, genre (8 options), and length
 - `/rpg iniciar` - Start interactive RPG adventure with 5 scenarios and 6 character classes
-- `/rpg acao` - Take actions in your adventure
 - `/rpg status` - View character stats (HP, level, XP, gold, inventory)
 - `/rpg encerrar` - End current adventure
+- RPG uses interactive buttons for choices instead of text commands
 
 ### Data Persistence
 - **JSON file-based storage** for all persistent data:
