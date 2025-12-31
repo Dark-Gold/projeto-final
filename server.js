@@ -2679,9 +2679,11 @@ function getDashboardHTML(user, token) {
 // ================= API: RANKING =================
 app.get("/api/ranking", authMiddleware, (req, res) => {
   try {
-    const economy = JSON.parse(fs.readFileSync("./economy.json", "utf8") || "{}");
-    const xp = JSON.parse(fs.readFileSync("./xp.json", "utf8") || "{}");
-    const levels = JSON.parse(fs.readFileSync("./levels.json", "utf8") || "{}");
+    let economy = {};
+    try { economy = JSON.parse(fs.readFileSync("./economy.json", "utf8")); } catch(e) {}
+    
+    let xp = {};
+    try { xp = JSON.parse(fs.readFileSync("./xp.json", "utf8")); } catch(e) {}
     
     const noxisRanking = Object.entries(economy)
       .map(([id, data]) => ({ id, balance: data.money || 0 }))
@@ -2694,7 +2696,7 @@ app.get("/api/ranking", authMiddleware, (req, res) => {
         const userData = xp[guildId][oderId] || {};
         const userXp = userData.xp || 0;
         const userLevel = userData.level || 1;
-        xpRanking.push({ id: oderId, xp: userXp, level: userLevel, guildId });
+        xpRanking.push({ id: oderId, xp: userXp, level: userLevel, guildId, username: userData.username });
       }
     }
     xpRanking.sort((a, b) => b.level - a.level || b.xp - a.xp);
