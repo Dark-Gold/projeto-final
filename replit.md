@@ -22,15 +22,11 @@ Preferred communication style: Simple, everyday language.
   - `emotionalSummary.js` - Generates objective emotional analysis summaries for staff
   - `toxicityDetector.js` - Analyzes messages for toxic content (score 0-100, categories)
   - `contentFilter.js` - Detects inappropriate content (sexual, violence, drugs, spam, gore, illegal)
-  - `roleplayAI.js` - Chat with fictional characters (10 characters: Naruto, Goku, Luffy, Pikachu, etc)
   - `storyGenerator.js` - Generates creative stories with 8 genres and 3 length options
   - `rpgMaster.js` - Interactive RPG adventures with HP/gold/XP/inventory system
 - The AI has strict safety guardrails: no diagnoses, crisis escalation protocols, and professional help referrals
 
 ### AI Commands
-- `/roleplay chat` - Converse with 10 fictional characters (Naruto, Goku, Luffy, Pikachu, Vegeta, Sakura, Batman, Homem-Aranha, Wednesday, Elsa)
-- `/roleplay lista` - View available characters
-- `/roleplay limpar` - Clear conversation history with a character
 - `/historia` - Generate AI stories with customizable theme, genre (8 options), and length
 - `/rpg iniciar` - Start interactive RPG adventure with 5 scenarios and 6 character classes
 - `/rpg status` - View character stats (HP, level, XP, gold, inventory)
