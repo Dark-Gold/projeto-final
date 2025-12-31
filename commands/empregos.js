@@ -33,19 +33,37 @@ module.exports = {
     const embed = new EmbedBuilder()
       .setColor("#5865F2")
       .setTitle("💼 Central de Empregos")
-      .setDescription(`Seu emprego atual: **${currentJobInfo.emoji} ${currentJobInfo.name}**\nSeu nível: **${userLevel}**\n\nEscolha um emprego abaixo:`)
-      .setFooter({ text: "Empregos melhores pagam mais no /work!" });
+      .setDescription(`╔══════════════════════════════╗\n　　　**SEU STATUS**\n╚══════════════════════════════╝\n\n> ${currentJobInfo.emoji} Emprego: **${currentJobInfo.name}**\n> ⭐ Nível: **${userLevel}**\n> 💰 Salário: **${currentJobInfo.minSalary}-${currentJobInfo.maxSalary}** Noxis`)
+      .setFooter({ text: "Clique nos botões abaixo para trocar de emprego!" });
 
-    let jobsList = "";
-    JOBS_LIST.forEach(job => {
+    const basicJobs = JOBS_LIST.filter(j => j.minLevel <= 15);
+    const advancedJobs = JOBS_LIST.filter(j => j.minLevel > 15 && j.minLevel <= 50);
+    const eliteJobs = JOBS_LIST.filter(j => j.minLevel > 50);
+
+    const formatJob = (job) => {
       const canWork = userLevel >= job.minLevel;
       const status = canWork ? "✅" : "🔒";
-      const levelReq = job.minLevel === 0 ? "Sem requisito" : `Nível ${job.minLevel}+`;
-      jobsList += `${status} ${job.emoji} **${job.name}** - ${job.description}\n`;
-      jobsList += `   💰 Salário: ${job.minSalary}-${job.maxSalary} Noxis | 📊 ${levelReq}\n\n`;
-    });
+      const levelReq = job.minLevel === 0 ? "Livre" : `Nv.${job.minLevel}`;
+      return `${status} ${job.emoji} **${job.name}**\n┗ ${job.minSalary}-${job.maxSalary} ₦ • ${levelReq}`;
+    };
 
-    embed.addFields({ name: "Empregos Disponíveis", value: jobsList });
+    embed.addFields(
+      { 
+        name: "━━━ BÁSICOS ━━━", 
+        value: basicJobs.map(formatJob).join("\n\n"),
+        inline: true 
+      },
+      { 
+        name: "━━━ AVANÇADOS ━━━", 
+        value: advancedJobs.map(formatJob).join("\n\n"),
+        inline: true 
+      },
+      { 
+        name: "━━━ ELITE ━━━", 
+        value: eliteJobs.map(formatJob).join("\n\n"),
+        inline: true 
+      }
+    );
 
     const rows = [];
     let currentRow = new ActionRowBuilder();
