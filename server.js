@@ -2782,22 +2782,31 @@ const ACHIEVEMENTS = [
 app.get("/api/achievements", authMiddleware, (req, res) => {
   try {
     const userId = req.userSession.user.id;
-    const economy = JSON.parse(fs.readFileSync("./economy.json", "utf8") || "{}");
-    const levels = JSON.parse(fs.readFileSync("./levels.json", "utf8") || "{}");
-    const sessions = JSON.parse(fs.readFileSync("./data/rpg_sessions.json", "utf8") || "{}");
+    
+    let economy = {};
+    try { economy = JSON.parse(fs.readFileSync("./economy.json", "utf8")); } catch(e) {}
+    
+    let xpData = {};
+    try { xpData = JSON.parse(fs.readFileSync("./xp.json", "utf8")); } catch(e) {}
+    
+    let sessions = {};
+    try { sessions = JSON.parse(fs.readFileSync("./data/rpg_sessions.json", "utf8")); } catch(e) {}
     
     const userEconomy = economy[userId] || { money: 0, dailyCount: 0 };
+    
     let highestLevel = 1;
-    for (const guildId in levels) {
-      if (levels[guildId][userId]) {
-        highestLevel = Math.max(highestLevel, levels[guildId][userId]);
+    for (const guildId in xpData) {
+      if (xpData[guildId] && xpData[guildId][userId]) {
+        const userLevel = xpData[guildId][userId].level || 1;
+        highestLevel = Math.max(highestLevel, userLevel);
       }
     }
     
     const dailyCount = userEconomy.dailyCount || (userEconomy.lastDaily ? 1 : 0);
+    const totalBalance = (userEconomy.money || 0) + (userEconomy.balance || 0);
     
     const userData = {
-      balance: userEconomy.money || 0,
+      balance: totalBalance,
       dailyCount: dailyCount,
       highestLevel,
       rpgStarted: !!sessions[userId]
@@ -2810,6 +2819,7 @@ app.get("/api/achievements", authMiddleware, (req, res) => {
     
     res.json({ achievements, unlocked: achievements.filter(a => a.unlocked).length, total: achievements.length });
   } catch (err) {
+    console.error("Erro conquistas:", err);
     res.json({ achievements: [], unlocked: 0, total: 0 });
   }
 });
