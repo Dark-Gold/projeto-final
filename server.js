@@ -984,6 +984,7 @@ function getDashboardHTML(user, token) {
             .ranking-position.silver { background: linear-gradient(135deg, #9ca3af, #6b7280); color: white; }
             .ranking-position.bronze { background: linear-gradient(135deg, #d97706, #b45309); color: white; }
             .ranking-position.normal { background: rgba(88, 101, 242, 0.2); color: #5865f2; }
+            .ranking-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(88, 101, 242, 0.5); }
             .ranking-info { flex: 1; }
             .ranking-name { font-weight: 600; color: white; font-size: 1rem; }
             .ranking-detail { font-size: 0.8rem; color: #6b6b80; }
@@ -2482,9 +2483,10 @@ function getDashboardHTML(user, token) {
                     const noxisHtml = data.noxis.length ? data.noxis.map((u, i) => \`
                         <div class="ranking-item">
                             <div class="ranking-position \${i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal'}">\${i + 1}</div>
+                            <img class="ranking-avatar" src="\${u.avatarURL || 'https://cdn.discordapp.com/embed/avatars/0.png'}" alt="avatar">
                             <div class="ranking-info">
                                 <div class="ranking-name">\${u.username || 'Usuário ' + u.id.slice(-4)}</div>
-                                <div class="ranking-detail">Nível desconhecido</div>
+                                <div class="ranking-detail">Nível \${u.level || '?'}</div>
                             </div>
                             <div class="ranking-value">\${u.balance.toLocaleString()} Noxis</div>
                         </div>
@@ -2493,6 +2495,7 @@ function getDashboardHTML(user, token) {
                     const xpHtml = data.xp.length ? data.xp.map((u, i) => \`
                         <div class="ranking-item">
                             <div class="ranking-position \${i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal'}">\${i + 1}</div>
+                            <img class="ranking-avatar" src="\${u.avatarURL || 'https://cdn.discordapp.com/embed/avatars/0.png'}" alt="avatar">
                             <div class="ranking-info">
                                 <div class="ranking-name">\${u.username || 'Usuário ' + u.id.slice(-4)}</div>
                                 <div class="ranking-detail">Nível \${u.level}</div>
@@ -2687,14 +2690,15 @@ app.get("/api/ranking", authMiddleware, (req, res) => {
     
     const noxisRanking = Object.entries(economy)
       .map(([id, data]) => {
-        let username = null;
+        let username = null, avatarURL = null, level = 0;
         for (const guildId in xp) {
-          if (xp[guildId][id] && xp[guildId][id].username) {
-            username = xp[guildId][id].username;
-            break;
+          if (xp[guildId][id]) {
+            username = xp[guildId][id].username || username;
+            avatarURL = xp[guildId][id].avatarURL || avatarURL;
+            level = Math.max(level, xp[guildId][id].level || 0);
           }
         }
-        return { id, balance: data.money || 0, username };
+        return { id, balance: data.money || 0, username, avatarURL, level };
       })
       .sort((a, b) => b.balance - a.balance)
       .slice(0, 10);
@@ -2705,7 +2709,7 @@ app.get("/api/ranking", authMiddleware, (req, res) => {
         const userData = xp[guildId][oderId] || {};
         const userXp = userData.xp || 0;
         const userLevel = userData.level || 1;
-        xpRanking.push({ id: oderId, xp: userXp, level: userLevel, guildId, username: userData.username });
+        xpRanking.push({ id: oderId, xp: userXp, level: userLevel, guildId, username: userData.username, avatarURL: userData.avatarURL });
       }
     }
     xpRanking.sort((a, b) => b.level - a.level || b.xp - a.xp);
