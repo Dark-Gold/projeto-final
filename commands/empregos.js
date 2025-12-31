@@ -30,40 +30,46 @@ module.exports = {
     const currentJob = getUserJob(userId);
     const currentJobInfo = getJobInfo(currentJob);
 
-    const embed = new EmbedBuilder()
-      .setColor("#5865F2")
-      .setTitle("💼 Central de Empregos")
-      .setDescription(`╔══════════════════════════════╗\n　　　**SEU STATUS**\n╚══════════════════════════════╝\n\n> ${currentJobInfo.emoji} Emprego: **${currentJobInfo.name}**\n> ⭐ Nível: **${userLevel}**\n> 💰 Salário: **${currentJobInfo.minSalary}-${currentJobInfo.maxSalary}** Noxis`)
-      .setFooter({ text: "Clique nos botões abaixo para trocar de emprego!" });
-
-    const basicJobs = JOBS_LIST.filter(j => j.minLevel <= 15);
-    const advancedJobs = JOBS_LIST.filter(j => j.minLevel > 15 && j.minLevel <= 50);
-    const eliteJobs = JOBS_LIST.filter(j => j.minLevel > 50);
-
     const formatJob = (job) => {
       const canWork = userLevel >= job.minLevel;
       const status = canWork ? "✅" : "🔒";
-      const levelReq = job.minLevel === 0 ? "Livre" : `Nv.${job.minLevel}`;
-      return `${status} ${job.emoji} **${job.name}**\n┗ ${job.minSalary}-${job.maxSalary} ₦ • ${levelReq}`;
+      const levelReq = job.minLevel === 0 ? "Livre" : `Nv.${job.minLevel}+`;
+      const isCurrent = currentJob === job.id;
+      const prefix = isCurrent ? "▸ " : "• ";
+      return `${prefix}${status} **${job.name}** — ${job.minSalary}-${job.maxSalary}₦ *(${levelReq})*`;
     };
 
-    embed.addFields(
-      { 
-        name: "━━━ BÁSICOS ━━━", 
-        value: basicJobs.map(formatJob).join("\n\n"),
-        inline: true 
-      },
-      { 
-        name: "━━━ AVANÇADOS ━━━", 
-        value: advancedJobs.map(formatJob).join("\n\n"),
-        inline: true 
-      },
-      { 
-        name: "━━━ ELITE ━━━", 
-        value: eliteJobs.map(formatJob).join("\n\n"),
-        inline: true 
-      }
-    );
+    const basicJobs = JOBS_LIST.filter(j => j.minLevel <= 15 && j.id !== "desempregado");
+    const advancedJobs = JOBS_LIST.filter(j => j.minLevel > 15 && j.minLevel <= 50);
+    const eliteJobs = JOBS_LIST.filter(j => j.minLevel > 50);
+
+    const embed = new EmbedBuilder()
+      .setColor("#7289DA")
+      .setAuthor({ name: "Central de Empregos", iconURL: interaction.client.user.displayAvatarURL() })
+      .setThumbnail(interaction.user.displayAvatarURL({ size: 128 }))
+      .addFields(
+        {
+          name: "📋 Seu Status",
+          value: `${currentJobInfo.emoji} **${currentJobInfo.name}**\n💰 Salário: **${currentJobInfo.minSalary}-${currentJobInfo.maxSalary}** Noxis\n⭐ Seu Nível: **${userLevel}**`,
+          inline: false
+        },
+        {
+          name: "🟢 Empregos Iniciais",
+          value: basicJobs.map(formatJob).join("\n"),
+          inline: false
+        },
+        {
+          name: "🟡 Empregos Avançados",
+          value: advancedJobs.map(formatJob).join("\n"),
+          inline: false
+        },
+        {
+          name: "🔴 Empregos Elite",
+          value: eliteJobs.map(formatJob).join("\n"),
+          inline: false
+        }
+      )
+      .setFooter({ text: "Clique nos botões para trocar de emprego!" });
 
     const rows = [];
     let currentRow = new ActionRowBuilder();
