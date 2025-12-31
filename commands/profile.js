@@ -158,18 +158,41 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
 
   const profileColor = profileData.color || "#5865f2";
   const profileBanner = profileData.banner || "gradient1";
+  const profileFrame = profileData.frame || "none";
+  const profileTheme = profileData.theme || "default";
   const aboutMe = profileData.bio || null;
   const bannerColors = bannerGradients[profileBanner] || bannerGradients.gradient1;
 
+  const frameStyles = {
+    none: { color: null, glow: null },
+    gold: { color: "#ffd700", glow: "rgba(255, 215, 0, 0.5)" },
+    rainbow: { color: "#ff0000", glow: "rgba(255, 0, 255, 0.5)", rainbow: true },
+    fire: { color: "#ff4500", glow: "rgba(255, 69, 0, 0.7)" },
+    ice: { color: "#00bfff", glow: "rgba(0, 191, 255, 0.7)" },
+    diamond: { color: "#b9f2ff", glow: "rgba(185, 242, 255, 0.8)" }
+  };
+
+  const themeStyles = {
+    default: { bg1: "#0d0d1a", bg2: "#1a1a2e", border: profileColor },
+    neon: { bg1: "#0a0a1a", bg2: "#1a0a2a", border: "#00ff88" },
+    sunset: { bg1: "#1a0a0a", bg2: "#2a1a0a", border: "#ff6b35" },
+    ocean: { bg1: "#0a1a2a", bg2: "#0a2a3a", border: "#00b4d8" },
+    forest: { bg1: "#0a1a0a", bg2: "#1a2a1a", border: "#2d6a4f" },
+    galaxy: { bg1: "#0a0a2a", bg2: "#2a0a4a", border: "#9d4edd" }
+  };
+
+  const currentFrame = frameStyles[profileFrame] || frameStyles.none;
+  const currentTheme = themeStyles[profileTheme] || themeStyles.default;
+
   const bgGradient = ctx.createLinearGradient(0, 0, width, height);
-  bgGradient.addColorStop(0, "#0d0d1a");
-  bgGradient.addColorStop(0.5, "#1a1a2e");
-  bgGradient.addColorStop(1, "#0d0d1a");
+  bgGradient.addColorStop(0, currentTheme.bg1);
+  bgGradient.addColorStop(0.5, currentTheme.bg2);
+  bgGradient.addColorStop(1, currentTheme.bg1);
   ctx.fillStyle = bgGradient;
   roundRect(ctx, 0, 0, width, height, 20);
   ctx.fill();
 
-  ctx.strokeStyle = profileColor + "4D";
+  ctx.strokeStyle = currentTheme.border + "4D";
   ctx.lineWidth = 2;
   roundRect(ctx, 5, 5, width - 10, height - 10, 18);
   ctx.stroke();
@@ -218,11 +241,23 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
     ctx.drawImage(avatar, 33, 88, 104, 104);
     ctx.restore();
 
-    ctx.strokeStyle = title.color;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(85, 140, 54, 0, Math.PI * 2);
-    ctx.stroke();
+    if (currentFrame.glow) {
+      ctx.save();
+      ctx.shadowColor = currentFrame.glow;
+      ctx.shadowBlur = 15;
+      ctx.strokeStyle = currentFrame.color;
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(85, 140, 54, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    } else {
+      ctx.strokeStyle = title.color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(85, 140, 54, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     ctx.fillStyle = "#43b581";
     ctx.beginPath();
