@@ -2690,13 +2690,14 @@ app.get("/api/ranking", authMiddleware, (req, res) => {
     
     const xpRanking = [];
     for (const guildId in xp) {
-      for (const userId in xp[guildId]) {
-        const userXp = xp[guildId][userId] || 0;
-        const userLevel = levels[guildId]?.[userId] || 1;
-        xpRanking.push({ id: userId, xp: userXp, level: userLevel, guildId });
+      for (const oderId in xp[guildId]) {
+        const userData = xp[guildId][oderId] || {};
+        const userXp = userData.xp || 0;
+        const userLevel = userData.level || 1;
+        xpRanking.push({ id: oderId, xp: userXp, level: userLevel, guildId });
       }
     }
-    xpRanking.sort((a, b) => b.xp - a.xp);
+    xpRanking.sort((a, b) => b.level - a.level || b.xp - a.xp);
     
     res.json({ noxis: noxisRanking, xp: xpRanking.slice(0, 10) });
   } catch (err) {
@@ -2708,31 +2709,36 @@ app.get("/api/ranking", authMiddleware, (req, res) => {
 app.get("/api/stats", authMiddleware, (req, res) => {
   try {
     const userId = req.userSession.user.id;
-    const economy = JSON.parse(fs.readFileSync("./economy.json", "utf8") || "{}");
-    const xp = JSON.parse(fs.readFileSync("./xp.json", "utf8") || "{}");
-    const levels = JSON.parse(fs.readFileSync("./levels.json", "utf8") || "{}");
     
-    const userEconomy = economy[userId] || { money: 0 };
+    let economy = {};
+    try { economy = JSON.parse(fs.readFileSync("./economy.json", "utf8")); } catch(e) {}
+    
+    let xpData = {};
+    try { xpData = JSON.parse(fs.readFileSync("./xp.json", "utf8")); } catch(e) {}
+    
+    const userEconomy = economy[userId] || { money: 0, balance: 0 };
     let totalXp = 0, highestLevel = 1, serversCount = 0;
     
-    for (const guildId in xp) {
-      if (xp[guildId][userId]) {
-        totalXp += xp[guildId][userId];
+    for (const guildId in xpData) {
+      if (xpData[guildId] && xpData[guildId][userId]) {
+        const userData = xpData[guildId][userId];
+        totalXp += userData.xp || 0;
+        highestLevel = Math.max(highestLevel, userData.level || 1);
         serversCount++;
-      }
-      if (levels[guildId]?.[userId]) {
-        highestLevel = Math.max(highestLevel, levels[guildId][userId]);
       }
     }
     
+    const totalBalance = (userEconomy.money || 0) + (userEconomy.balance || 0);
+    
     res.json({
-      balance: userEconomy.money || 0,
+      balance: totalBalance,
       totalXp,
       highestLevel,
       serversCount,
       dailyClaimed: userEconomy.lastDaily ? Date.now() - userEconomy.lastDaily < 24 * 60 * 60 * 1000 : false
     });
   } catch (err) {
+    console.error("Erro stats:", err);
     res.json({ balance: 0, totalXp: 0, highestLevel: 1, serversCount: 0, dailyClaimed: false });
   }
 });
