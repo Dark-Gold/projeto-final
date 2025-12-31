@@ -2483,8 +2483,8 @@ function getDashboardHTML(user, token) {
                         <div class="ranking-item">
                             <div class="ranking-position \${i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal'}">\${i + 1}</div>
                             <div class="ranking-info">
-                                <div class="ranking-name">Usuário \${u.id.slice(-4)}</div>
-                                <div class="ranking-detail">ID: \${u.id}</div>
+                                <div class="ranking-name">\${u.username || 'Usuário ' + u.id.slice(-4)}</div>
+                                <div class="ranking-detail">Nível desconhecido</div>
                             </div>
                             <div class="ranking-value">\${u.balance.toLocaleString()} Noxis</div>
                         </div>
@@ -2494,7 +2494,7 @@ function getDashboardHTML(user, token) {
                         <div class="ranking-item">
                             <div class="ranking-position \${i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal'}">\${i + 1}</div>
                             <div class="ranking-info">
-                                <div class="ranking-name">Usuário \${u.id.slice(-4)}</div>
+                                <div class="ranking-name">\${u.username || 'Usuário ' + u.id.slice(-4)}</div>
                                 <div class="ranking-detail">Nível \${u.level}</div>
                             </div>
                             <div class="ranking-value">\${u.xp.toLocaleString()} XP</div>
@@ -2686,7 +2686,16 @@ app.get("/api/ranking", authMiddleware, (req, res) => {
     try { xp = JSON.parse(fs.readFileSync("./xp.json", "utf8")); } catch(e) {}
     
     const noxisRanking = Object.entries(economy)
-      .map(([id, data]) => ({ id, balance: data.money || 0 }))
+      .map(([id, data]) => {
+        let username = null;
+        for (const guildId in xp) {
+          if (xp[guildId][id] && xp[guildId][id].username) {
+            username = xp[guildId][id].username;
+            break;
+          }
+        }
+        return { id, balance: data.money || 0, username };
+      })
       .sort((a, b) => b.balance - a.balance)
       .slice(0, 10);
     
