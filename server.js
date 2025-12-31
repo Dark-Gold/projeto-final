@@ -511,12 +511,14 @@ app.get("/api/profile", authMiddleware, (req, res) => {
 app.put("/api/profile", authMiddleware, (req, res) => {
   try {
     const userId = req.userSession.user.id;
-    const { color, banner, bio } = req.body;
+    const { color, banner, frame, theme, bio } = req.body;
     const profiles = loadProfiles();
     
     profiles[userId] = {
       color: color || '#5865f2',
       banner: banner || 'gradient1',
+      frame: frame || 'none',
+      theme: theme || 'default',
       bio: (bio || '').substring(0, 100)
     };
     
@@ -883,10 +885,21 @@ function getDashboardHTML(user, token) {
             
             .profile-page { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; max-width: 900px; }
             .profile-preview { position: sticky; top: 100px; }
-            .preview-card { background: linear-gradient(135deg, rgba(30, 30, 60, 0.9) 0%, rgba(20, 20, 45, 0.9) 100%); border-radius: 16px; overflow: hidden; border: 2px solid #5865f2; }
+            .preview-card { background: linear-gradient(135deg, rgba(30, 30, 60, 0.9) 0%, rgba(20, 20, 45, 0.9) 100%); border-radius: 16px; overflow: hidden; border: 2px solid #5865f2; transition: all 0.3s; }
+            .preview-card.theme-neon { background: linear-gradient(135deg, #0a0a1a, #1a0a2a); border-color: #00ff88; box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
+            .preview-card.theme-sunset { background: linear-gradient(135deg, #1a0a0a, #2a1a0a); border-color: #ff6b35; box-shadow: 0 0 20px rgba(255, 107, 53, 0.3); }
+            .preview-card.theme-ocean { background: linear-gradient(135deg, #0a1a2a, #0a2a3a); border-color: #00b4d8; box-shadow: 0 0 20px rgba(0, 180, 216, 0.3); }
+            .preview-card.theme-forest { background: linear-gradient(135deg, #0a1a0a, #1a2a1a); border-color: #2d6a4f; box-shadow: 0 0 20px rgba(45, 106, 79, 0.3); }
+            .preview-card.theme-galaxy { background: linear-gradient(135deg, #0a0a2a, #2a0a4a, #0a2a4a); border-color: #9d4edd; box-shadow: 0 0 25px rgba(157, 78, 221, 0.5); animation: galaxy-pulse 3s ease-in-out infinite; }
             .preview-banner { height: 80px; background: linear-gradient(135deg, #5865f2, #7c3aed); }
-            .preview-avatar { width: 70px; height: 70px; border-radius: 50%; border: 4px solid #1a1a35; margin: -35px auto 0; overflow: hidden; background: #2a2a4a; }
+            .preview-avatar { width: 70px; height: 70px; border-radius: 50%; border: 4px solid #1a1a35; margin: -35px auto 0; overflow: hidden; background: #2a2a4a; transition: all 0.3s; }
             .preview-avatar img { width: 100%; height: 100%; object-fit: cover; }
+            .preview-avatar.frame-gold { border: 4px solid #ffd700; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+            .preview-avatar.frame-rainbow { animation: rainbow-glow 3s linear infinite; border: 4px solid #ff0000; }
+            @keyframes rainbow-glow { 0% { border-color: #ff0000; box-shadow: 0 0 15px #ff0000; } 16% { border-color: #ff7f00; box-shadow: 0 0 15px #ff7f00; } 33% { border-color: #ffff00; box-shadow: 0 0 15px #ffff00; } 50% { border-color: #00ff00; box-shadow: 0 0 15px #00ff00; } 66% { border-color: #0000ff; box-shadow: 0 0 15px #0000ff; } 83% { border-color: #8b00ff; box-shadow: 0 0 15px #8b00ff; } 100% { border-color: #ff0000; box-shadow: 0 0 15px #ff0000; } }
+            .preview-avatar.frame-fire { border: 4px solid #ff4500; box-shadow: 0 0 20px rgba(255, 69, 0, 0.7), 0 0 40px rgba(255, 165, 0, 0.4); }
+            .preview-avatar.frame-ice { border: 4px solid #00bfff; box-shadow: 0 0 20px rgba(0, 191, 255, 0.7), 0 0 40px rgba(135, 206, 250, 0.4); }
+            .preview-avatar.frame-diamond { border: 4px solid #b9f2ff; box-shadow: 0 0 25px rgba(185, 242, 255, 0.8), 0 0 50px rgba(255, 255, 255, 0.5); animation: diamond-sparkle 2s ease-in-out infinite; }
             .preview-info { text-align: center; padding: 0.75rem 1rem; }
             .preview-name { font-size: 1.1rem; font-weight: 600; color: white; }
             .preview-bio { font-size: 0.8rem; color: #8080a0; margin-top: 4px; min-height: 20px; }
@@ -913,6 +926,40 @@ function getDashboardHTML(user, token) {
             .banner-option { border-radius: 10px; overflow: hidden; cursor: pointer; border: 3px solid transparent; transition: all 0.2s; }
             .banner-option:hover { transform: scale(1.02); }
             .banner-option.selected { border-color: #5865f2; }
+            
+            .frame-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+            .frame-option { text-align: center; cursor: pointer; padding: 10px; border-radius: 12px; border: 2px solid transparent; transition: all 0.2s; background: rgba(20, 20, 45, 0.5); }
+            .frame-option:hover { border-color: rgba(88, 101, 242, 0.5); transform: scale(1.02); }
+            .frame-option.selected { border-color: #5865f2; background: rgba(88, 101, 242, 0.1); }
+            .frame-option.locked { opacity: 0.5; }
+            .frame-option span { display: block; margin-top: 8px; font-size: 0.8rem; color: #a0a0c0; }
+            .frame-preview { width: 60px; height: 60px; border-radius: 50%; margin: 0 auto; overflow: hidden; position: relative; }
+            .frame-preview img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+            .frame-none { border: 3px solid #4a4a6a; }
+            .frame-gold { border: 4px solid; border-image: linear-gradient(135deg, #ffd700, #ffaa00, #ffd700) 1; border-radius: 50%; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+            .frame-gold img { border-radius: 50%; border: 4px solid #ffd700; }
+            .frame-rainbow { animation: rainbow-border 3s linear infinite; }
+            .frame-rainbow img { border-radius: 50%; border: 4px solid transparent; background: linear-gradient(white, white) padding-box, linear-gradient(135deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #8b00ff, #ff0000) border-box; }
+            @keyframes rainbow-border { 0%, 100% { filter: hue-rotate(0deg); } 50% { filter: hue-rotate(180deg); } }
+            .frame-fire img { border-radius: 50%; border: 4px solid #ff4500; box-shadow: 0 0 20px rgba(255, 69, 0, 0.7), 0 0 40px rgba(255, 165, 0, 0.4); }
+            .frame-ice img { border-radius: 50%; border: 4px solid #00bfff; box-shadow: 0 0 20px rgba(0, 191, 255, 0.7), 0 0 40px rgba(135, 206, 250, 0.4); }
+            .frame-diamond img { border-radius: 50%; border: 4px solid #b9f2ff; box-shadow: 0 0 25px rgba(185, 242, 255, 0.8), 0 0 50px rgba(255, 255, 255, 0.5); animation: diamond-sparkle 2s ease-in-out infinite; }
+            @keyframes diamond-sparkle { 0%, 100% { box-shadow: 0 0 25px rgba(185, 242, 255, 0.8); } 50% { box-shadow: 0 0 35px rgba(255, 255, 255, 1), 0 0 60px rgba(185, 242, 255, 0.9); } }
+            
+            .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+            .theme-option { text-align: center; cursor: pointer; padding: 10px; border-radius: 12px; border: 2px solid transparent; transition: all 0.2s; background: rgba(20, 20, 45, 0.5); }
+            .theme-option:hover { border-color: rgba(88, 101, 242, 0.5); transform: scale(1.02); }
+            .theme-option.selected { border-color: #5865f2; background: rgba(88, 101, 242, 0.1); }
+            .theme-option.locked { opacity: 0.5; }
+            .theme-option span { display: block; margin-top: 8px; font-size: 0.8rem; color: #a0a0c0; }
+            .theme-preview { width: 100%; height: 50px; border-radius: 8px; }
+            .theme-default { background: linear-gradient(135deg, rgba(30, 30, 60, 0.9), rgba(20, 20, 45, 0.9)); border: 1px solid #5865f2; }
+            .theme-neon { background: linear-gradient(135deg, #0a0a1a, #1a0a2a); border: 2px solid #00ff88; box-shadow: 0 0 10px rgba(0, 255, 136, 0.3); }
+            .theme-sunset { background: linear-gradient(135deg, #1a0a0a, #2a1a0a); border: 2px solid #ff6b35; box-shadow: 0 0 10px rgba(255, 107, 53, 0.3); }
+            .theme-ocean { background: linear-gradient(135deg, #0a1a2a, #0a2a3a); border: 2px solid #00b4d8; box-shadow: 0 0 10px rgba(0, 180, 216, 0.3); }
+            .theme-forest { background: linear-gradient(135deg, #0a1a0a, #1a2a1a); border: 2px solid #2d6a4f; box-shadow: 0 0 10px rgba(45, 106, 79, 0.3); }
+            .theme-galaxy { background: linear-gradient(135deg, #0a0a2a, #2a0a4a, #0a2a4a); border: 2px solid #9d4edd; box-shadow: 0 0 15px rgba(157, 78, 221, 0.4); animation: galaxy-pulse 3s ease-in-out infinite; }
+            @keyframes galaxy-pulse { 0%, 100% { box-shadow: 0 0 15px rgba(157, 78, 221, 0.4); } 50% { box-shadow: 0 0 25px rgba(157, 78, 221, 0.7); } }
             .banner-preview { height: 50px; }
             
             .save-profile-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 1rem; transition: all 0.3s; }
@@ -1216,6 +1263,78 @@ function getDashboardHTML(user, token) {
                                     </div>
                                     <div class="banner-option" data-banner="gradient6" onclick="selectBanner('gradient6')">
                                         <div class="banner-preview" style="background: linear-gradient(135deg, #0f172a, #1e3a5f);"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="option-card">
+                                <div class="option-title">&#128142; Moldura do Avatar</div>
+                                <div class="frame-grid">
+                                    <div class="frame-option selected" data-frame="none" onclick="selectFrame('none')">
+                                        <div class="frame-preview frame-none">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>Nenhuma</span>
+                                    </div>
+                                    <div class="frame-option" data-frame="gold" onclick="selectFrame('gold')">
+                                        <div class="frame-preview frame-gold">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>Ouro</span>
+                                    </div>
+                                    <div class="frame-option" data-frame="rainbow" onclick="selectFrame('rainbow')">
+                                        <div class="frame-preview frame-rainbow">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>Arco-íris</span>
+                                    </div>
+                                    <div class="frame-option" data-frame="fire" onclick="selectFrame('fire')">
+                                        <div class="frame-preview frame-fire">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>Fogo</span>
+                                    </div>
+                                    <div class="frame-option" data-frame="ice" onclick="selectFrame('ice')">
+                                        <div class="frame-preview frame-ice">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>Gelo</span>
+                                    </div>
+                                    <div class="frame-option locked" data-frame="diamond" onclick="selectFrame('diamond')">
+                                        <div class="frame-preview frame-diamond">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>&#128274; Diamante</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="option-card">
+                                <div class="option-title">&#127912; Tema do Perfil</div>
+                                <div class="theme-grid">
+                                    <div class="theme-option selected" data-theme="default" onclick="selectTheme('default')">
+                                        <div class="theme-preview theme-default"></div>
+                                        <span>Padrão</span>
+                                    </div>
+                                    <div class="theme-option" data-theme="neon" onclick="selectTheme('neon')">
+                                        <div class="theme-preview theme-neon"></div>
+                                        <span>Neon</span>
+                                    </div>
+                                    <div class="theme-option" data-theme="sunset" onclick="selectTheme('sunset')">
+                                        <div class="theme-preview theme-sunset"></div>
+                                        <span>Pôr do Sol</span>
+                                    </div>
+                                    <div class="theme-option" data-theme="ocean" onclick="selectTheme('ocean')">
+                                        <div class="theme-preview theme-ocean"></div>
+                                        <span>Oceano</span>
+                                    </div>
+                                    <div class="theme-option" data-theme="forest" onclick="selectTheme('forest')">
+                                        <div class="theme-preview theme-forest"></div>
+                                        <span>Floresta</span>
+                                    </div>
+                                    <div class="theme-option locked" data-theme="galaxy" onclick="selectTheme('galaxy')">
+                                        <div class="theme-preview theme-galaxy"></div>
+                                        <span>&#128274; Galáxia</span>
                                     </div>
                                 </div>
                             </div>
@@ -2366,6 +2485,8 @@ function getDashboardHTML(user, token) {
             
             let selectedColor = '#5865f2';
             let selectedBanner = 'gradient1';
+            let selectedFrame = 'none';
+            let selectedTheme = 'default';
             const bannerStyles = {
                 gradient1: 'linear-gradient(135deg, #5865f2, #7c3aed)',
                 gradient2: 'linear-gradient(135deg, #10b981, #06b6d4)',
@@ -2391,6 +2512,42 @@ function getDashboardHTML(user, token) {
                 document.getElementById('preview-banner').style.background = bannerStyles[banner];
             }
             
+            function selectFrame(frame) {
+                const frameEl = document.querySelector('[data-frame="' + frame + '"]');
+                if (!frameEl) return;
+                if (frameEl.classList.contains('locked')) {
+                    alert('Esta moldura está bloqueada! Compre na Loja para desbloquear.');
+                    return;
+                }
+                selectedFrame = frame;
+                document.querySelectorAll('.frame-option').forEach(el => {
+                    el.classList.toggle('selected', el.dataset.frame === frame);
+                });
+                const avatar = document.querySelector('.preview-avatar');
+                if (avatar) {
+                    avatar.className = 'preview-avatar';
+                    if (frame !== 'none') avatar.classList.add('frame-' + frame);
+                }
+            }
+            
+            function selectTheme(theme) {
+                const themeEl = document.querySelector('[data-theme="' + theme + '"]');
+                if (!themeEl) return;
+                if (themeEl.classList.contains('locked')) {
+                    alert('Este tema está bloqueado! Compre na Loja para desbloquear.');
+                    return;
+                }
+                selectedTheme = theme;
+                document.querySelectorAll('.theme-option').forEach(el => {
+                    el.classList.toggle('selected', el.dataset.theme === theme);
+                });
+                const card = document.getElementById('preview-card');
+                if (card) {
+                    card.className = 'preview-card';
+                    if (theme !== 'default') card.classList.add('theme-' + theme);
+                }
+            }
+            
             function updateBioPreview() {
                 const bio = document.getElementById('bio-input').value;
                 document.getElementById('preview-bio').textContent = bio || 'Olá! Sou novo por aqui.';
@@ -2404,6 +2561,8 @@ function getDashboardHTML(user, token) {
                     if (data.profile) {
                         if (data.profile.color) selectColor(data.profile.color);
                         if (data.profile.banner) selectBanner(data.profile.banner);
+                        if (data.profile.frame) selectFrame(data.profile.frame);
+                        if (data.profile.theme) selectTheme(data.profile.theme);
                         if (data.profile.bio) {
                             document.getElementById('bio-input').value = data.profile.bio;
                             updateBioPreview();
@@ -2420,7 +2579,7 @@ function getDashboardHTML(user, token) {
                     const res = await fetch('/api/profile?token=' + getToken(), {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ color: selectedColor, banner: selectedBanner, bio: bio })
+                        body: JSON.stringify({ color: selectedColor, banner: selectedBanner, frame: selectedFrame, theme: selectedTheme, bio: bio })
                     });
                     const data = await res.json();
                     if (data.success) {
@@ -2452,6 +2611,17 @@ function getDashboardHTML(user, token) {
                                 </div>
                             </div>
                         \`).join('');
+                        
+                        data.items.forEach(item => {
+                            if (item.id === 'frame_diamond') {
+                                const el = document.querySelector('[data-frame="diamond"]');
+                                if (el) { el.classList.remove('locked'); el.querySelector('span').textContent = 'Diamante'; }
+                            }
+                            if (item.id === 'theme_galaxy') {
+                                const el = document.querySelector('[data-theme="galaxy"]');
+                                if (el) { el.classList.remove('locked'); el.querySelector('span').textContent = 'Galáxia'; }
+                            }
+                        });
                     } else {
                         container.innerHTML = '<div class="inventory-empty">Você ainda não possui itens. Visite a Loja para comprar!</div>';
                     }
@@ -2852,7 +3022,9 @@ const SHOP_ITEMS = [
   { id: 'badge_fire', name: 'Badge de Fogo', desc: 'Uma badge ardente para seu perfil', price: 300, icon: '🔥', type: 'badge' },
   { id: 'badge_diamond', name: 'Badge Diamante', desc: 'Brilhe como um diamante', price: 1500, icon: '💎', type: 'badge' },
   { id: 'xp_boost', name: 'Boost de XP', desc: '+50% XP por 1 hora', price: 200, icon: '⚡', type: 'boost' },
-  { id: 'lottery_ticket', name: 'Bilhete de Loteria', desc: 'Tente a sorte!', price: 100, icon: '🎰', type: 'consumable' }
+  { id: 'lottery_ticket', name: 'Bilhete de Loteria', desc: 'Tente a sorte!', price: 100, icon: '🎰', type: 'consumable' },
+  { id: 'frame_diamond', name: 'Moldura Diamante', desc: 'Moldura brilhante e exclusiva para seu avatar', price: 3000, icon: '💠', type: 'frame' },
+  { id: 'theme_galaxy', name: 'Tema Galáxia', desc: 'Tema espacial exclusivo para seu perfil', price: 2500, icon: '🌌', type: 'theme' }
 ];
 
 app.get("/api/shop", authMiddleware, (req, res) => {
