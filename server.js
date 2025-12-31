@@ -514,15 +514,68 @@ app.put("/api/profile", authMiddleware, (req, res) => {
     const { color, banner, frame, bio } = req.body;
     const profiles = loadProfiles();
     
+    const existing = profiles[userId] || {};
     profiles[userId] = {
       color: color || '#5865f2',
       banner: banner || 'gradient1',
       frame: frame || 'none',
-      bio: (bio || '').substring(0, 100)
+      bio: (bio || '').substring(0, 100),
+      settings: existing.settings || {
+        hideBalance: false,
+        hideLevel: false,
+        dmNotifications: true,
+        levelUpNotifications: true
+      }
     };
     
     saveProfiles(profiles);
     res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: "Erro interno" });
+  }
+});
+
+// ================= API: CONFIGURAÇÕES =================
+app.put("/api/settings", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const { hideBalance, hideLevel, dmNotifications, levelUpNotifications } = req.body;
+    const profiles = loadProfiles();
+    
+    const existing = profiles[userId] || {};
+    profiles[userId] = {
+      color: existing.color || '#5865f2',
+      banner: existing.banner || 'gradient1',
+      frame: existing.frame || 'none',
+      bio: existing.bio || '',
+      settings: {
+        hideBalance: hideBalance || false,
+        hideLevel: hideLevel || false,
+        dmNotifications: dmNotifications !== false,
+        levelUpNotifications: levelUpNotifications !== false
+      }
+    };
+    
+    saveProfiles(profiles);
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: "Erro interno" });
+  }
+});
+
+app.get("/api/settings", authMiddleware, (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const profiles = loadProfiles();
+    const userProfile = profiles[userId] || {};
+    res.json({ 
+      settings: userProfile.settings || {
+        hideBalance: false,
+        hideLevel: false,
+        dmNotifications: true,
+        levelUpNotifications: true
+      }
+    });
   } catch (err) {
     res.status(500).json({ error: "Erro interno" });
   }
@@ -891,6 +944,10 @@ function getDashboardHTML(user, token) {
             .preview-avatar.frame-gold { border: 4px solid #ffd700; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
             .preview-avatar.frame-fire { border: 4px solid #ff4500; box-shadow: 0 0 20px rgba(255, 69, 0, 0.7), 0 0 40px rgba(255, 165, 0, 0.4); }
             .preview-avatar.frame-ice { border: 4px solid #00bfff; box-shadow: 0 0 20px rgba(0, 191, 255, 0.7), 0 0 40px rgba(135, 206, 250, 0.4); }
+            .preview-avatar.frame-emerald { border: 4px solid #50c878; box-shadow: 0 0 20px rgba(80, 200, 120, 0.7), 0 0 40px rgba(80, 200, 120, 0.3); }
+            .preview-avatar.frame-ruby { border: 4px solid #e0115f; box-shadow: 0 0 20px rgba(224, 17, 95, 0.7), 0 0 40px rgba(224, 17, 95, 0.3); }
+            .preview-avatar.frame-amethyst { border: 4px solid #9966cc; box-shadow: 0 0 20px rgba(153, 102, 204, 0.7), 0 0 40px rgba(153, 102, 204, 0.3); }
+            .preview-avatar.frame-silver { border: 4px solid #c0c0c0; box-shadow: 0 0 15px rgba(192, 192, 192, 0.6), 0 0 30px rgba(255, 255, 255, 0.3); }
             .preview-avatar.frame-diamond { border: 4px solid #b9f2ff; box-shadow: 0 0 25px rgba(185, 242, 255, 0.8), 0 0 50px rgba(255, 255, 255, 0.5); animation: diamond-sparkle 2s ease-in-out infinite; }
             .preview-info { text-align: center; padding: 0.75rem 1rem; }
             .preview-name { font-size: 1.1rem; font-weight: 600; color: white; }
@@ -932,10 +989,18 @@ function getDashboardHTML(user, token) {
             .frame-gold img { border-radius: 50%; border: 4px solid #ffd700; }
             .frame-fire img { border-radius: 50%; border: 4px solid #ff4500; box-shadow: 0 0 20px rgba(255, 69, 0, 0.7), 0 0 40px rgba(255, 165, 0, 0.4); }
             .frame-ice img { border-radius: 50%; border: 4px solid #00bfff; box-shadow: 0 0 20px rgba(0, 191, 255, 0.7), 0 0 40px rgba(135, 206, 250, 0.4); }
+            .frame-emerald img { border-radius: 50%; border: 4px solid #50c878; box-shadow: 0 0 20px rgba(80, 200, 120, 0.7), 0 0 40px rgba(80, 200, 120, 0.3); }
+            .frame-ruby img { border-radius: 50%; border: 4px solid #e0115f; box-shadow: 0 0 20px rgba(224, 17, 95, 0.7), 0 0 40px rgba(224, 17, 95, 0.3); }
+            .frame-amethyst img { border-radius: 50%; border: 4px solid #9966cc; box-shadow: 0 0 20px rgba(153, 102, 204, 0.7), 0 0 40px rgba(153, 102, 204, 0.3); }
+            .frame-silver img { border-radius: 50%; border: 4px solid #c0c0c0; box-shadow: 0 0 15px rgba(192, 192, 192, 0.6), 0 0 30px rgba(255, 255, 255, 0.3); }
             .frame-diamond img { border-radius: 50%; border: 4px solid #b9f2ff; box-shadow: 0 0 25px rgba(185, 242, 255, 0.8), 0 0 50px rgba(255, 255, 255, 0.5); animation: diamond-sparkle 2s ease-in-out infinite; }
             @keyframes diamond-sparkle { 0%, 100% { box-shadow: 0 0 25px rgba(185, 242, 255, 0.8); } 50% { box-shadow: 0 0 35px rgba(255, 255, 255, 1), 0 0 60px rgba(185, 242, 255, 0.9); } }
             
-            @keyframes galaxy-pulse { 0%, 100% { box-shadow: 0 0 15px rgba(157, 78, 221, 0.4); } 50% { box-shadow: 0 0 25px rgba(157, 78, 221, 0.7); } }
+            .settings-list { display: flex; flex-direction: column; gap: 12px; }
+            .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(20, 20, 45, 0.5); border-radius: 10px; cursor: pointer; transition: all 0.2s; }
+            .setting-item:hover { background: rgba(30, 30, 55, 0.6); }
+            .setting-item span { color: #c0c0d0; font-size: 0.9rem; }
+            .setting-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: #5865f2; cursor: pointer; }
             .banner-preview { height: 50px; }
             
             .save-profile-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 1rem; transition: all 0.3s; }
@@ -1270,6 +1335,30 @@ function getDashboardHTML(user, token) {
                                         </div>
                                         <span>Gelo</span>
                                     </div>
+                                    <div class="frame-option" data-frame="emerald" onclick="selectFrame('emerald')">
+                                        <div class="frame-preview frame-emerald">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>Esmeralda</span>
+                                    </div>
+                                    <div class="frame-option" data-frame="ruby" onclick="selectFrame('ruby')">
+                                        <div class="frame-preview frame-ruby">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>Rubi</span>
+                                    </div>
+                                    <div class="frame-option" data-frame="amethyst" onclick="selectFrame('amethyst')">
+                                        <div class="frame-preview frame-amethyst">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>Ametista</span>
+                                    </div>
+                                    <div class="frame-option" data-frame="silver" onclick="selectFrame('silver')">
+                                        <div class="frame-preview frame-silver">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>Prata</span>
+                                    </div>
                                     <div class="frame-option locked" data-frame="diamond" onclick="selectFrame('diamond')">
                                         <div class="frame-preview frame-diamond">
                                             <img src="${avatarUrl}" alt="avatar">
@@ -1279,6 +1368,34 @@ function getDashboardHTML(user, token) {
                                 </div>
                             </div>
                             
+                            
+                            <div class="option-card">
+                                <div class="option-title">&#128274; Privacidade</div>
+                                <div class="settings-list">
+                                    <label class="setting-item">
+                                        <span>Ocultar saldo no perfil</span>
+                                        <input type="checkbox" id="hide-balance" onchange="saveSettings()">
+                                    </label>
+                                    <label class="setting-item">
+                                        <span>Ocultar nível no perfil</span>
+                                        <input type="checkbox" id="hide-level" onchange="saveSettings()">
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="option-card">
+                                <div class="option-title">&#128276; Notificações</div>
+                                <div class="settings-list">
+                                    <label class="setting-item">
+                                        <span>Receber DMs do bot</span>
+                                        <input type="checkbox" id="dm-notifications" checked onchange="saveSettings()">
+                                    </label>
+                                    <label class="setting-item">
+                                        <span>Notificações de level up</span>
+                                        <input type="checkbox" id="levelup-notifications" checked onchange="saveSettings()">
+                                    </label>
+                                </div>
+                            </div>
                             
                             <div class="option-card" id="inventory-section">
                                 <div class="option-title">&#127873; Meus Itens</div>
@@ -2552,6 +2669,40 @@ function getDashboardHTML(user, token) {
             loadServers();
             loadProfile();
             loadInventory();
+            loadSettings();
+            
+            async function loadSettings() {
+                try {
+                    const res = await fetch('/api/settings?token=' + getToken());
+                    const data = await res.json();
+                    if (data.settings) {
+                        document.getElementById('hide-balance').checked = data.settings.hideBalance || false;
+                        document.getElementById('hide-level').checked = data.settings.hideLevel || false;
+                        document.getElementById('dm-notifications').checked = data.settings.dmNotifications !== false;
+                        document.getElementById('levelup-notifications').checked = data.settings.levelUpNotifications !== false;
+                    }
+                } catch (err) {
+                    console.error('Erro ao carregar configurações:', err);
+                }
+            }
+            
+            async function saveSettings() {
+                try {
+                    const settings = {
+                        hideBalance: document.getElementById('hide-balance').checked,
+                        hideLevel: document.getElementById('hide-level').checked,
+                        dmNotifications: document.getElementById('dm-notifications').checked,
+                        levelUpNotifications: document.getElementById('levelup-notifications').checked
+                    };
+                    await fetch('/api/settings?token=' + getToken(), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(settings)
+                    });
+                } catch (err) {
+                    console.error('Erro ao salvar configurações:', err);
+                }
+            }
             
             async function loadStats() {
                 try {

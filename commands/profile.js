@@ -167,6 +167,10 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
     gold: { color: "#ffd700", glow: "rgba(255, 215, 0, 0.5)" },
     fire: { color: "#ff4500", glow: "rgba(255, 69, 0, 0.7)" },
     ice: { color: "#00bfff", glow: "rgba(0, 191, 255, 0.7)" },
+    emerald: { color: "#50c878", glow: "rgba(80, 200, 120, 0.7)" },
+    ruby: { color: "#e0115f", glow: "rgba(224, 17, 95, 0.7)" },
+    amethyst: { color: "#9966cc", glow: "rgba(153, 102, 204, 0.7)" },
+    silver: { color: "#c0c0c0", glow: "rgba(192, 192, 192, 0.6)" },
     diamond: { color: "#b9f2ff", glow: "rgba(185, 242, 255, 0.8)" }
   };
 
