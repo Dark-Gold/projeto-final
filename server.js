@@ -511,14 +511,13 @@ app.get("/api/profile", authMiddleware, (req, res) => {
 app.put("/api/profile", authMiddleware, (req, res) => {
   try {
     const userId = req.userSession.user.id;
-    const { color, banner, frame, theme, bio } = req.body;
+    const { color, banner, frame, bio } = req.body;
     const profiles = loadProfiles();
     
     profiles[userId] = {
       color: color || '#5865f2',
       banner: banner || 'gradient1',
       frame: frame || 'none',
-      theme: theme || 'default',
       bio: (bio || '').substring(0, 100)
     };
     
@@ -886,11 +885,6 @@ function getDashboardHTML(user, token) {
             .profile-page { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; max-width: 900px; }
             .profile-preview { position: sticky; top: 100px; }
             .preview-card { background: linear-gradient(135deg, rgba(30, 30, 60, 0.9) 0%, rgba(20, 20, 45, 0.9) 100%); border-radius: 16px; overflow: hidden; border: 2px solid #5865f2; transition: all 0.3s; }
-            .preview-card.theme-neon { background: linear-gradient(135deg, #0a0a1a, #1a0a2a); border-color: #00ff88; box-shadow: 0 0 20px rgba(0, 255, 136, 0.3); }
-            .preview-card.theme-sunset { background: linear-gradient(135deg, #1a0a0a, #2a1a0a); border-color: #ff6b35; box-shadow: 0 0 20px rgba(255, 107, 53, 0.3); }
-            .preview-card.theme-ocean { background: linear-gradient(135deg, #0a1a2a, #0a2a3a); border-color: #00b4d8; box-shadow: 0 0 20px rgba(0, 180, 216, 0.3); }
-            .preview-card.theme-forest { background: linear-gradient(135deg, #0a1a0a, #1a2a1a); border-color: #2d6a4f; box-shadow: 0 0 20px rgba(45, 106, 79, 0.3); }
-            .preview-card.theme-galaxy { background: linear-gradient(135deg, #0a0a2a, #2a0a4a, #0a2a4a); border-color: #9d4edd; box-shadow: 0 0 25px rgba(157, 78, 221, 0.5); animation: galaxy-pulse 3s ease-in-out infinite; }
             .preview-banner { height: 80px; background: linear-gradient(135deg, #5865f2, #7c3aed); }
             .preview-avatar { width: 70px; height: 70px; border-radius: 50%; border: 4px solid #1a1a35; margin: -35px auto 0; overflow: hidden; background: #2a2a4a; transition: all 0.3s; }
             .preview-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -941,19 +935,6 @@ function getDashboardHTML(user, token) {
             .frame-diamond img { border-radius: 50%; border: 4px solid #b9f2ff; box-shadow: 0 0 25px rgba(185, 242, 255, 0.8), 0 0 50px rgba(255, 255, 255, 0.5); animation: diamond-sparkle 2s ease-in-out infinite; }
             @keyframes diamond-sparkle { 0%, 100% { box-shadow: 0 0 25px rgba(185, 242, 255, 0.8); } 50% { box-shadow: 0 0 35px rgba(255, 255, 255, 1), 0 0 60px rgba(185, 242, 255, 0.9); } }
             
-            .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-            .theme-option { text-align: center; cursor: pointer; padding: 10px; border-radius: 12px; border: 2px solid transparent; transition: all 0.2s; background: rgba(20, 20, 45, 0.5); }
-            .theme-option:hover { border-color: rgba(88, 101, 242, 0.5); transform: scale(1.02); }
-            .theme-option.selected { border-color: #5865f2; background: rgba(88, 101, 242, 0.1); }
-            .theme-option.locked { opacity: 0.5; }
-            .theme-option span { display: block; margin-top: 8px; font-size: 0.8rem; color: #a0a0c0; }
-            .theme-preview { width: 100%; height: 50px; border-radius: 8px; }
-            .theme-default { background: linear-gradient(135deg, rgba(30, 30, 60, 0.9), rgba(20, 20, 45, 0.9)); border: 1px solid #5865f2; }
-            .theme-neon { background: linear-gradient(135deg, #0a0a1a, #1a0a2a); border: 2px solid #00ff88; box-shadow: 0 0 10px rgba(0, 255, 136, 0.3); }
-            .theme-sunset { background: linear-gradient(135deg, #1a0a0a, #2a1a0a); border: 2px solid #ff6b35; box-shadow: 0 0 10px rgba(255, 107, 53, 0.3); }
-            .theme-ocean { background: linear-gradient(135deg, #0a1a2a, #0a2a3a); border: 2px solid #00b4d8; box-shadow: 0 0 10px rgba(0, 180, 216, 0.3); }
-            .theme-forest { background: linear-gradient(135deg, #0a1a0a, #1a2a1a); border: 2px solid #2d6a4f; box-shadow: 0 0 10px rgba(45, 106, 79, 0.3); }
-            .theme-galaxy { background: linear-gradient(135deg, #0a0a2a, #2a0a4a, #0a2a4a); border: 2px solid #9d4edd; box-shadow: 0 0 15px rgba(157, 78, 221, 0.4); animation: galaxy-pulse 3s ease-in-out infinite; }
             @keyframes galaxy-pulse { 0%, 100% { box-shadow: 0 0 15px rgba(157, 78, 221, 0.4); } 50% { box-shadow: 0 0 25px rgba(157, 78, 221, 0.7); } }
             .banner-preview { height: 50px; }
             
@@ -1298,35 +1279,6 @@ function getDashboardHTML(user, token) {
                                 </div>
                             </div>
                             
-                            <div class="option-card">
-                                <div class="option-title">&#127912; Tema do Perfil</div>
-                                <div class="theme-grid">
-                                    <div class="theme-option selected" data-theme="default" onclick="selectTheme('default')">
-                                        <div class="theme-preview theme-default"></div>
-                                        <span>Padrão</span>
-                                    </div>
-                                    <div class="theme-option" data-theme="neon" onclick="selectTheme('neon')">
-                                        <div class="theme-preview theme-neon"></div>
-                                        <span>Neon</span>
-                                    </div>
-                                    <div class="theme-option" data-theme="sunset" onclick="selectTheme('sunset')">
-                                        <div class="theme-preview theme-sunset"></div>
-                                        <span>Pôr do Sol</span>
-                                    </div>
-                                    <div class="theme-option" data-theme="ocean" onclick="selectTheme('ocean')">
-                                        <div class="theme-preview theme-ocean"></div>
-                                        <span>Oceano</span>
-                                    </div>
-                                    <div class="theme-option" data-theme="forest" onclick="selectTheme('forest')">
-                                        <div class="theme-preview theme-forest"></div>
-                                        <span>Floresta</span>
-                                    </div>
-                                    <div class="theme-option locked" data-theme="galaxy" onclick="selectTheme('galaxy')">
-                                        <div class="theme-preview theme-galaxy"></div>
-                                        <span>&#128274; Galáxia</span>
-                                    </div>
-                                </div>
-                            </div>
                             
                             <div class="option-card" id="inventory-section">
                                 <div class="option-title">&#127873; Meus Itens</div>
@@ -2475,7 +2427,6 @@ function getDashboardHTML(user, token) {
             let selectedColor = '#5865f2';
             let selectedBanner = 'gradient1';
             let selectedFrame = 'none';
-            let selectedTheme = 'default';
             const bannerStyles = {
                 gradient1: 'linear-gradient(135deg, #5865f2, #7c3aed)',
                 gradient2: 'linear-gradient(135deg, #10b981, #06b6d4)',
@@ -2519,23 +2470,6 @@ function getDashboardHTML(user, token) {
                 }
             }
             
-            function selectTheme(theme) {
-                const themeEl = document.querySelector('[data-theme="' + theme + '"]');
-                if (!themeEl) return;
-                if (themeEl.classList.contains('locked')) {
-                    alert('Este tema está bloqueado! Compre na Loja para desbloquear.');
-                    return;
-                }
-                selectedTheme = theme;
-                document.querySelectorAll('.theme-option').forEach(el => {
-                    el.classList.toggle('selected', el.dataset.theme === theme);
-                });
-                const card = document.getElementById('preview-card');
-                if (card) {
-                    card.className = 'preview-card';
-                    if (theme !== 'default') card.classList.add('theme-' + theme);
-                }
-            }
             
             function updateBioPreview() {
                 const bio = document.getElementById('bio-input').value;
@@ -2568,7 +2502,7 @@ function getDashboardHTML(user, token) {
                     const res = await fetch('/api/profile?token=' + getToken(), {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ color: selectedColor, banner: selectedBanner, frame: selectedFrame, theme: selectedTheme, bio: bio })
+                        body: JSON.stringify({ color: selectedColor, banner: selectedBanner, frame: selectedFrame, bio: bio })
                     });
                     const data = await res.json();
                     if (data.success) {
@@ -2605,10 +2539,6 @@ function getDashboardHTML(user, token) {
                             if (item.id === 'frame_diamond') {
                                 const el = document.querySelector('[data-frame="diamond"]');
                                 if (el) { el.classList.remove('locked'); el.querySelector('span').textContent = 'Diamante'; }
-                            }
-                            if (item.id === 'theme_galaxy') {
-                                const el = document.querySelector('[data-theme="galaxy"]');
-                                if (el) { el.classList.remove('locked'); el.querySelector('span').textContent = 'Galáxia'; }
                             }
                         });
                     } else {
@@ -3012,8 +2942,7 @@ const SHOP_ITEMS = [
   { id: 'badge_diamond', name: 'Badge Diamante', desc: 'Brilhe como um diamante', price: 1500, icon: '💎', type: 'badge' },
   { id: 'xp_boost', name: 'Boost de XP', desc: '+50% XP por 1 hora', price: 200, icon: '⚡', type: 'boost' },
   { id: 'lottery_ticket', name: 'Bilhete de Loteria', desc: 'Tente a sorte!', price: 100, icon: '🎰', type: 'consumable' },
-  { id: 'frame_diamond', name: 'Moldura Diamante', desc: 'Moldura brilhante e exclusiva para seu avatar', price: 3000, icon: '💠', type: 'frame' },
-  { id: 'theme_galaxy', name: 'Tema Galáxia', desc: 'Tema espacial exclusivo para seu perfil', price: 2500, icon: '🌌', type: 'theme' }
+  { id: 'frame_diamond', name: 'Moldura Diamante', desc: 'Moldura brilhante e exclusiva para seu avatar', price: 3000, icon: '💠', type: 'frame' }
 ];
 
 app.get("/api/shop", authMiddleware, (req, res) => {
