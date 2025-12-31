@@ -2810,15 +2810,15 @@ function getDashboardHTML(user, token) {
                                 <h3>&#128100; Personagem</h3>
                                 <div class="rpg-stat">
                                     <span class="rpg-stat-label">Nome</span>
-                                    <span class="rpg-stat-value">\${data.character?.name || 'Aventureiro'}</span>
+                                    <span class="rpg-stat-value">\${data.name || 'Aventureiro'}</span>
                                 </div>
                                 <div class="rpg-stat">
                                     <span class="rpg-stat-label">Classe</span>
-                                    <span class="rpg-stat-value">\${data.character?.class || 'Desconhecida'}</span>
+                                    <span class="rpg-stat-value">\${data.characterClass || 'Desconhecida'}</span>
                                 </div>
                                 <div class="rpg-stat">
                                     <span class="rpg-stat-label">Cenário</span>
-                                    <span class="rpg-stat-value">\${data.scenario?.name || 'Desconhecido'}</span>
+                                    <span class="rpg-stat-value">\${data.scenario || 'Desconhecido'}</span>
                                 </div>
                                 \${data.isPaused || data.paused ? '<div style="margin-top:1rem;"><span class="rpg-paused">PAUSADO</span></div>' : ''}
                             </div>
@@ -3005,17 +3005,19 @@ app.get("/api/rpg", authMiddleware, (req, res) => {
     const sessions = JSON.parse(fs.readFileSync("./data/rpg_sessions.json", "utf8") || "{}");
     const session = sessions[userId];
     
-    if (session) {
+    if (session && session.character) {
+      const char = session.character;
       res.json({
         active: true,
-        character: session.character,
-        scenario: session.scenario,
-        hp: session.hp,
-        maxHp: session.maxHp,
-        gold: session.gold,
-        xp: session.xp,
-        level: session.level,
-        inventory: session.inventory || [],
+        name: char.name || 'Desconhecido',
+        characterClass: char.class?.name || 'Desconhecida',
+        scenario: session.scenario?.name || 'Desconhecido',
+        hp: char.hp || 0,
+        maxHp: char.maxHp || 100,
+        gold: char.gold || 0,
+        xp: char.xp || 0,
+        level: char.level || 1,
+        inventory: char.inventory || [],
         isPaused: session.paused || false
       });
     } else {

@@ -2,7 +2,13 @@
   "919449152402886696": {
     "color": "#ec4899",
     "banner": "gradient4",
-    "frame": "diamond",
-    "bio": ""
+    "frame": "amethyst",
+    "bio": "",
+    "settings": {
+      "hideBalance": false,
+      "hideLevel": false,
+      "dmNotifications": true,
+      "levelUpNotifications": true
+    }
   }
 }
