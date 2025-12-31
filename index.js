@@ -298,12 +298,14 @@ client.on("messageCreate", async (message) => {
   if (!db[message.guild.id][message.author.id]) {
     db[message.guild.id][message.author.id] = { xp: 0, level: 1 };
   }
+  
+  const userData = db[message.guild.id][message.author.id];
+  userData.username = message.author.username;
+  userData.avatarURL = message.author.displayAvatarURL({ format: 'png', size: 128 });
 
   const xpBase = guildConfig.xpBase || 15;
   const multiplier = guildConfig.xpMultiplier || 1;
   const xpGain = Math.floor(xpBase * multiplier);
-  
-  const userData = db[message.guild.id][message.author.id];
   const oldLevel = userData.level;
   userData.xp += xpGain;
   
