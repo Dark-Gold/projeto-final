@@ -166,7 +166,6 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   const frameStyles = {
     none: { color: null, glow: null },
     gold: { color: "#ffd700", glow: "rgba(255, 215, 0, 0.5)" },
-    rainbow: { color: "#ff0000", glow: "rgba(255, 0, 255, 0.5)", rainbow: true },
     fire: { color: "#ff4500", glow: "rgba(255, 69, 0, 0.7)" },
     ice: { color: "#00bfff", glow: "rgba(0, 191, 255, 0.7)" },
     diamond: { color: "#b9f2ff", glow: "rgba(185, 242, 255, 0.8)" }

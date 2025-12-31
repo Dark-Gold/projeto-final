@@ -895,8 +895,6 @@ function getDashboardHTML(user, token) {
             .preview-avatar { width: 70px; height: 70px; border-radius: 50%; border: 4px solid #1a1a35; margin: -35px auto 0; overflow: hidden; background: #2a2a4a; transition: all 0.3s; }
             .preview-avatar img { width: 100%; height: 100%; object-fit: cover; }
             .preview-avatar.frame-gold { border: 4px solid #ffd700; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
-            .preview-avatar.frame-rainbow { animation: rainbow-glow 3s linear infinite; border: 4px solid #ff0000; }
-            @keyframes rainbow-glow { 0% { border-color: #ff0000; box-shadow: 0 0 15px #ff0000; } 16% { border-color: #ff7f00; box-shadow: 0 0 15px #ff7f00; } 33% { border-color: #ffff00; box-shadow: 0 0 15px #ffff00; } 50% { border-color: #00ff00; box-shadow: 0 0 15px #00ff00; } 66% { border-color: #0000ff; box-shadow: 0 0 15px #0000ff; } 83% { border-color: #8b00ff; box-shadow: 0 0 15px #8b00ff; } 100% { border-color: #ff0000; box-shadow: 0 0 15px #ff0000; } }
             .preview-avatar.frame-fire { border: 4px solid #ff4500; box-shadow: 0 0 20px rgba(255, 69, 0, 0.7), 0 0 40px rgba(255, 165, 0, 0.4); }
             .preview-avatar.frame-ice { border: 4px solid #00bfff; box-shadow: 0 0 20px rgba(0, 191, 255, 0.7), 0 0 40px rgba(135, 206, 250, 0.4); }
             .preview-avatar.frame-diamond { border: 4px solid #b9f2ff; box-shadow: 0 0 25px rgba(185, 242, 255, 0.8), 0 0 50px rgba(255, 255, 255, 0.5); animation: diamond-sparkle 2s ease-in-out infinite; }
@@ -938,9 +936,6 @@ function getDashboardHTML(user, token) {
             .frame-none { border: 3px solid #4a4a6a; }
             .frame-gold { border: 4px solid; border-image: linear-gradient(135deg, #ffd700, #ffaa00, #ffd700) 1; border-radius: 50%; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
             .frame-gold img { border-radius: 50%; border: 4px solid #ffd700; }
-            .frame-rainbow { animation: rainbow-border 3s linear infinite; }
-            .frame-rainbow img { border-radius: 50%; border: 4px solid transparent; background: linear-gradient(white, white) padding-box, linear-gradient(135deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #8b00ff, #ff0000) border-box; }
-            @keyframes rainbow-border { 0%, 100% { filter: hue-rotate(0deg); } 50% { filter: hue-rotate(180deg); } }
             .frame-fire img { border-radius: 50%; border: 4px solid #ff4500; box-shadow: 0 0 20px rgba(255, 69, 0, 0.7), 0 0 40px rgba(255, 165, 0, 0.4); }
             .frame-ice img { border-radius: 50%; border: 4px solid #00bfff; box-shadow: 0 0 20px rgba(0, 191, 255, 0.7), 0 0 40px rgba(135, 206, 250, 0.4); }
             .frame-diamond img { border-radius: 50%; border: 4px solid #b9f2ff; box-shadow: 0 0 25px rgba(185, 242, 255, 0.8), 0 0 50px rgba(255, 255, 255, 0.5); animation: diamond-sparkle 2s ease-in-out infinite; }
@@ -1281,12 +1276,6 @@ function getDashboardHTML(user, token) {
                                             <img src="${avatarUrl}" alt="avatar">
                                         </div>
                                         <span>Ouro</span>
-                                    </div>
-                                    <div class="frame-option" data-frame="rainbow" onclick="selectFrame('rainbow')">
-                                        <div class="frame-preview frame-rainbow">
-                                            <img src="${avatarUrl}" alt="avatar">
-                                        </div>
-                                        <span>Arco-íris</span>
                                     </div>
                                     <div class="frame-option" data-frame="fire" onclick="selectFrame('fire')">
                                         <div class="frame-preview frame-fire">
