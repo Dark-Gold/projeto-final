@@ -274,7 +274,7 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
       logJoin, logDelete, logEdit, logChannelGeneral,
       immuneRole, modRole, ignoredChannel,
       autoRoleAtivo, autoRoleId,
-      economiaAtiva, workMin, workMax, workCooldown, robChance,
+      economiaAtiva, robChance,
       xpAtivo, levelUpChannel, xpBase, xpMultiplier, levelNotify,
       levelUpMessage, ticketOpenMessage,
       starboardAtivo, starboardChannel, starboardEmoji, starboardMin,
@@ -338,9 +338,6 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     
     // Economia
     if (typeof economiaAtiva === 'boolean') config[guildId].economiaAtiva = economiaAtiva;
-    if (typeof workMin === 'number' && workMin >= 10 && workMin <= 500) config[guildId].workMin = workMin;
-    if (typeof workMax === 'number' && workMax >= 50 && workMax <= 1000) config[guildId].workMax = workMax;
-    if (typeof workCooldown === 'number' && workCooldown >= 1 && workCooldown <= 120) config[guildId].workCooldown = workCooldown;
     if (typeof robChance === 'number' && robChance >= 10 && robChance <= 80) config[guildId].robChance = robChance;
     
     // XP e Níveis
@@ -641,8 +638,8 @@ app.get("/commands", (req, res) => {
                         <div class="command-desc">Veja quanto Noxis você tem na carteira</div>
                     </div>
                     <div class="command-card">
-                        <div class="command-name">/trabalhar</div>
-                        <div class="command-desc">Trabalhe para ganhar Noxis</div>
+                        <div class="command-name">/daily</div>
+                        <div class="command-desc">Resgate sua recompensa diária de Noxis</div>
                     </div>
                     <div class="command-card">
                         <div class="command-name">/pagar</div>
@@ -2060,27 +2057,6 @@ function getDashboardHTML(user, token) {
                                     </div>
                                     <div class="config-row">
                                         <div>
-                                            <div class="config-label">Work Mínimo</div>
-                                            <div class="config-hint">Valor mínimo de Noxis</div>
-                                        </div>
-                                        <input type="number" class="input-field" id="workmin-\${server.id}" value="\${cfg.workMin || 50}" min="10" max="500">
-                                    </div>
-                                    <div class="config-row">
-                                        <div>
-                                            <div class="config-label">Work Máximo</div>
-                                            <div class="config-hint">Valor máximo de Noxis</div>
-                                        </div>
-                                        <input type="number" class="input-field" id="workmax-\${server.id}" value="\${cfg.workMax || 200}" min="50" max="1000">
-                                    </div>
-                                    <div class="config-row">
-                                        <div>
-                                            <div class="config-label">Cooldown Work (min)</div>
-                                            <div class="config-hint">Tempo entre trabalhos</div>
-                                        </div>
-                                        <input type="number" class="input-field" id="workcooldown-\${server.id}" value="\${cfg.workCooldown || 30}" min="1" max="120">
-                                    </div>
-                                    <div class="config-row">
-                                        <div>
                                             <div class="config-label">Taxa de Roubo (%)</div>
                                             <div class="config-hint">Chance de sucesso do /rob</div>
                                         </div>
@@ -2401,9 +2377,6 @@ function getDashboardHTML(user, token) {
                     autoRoleAtivo: document.getElementById('autorole-' + guildId).checked,
                     autoRoleId: document.getElementById('autoroleid-' + guildId).value || '',
                     economiaAtiva: document.getElementById('economia-' + guildId).checked,
-                    workMin: parseInt(document.getElementById('workmin-' + guildId).value) || 50,
-                    workMax: parseInt(document.getElementById('workmax-' + guildId).value) || 200,
-                    workCooldown: parseInt(document.getElementById('workcooldown-' + guildId).value) || 30,
                     robChance: parseInt(document.getElementById('robchance-' + guildId).value) || 40,
                     xpAtivo: document.getElementById('xp-' + guildId).checked,
                     levelUpChannel: document.getElementById('levelchannel-' + guildId).value || '',
