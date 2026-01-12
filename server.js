@@ -672,6 +672,60 @@ app.get("/commands", (req, res) => {
             </div>
             
             <div class="category">
+                <div class="category-title"><span class="category-icon">&#128737;</span> Moderação</div>
+                <div class="commands-grid">
+                    <div class="command-card">
+                        <div class="command-name">/ban</div>
+                        <div class="command-desc">Banir um membro do servidor</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/unban</div>
+                        <div class="command-desc">Desbanir um usuário pelo ID</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/kick</div>
+                        <div class="command-desc">Expulsar um membro do servidor</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/mute</div>
+                        <div class="command-desc">Silenciar um membro por tempo determinado</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/unmute</div>
+                        <div class="command-desc">Remover silenciamento de um membro</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/warn</div>
+                        <div class="command-desc">Dar um aviso a um membro</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/warns</div>
+                        <div class="command-desc">Ver ou limpar avisos de um membro</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/clear</div>
+                        <div class="command-desc">Limpar mensagens do canal</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/slowmode</div>
+                        <div class="command-desc">Definir modo lento no canal</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/lock</div>
+                        <div class="command-desc">Trancar o canal (impedir mensagens)</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/unlock</div>
+                        <div class="command-desc">Destrancar o canal</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/hackban</div>
+                        <div class="command-desc">Banir usuário pelo ID (mesmo fora do servidor)</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="category">
                 <div class="category-title"><span class="category-icon">&#128736;</span> Utilidades</div>
                 <div class="commands-grid">
                     <div class="command-card">

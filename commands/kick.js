@@ -1,0 +1,77 @@
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName("kick")
+    .setDescription("Expulsar um membro do servidor")
+    .addUserOption(opt =>
+      opt.setName("usuario")
+        .setDescription("Usuário a ser expulso")
+        .setRequired(true)
+    )
+    .addStringOption(opt =>
+      opt.setName("motivo")
+        .setDescription("Motivo da expulsão")
+        .setRequired(false)
+    )
+    .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers),
+
+  async execute(interaction) {
+    const target = interaction.options.getUser("usuario");
+    const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
+    const member = interaction.guild.members.cache.get(target.id);
+
+    if (!member) {
+      return interaction.reply({ content: "❌ Usuário não encontrado no servidor.", ephemeral: true });
+    }
+
+    if (target.id === interaction.user.id) {
+      return interaction.reply({ content: "❌ Você não pode se expulsar.", ephemeral: true });
+    }
+
+    if (target.id === interaction.client.user.id) {
+      return interaction.reply({ content: "❌ Eu não posso me expulsar.", ephemeral: true });
+    }
+
+    if (!member.kickable) {
+      return interaction.reply({ content: "❌ Não tenho permissão para expulsar este usuário.", ephemeral: true });
+    }
+
+    if (member.roles.highest.position >= interaction.member.roles.highest.position) {
+      return interaction.reply({ content: "❌ Você não pode expulsar alguém com cargo igual ou superior ao seu.", ephemeral: true });
+    }
+
+    try {
+      try {
+        await target.send({
+          embeds: [new EmbedBuilder()
+            .setColor(0xFFA500)
+            .setTitle("👢 Você foi expulso!")
+            .setDescription(`Você foi expulso de **${interaction.guild.name}**`)
+            .addFields({ name: "Motivo", value: reason })
+            .setTimestamp()
+          ]
+        });
+      } catch (e) {}
+
+      await member.kick(`${reason} | Por: ${interaction.user.tag}`);
+
+      const embed = new EmbedBuilder()
+        .setColor(0xFFA500)
+        .setTitle("👢 Usuário Expulso")
+        .setThumbnail(target.displayAvatarURL())
+        .addFields(
+          { name: "Usuário", value: `${target.tag} (${target.id})`, inline: true },
+          { name: "Moderador", value: interaction.user.tag, inline: true },
+          { name: "Motivo", value: reason }
+        )
+        .setTimestamp();
+
+      await interaction.reply({ embeds: [embed] });
+
+    } catch (err) {
+      console.error("Erro ao expulsar:", err);
+      await interaction.reply({ content: "❌ Erro ao expulsar o usuário.", ephemeral: true });
+    }
+  }
+};

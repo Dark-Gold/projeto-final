@@ -1,0 +1,39 @@
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName("lock")
+    .setDescription("Trancar o canal (impedir mensagens)")
+    .addStringOption(opt =>
+      opt.setName("motivo")
+        .setDescription("Motivo do trancamento")
+        .setRequired(false)
+    )
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
+
+  async execute(interaction) {
+    const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
+
+    try {
+      await interaction.channel.permissionOverwrites.edit(interaction.guild.roles.everyone, {
+        SendMessages: false
+      });
+
+      const embed = new EmbedBuilder()
+        .setColor(0xED4245)
+        .setTitle("🔒 Canal Trancado")
+        .setDescription("Este canal foi trancado por um moderador.")
+        .addFields(
+          { name: "Moderador", value: interaction.user.tag, inline: true },
+          { name: "Motivo", value: reason }
+        )
+        .setTimestamp();
+
+      await interaction.reply({ embeds: [embed] });
+
+    } catch (err) {
+      console.error("Erro ao trancar canal:", err);
+      await interaction.reply({ content: "❌ Erro ao trancar o canal.", ephemeral: true });
+    }
+  }
+};
