@@ -2,10 +2,14 @@
   "1023357445063581776": {
     "919449152402886696": {
       "messages": {
-        "total": 1,
+        "total": 2,
         "daily": [
           {
             "time": 1768252220104,
+            "count": 1
+          },
+          {
+            "time": 1768255553815,
             "count": 1
           }
         ]
@@ -15,7 +19,7 @@
         "daily": []
       },
       "channels": {
-        "geral": 1
+        "geral": 2
       },
       "voiceChannels": {}
     }

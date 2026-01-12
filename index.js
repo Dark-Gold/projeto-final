@@ -783,12 +783,14 @@ client.on("interactionCreate", async (interaction) => {
 
   } catch (err) {
     console.error("Erro interaction:", err);
-    if (!interaction.replied && !interaction.deferred) {
-      await interaction.reply({
-        content: "❌ Erro inesperado.",
-        ephemeral: true
-      });
-    }
+    try {
+      if (!interaction.replied && !interaction.deferred) {
+        await interaction.reply({
+          content: "❌ Erro inesperado.",
+          flags: 64
+        });
+      }
+    } catch (e) {}
   }
 });
 
