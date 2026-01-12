@@ -23,5 +23,26 @@
       },
       "voiceChannels": {}
     }
+  },
+  "1085393516693299270": {
+    "919449152402886696": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1768259402804,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "🔒・logs": 1
+      },
+      "voiceChannels": {}
+    }
   }
 }
