@@ -846,8 +846,8 @@ function getDashboardHTML(user, token) {
             
             .logout-btn { margin: 1rem 1.25rem; padding: 0.75rem; background: rgba(239, 68, 68, 0.15); color: #ef4444; border: none; border-radius: 8px; cursor: pointer; font-family: inherit; font-weight: 500; width: calc(100% - 2.5rem); transition: all 0.2s; }
             .logout-btn:hover { background: rgba(239, 68, 68, 0.25); }
-            .invite-btn { display: block; margin: 1rem; padding: 0.9rem 1rem; background: linear-gradient(135deg, #10b981, #059669); color: white; text-decoration: none; border-radius: 12px; font-weight: 600; text-align: center; transition: all 0.3s; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
-            .invite-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); }
+            .invite-btn { display: block; margin: 0.75rem 1rem; padding: 0.5rem 0.75rem; background: linear-gradient(135deg, #10b981, #059669); color: white; text-decoration: none; border-radius: 8px; font-weight: 500; font-size: 0.85rem; text-align: center; transition: all 0.3s; }
+            .invite-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
             
             .main-content { margin-left: 280px; flex: 1; min-height: 100vh; }
             .top-bar { background: rgba(26, 26, 53, 0.8); backdrop-filter: blur(10px); padding: 1rem 2rem; border-bottom: 1px solid rgba(255,255,255,0.05); position: sticky; top: 0; z-index: 10; }
