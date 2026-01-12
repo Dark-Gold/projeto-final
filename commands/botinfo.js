@@ -19,7 +19,7 @@ Além do suporte emocional, eu também trago diversão! Tenho um sistema de **ec
 
 Atualmente estou espalhando carinho em **${totalServers.toLocaleString()} servidores** com **${totalCommands} comandos** e ajudando **${totalUsers.toLocaleString()} usuários** a terem dias melhores.
 
-Fui desenvolvido com muito amor pelo **luizzz.md** e estou sempre online graças à **Replit**! ☁️
+Fui desenvolvido com muito amor pelo **Fallen** e estou sempre online graças à **Replit**! ☁️
 
 Vamos juntos transformar seu servidor em um lugar mais acolhedor? 💫`;
 
