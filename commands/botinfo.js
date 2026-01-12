@@ -19,26 +19,54 @@ module.exports = {
       }
     } catch (e) {}
 
-    const description = `Olá! Eu sou o **Denoxis**, um bot completo para o seu servidor.
-
-**🎯 O que eu faço:**
-• 💰 **Economia** — Noxis, recompensas diárias e loja
-• ⭐ **XP e Níveis** — Rankings locais e globais
-• 💬 **Social** — Casamento, abraços, perfis
-• 🎮 **Diversão** — Comandos interativos
-• 🛡️ **Moderação** — Ferramentas para seu servidor
-• 💜 **Apoio** — Atendimento emocional com IA
-
-Desenvolvido por **${developerName}** · Hospedado na **Replit**
-
-\`${totalServers} servidores\` · \`${totalUsers.toLocaleString()} usuários\` · \`${totalCommands} comandos\``;
-
     const embed = new EmbedBuilder()
       .setColor(0x00CED1)
       .setAuthor({ name: client.user.username, iconURL: client.user.displayAvatarURL() })
       .setThumbnail(client.user.displayAvatarURL({ size: 512 }))
-      .setDescription(description)
-      .setFooter({ text: 'Denoxis • Seu bot multifuncional', iconURL: client.user.displayAvatarURL() })
+      .setDescription(`Olá! Eu sou o **Denoxis**, um bot completo para o seu servidor.`)
+      .addFields(
+        { 
+          name: '💰 Economia', 
+          value: 'Noxis, daily, loja e transferências', 
+          inline: true 
+        },
+        { 
+          name: '⭐ XP e Níveis', 
+          value: 'Rankings locais e globais', 
+          inline: true 
+        },
+        { 
+          name: '💬 Social', 
+          value: 'Casamento, abraços e perfis', 
+          inline: true 
+        },
+        { 
+          name: '🎮 Diversão', 
+          value: 'Comandos interativos', 
+          inline: true 
+        },
+        { 
+          name: '🛡️ Moderação', 
+          value: 'Warns, bans e logs', 
+          inline: true 
+        },
+        { 
+          name: '💜 Apoio', 
+          value: 'Atendimento emocional', 
+          inline: true 
+        },
+        {
+          name: '📊 Estatísticas',
+          value: `\`${totalServers}\` servidores · \`${totalUsers.toLocaleString()}\` usuários · \`${totalCommands}\` comandos`,
+          inline: false
+        },
+        {
+          name: '👨‍💻 Desenvolvedor',
+          value: `**${developerName}** · Hospedado na **Replit**`,
+          inline: false
+        }
+      )
+      .setFooter({ text: 'Denoxis', iconURL: client.user.displayAvatarURL() })
       .setTimestamp();
 
     const row = new ActionRowBuilder().addComponents(
