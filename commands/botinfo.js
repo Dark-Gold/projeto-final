@@ -11,6 +11,14 @@ module.exports = {
     const totalUsers = client.guilds.cache.reduce((sum, guild) => sum + guild.memberCount, 0);
     const totalCommands = client.commands?.size || 0;
 
+    let developerName = "o desenvolvedor";
+    try {
+      const app = await client.application.fetch();
+      if (app.owner) {
+        developerName = app.owner.username || app.owner.name || "o desenvolvedor";
+      }
+    } catch (e) {}
+
     const story = `Olá, eu me chamo **Denoxis**! 💜
 
 Eu sou um bot criado para trazer acolhimento e alegria para o seu servidor. Quando você precisar de alguém para conversar, estarei aqui — com todo carinho e sem julgamentos.
@@ -19,7 +27,7 @@ Além do suporte emocional, eu também trago diversão! Tenho um sistema de **ec
 
 Atualmente estou espalhando carinho em **${totalServers.toLocaleString()} servidores** com **${totalCommands} comandos** e ajudando **${totalUsers.toLocaleString()} usuários** a terem dias melhores.
 
-Fui desenvolvido com muito amor pelo **Fallen** e estou sempre online graças à **Replit**! ☁️
+Fui desenvolvido com muito amor pelo **${developerName}** e estou sempre online graças à **Replit**! ☁️
 
 Vamos juntos transformar seu servidor em um lugar mais acolhedor? 💫`;
 
