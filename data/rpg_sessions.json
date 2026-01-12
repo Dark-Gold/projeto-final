@@ -35,54 +35,6 @@
     "history": [
       {
         "role": "user",
-        "content": "Investigar rumores na taverna"
-      },
-      {
-        "role": "assistant",
-        "content": "Você entra na taverna e se aproxima do balcão, onde um velho bêbado murmura sobre um dragão negro que foi visto nas montanhas ao norte. Ele menciona que o dragão guarda um tesouro imenso, mas que muitos que tentaram enfrentá-lo nunca voltaram. Outros aldeões ouvem a conversa e afirmam que há uma caverna antiga que pode levar até o dragão."
-      },
-      {
-        "role": "user",
-        "content": "Conversar com outros aldeões"
-      },
-      {
-        "role": "assistant",
-        "content": "Você se dirige a um grupo de aldeões e pergunta sobre o dragão. Eles falam sobre como o dragão aparece ao entardecer e que costumava ser uma criatura benevolente, mas foi corrompido por uma antiga maldição. Um dos aldeões menciona que existe um artefato mágico que pode ajudar a acalmar a fera, mas está guardado em um templo distante."
-      },
-      {
-        "role": "user",
-        "content": "Continuar explorando"
-      },
-      {
-        "role": "assistant",
-        "content": "Você decide explorar mais a aldeia, observando suas ruas de madeira e as casas simples. Ao se aproximar da floresta, nota um velho mapa pregado em uma árvore, que parece indicar a localização do templo mencionado. O mapa revela um caminho seguro, mas também alerta sobre criaturas perigosas que habitam a floresta."
-      },
-      {
-        "role": "user",
-        "content": "Continuar explorando"
-      },
-      {
-        "role": "assistant",
-        "content": "Você se aprofunda na floresta, seguindo o mapa cuidadosamente. A vegetação é densa, mas você consegue avistar uma clareira onde um grupo de goblins está reunido em volta de uma fogueira. Eles parecem distraídos, mas a atmosfera é tensa e você percebe que estão armados."
-      },
-      {
-        "role": "user",
-        "content": "Continuar explorando"
-      },
-      {
-        "role": "assistant",
-        "content": "Você decide contornar a clareira dos goblins, evitando um confronto desnecessário. Enquanto avança, encontra um caminho estreito entre as árvores que leva a uma caverna escura. Um sussurro suave parece emanar de dentro da caverna, atraindo sua curiosidade."
-      },
-      {
-        "role": "user",
-        "content": "Continuar explorando"
-      },
-      {
-        "role": "assistant",
-        "content": "Você entra na caverna, a escuridão envolvendo você enquanto seus olhos se ajustam. O sussurro se torna mais claro e você percebe que é uma voz feminina, pedindo ajuda. Ao avançar, você vê uma elfa presa em uma armadilha, olhando para você com esperança."
-      },
-      {
-        "role": "user",
         "content": "Continuar explorando"
       },
       {
@@ -112,9 +64,57 @@
       {
         "role": "assistant",
         "content": "Ao se aproximar do pedestal, você percebe que há um cristal grande e radiante em cima dele. O ar fica mais denso e uma energia mágica palpável emana da pedra. Enquanto você examina o cristal, ouve um leve sussurro que parece chamar seu nome."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você decide tocar o cristal, e imediatamente uma onda de energia percorre seu corpo. A sala se ilumina e uma imagem holográfica de um dragão majestoso aparece, revelando uma antiga profecia sobre um guerreiro destinado a enfrentar uma grande ameaça. O dragão desaparece, deixando você com um sentimento de que sua jornada está apenas começando."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você examina mais a sala, notando inscrições antigas nas paredes que parecem contar a história de uma batalha épica entre guerreiros e dragões. Ao tocar uma das inscrições, um mecanismo se ativa e uma passagem secreta se abre atrás de uma das paredes. O som de água corrente pode ser ouvido vindo de dentro."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você entra na passagem secreta e logo se depara com uma caverna subterrânea iluminada por cristais brilhantes. A água corrente forma um pequeno rio que atravessa a caverna, e você avista várias criaturas místicas à distância. Um brilho dourado na água atrai sua atenção, sugerindo que algo valioso pode estar escondido ali."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você se aproxima do rio e observa as criaturas místicas, que parecem não notar sua presença. Ao olhar mais de perto, você vê um objeto reluzente submerso na água, aparentemente uma joia antiga. Enquanto você se inclina para pegá-la, uma das criaturas, uma serpente d'água, se volta para você, com um olhar curioso."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você decide ignorar a serpente d'água e mergulha a mão na água para pegar a joia. Assim que seus dedos tocam o objeto, a serpente se aproxima rapidamente, mostrando-se protetora. Você consegue agarrar a joia, mas a criatura parece pronta para atacar, defendendo seu tesouro."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você rapidamente se afasta da serpente d'água, segurando a joia em sua mão. A criatura hesita por um momento, mas logo avança, pronta para defender seu território. Você percebe que a caverna se estende mais adiante, com um caminho que parece menos iluminado, convidando à exploração."
       }
     ],
-    "currentScene": "Ao se aproximar do pedestal, você percebe que há um cristal grande e radiante em cima dele. O ar fica mais denso e uma energia mágica palpável emana da pedra. Enquanto você examina o cristal, ouve um leve sussurro que parece chamar seu nome.",
+    "currentScene": "Você rapidamente se afasta da serpente d'água, segurando a joia em sua mão. A criatura hesita por um momento, mas logo avança, pronta para defender seu território. Você percebe que a caverna se estende mais adiante, com um caminho que parece menos iluminado, convidando à exploração.",
     "createdAt": 1767125095198,
     "lastChoices": [
       "Continuar explorando",
@@ -122,7 +122,102 @@
       "Voltar"
     ],
     "currentEnemy": null,
-    "paused": true,
-    "pausedAt": 1767126072468
+    "paused": false
+  },
+  "891340434255794176": {
+    "userId": "891340434255794176",
+    "character": {
+      "name": "Fallen",
+      "class": {
+        "name": "Mago",
+        "emoji": "🔮",
+        "bonus": "feitiços e magia"
+      },
+      "hp": 100,
+      "maxHp": 100,
+      "level": 1,
+      "xp": 20,
+      "gold": 50,
+      "inventory": [
+        "Poção de Cura",
+        "Tocha"
+      ],
+      "skills": [],
+      "appearance": {
+        "gender": "feminino",
+        "skinColor": "palido",
+        "hairColor": "branco",
+        "hairStyle": "longo",
+        "eyeColor": "castanho"
+      }
+    },
+    "scenario": {
+      "name": "Reino de Eldoria",
+      "emoji": "🏰",
+      "description": "Um reino medieval com magia, dragões e cavaleiros",
+      "prompt": "mundo medieval de fantasia chamado Eldoria, com reinos, magia arcana, dragões, elfos, anões e criaturas místicas"
+    },
+    "history": [
+      {
+        "role": "assistant",
+        "content": "Você se encontra na pacata vila de Eldoria, cercada por florestas densas e montanhas majestosas. Um rumor sobre um dragão que tem aterrorizado os aldeões chegou até você, e o prefeito da vila pede ajuda para resolver essa situação. Sua primeira missão é investigar a caverna onde o dragão supostamente se esconde e descobrir a verdade por trás dos ataques."
+      },
+      {
+        "role": "user",
+        "content": "Conversar com os aldeões"
+      },
+      {
+        "role": "assistant",
+        "content": "Você se aproxima de um grupo de aldeões que estão discutindo em voz baixa. Eles falam sobre visões do dragão e como suas casas foram destruídas. Um deles menciona que o dragão parece estar guardando um tesouro em sua caverna."
+      },
+      {
+        "role": "user",
+        "content": "Perguntar sobre o tesouro"
+      },
+      {
+        "role": "assistant",
+        "content": "Os aldeões olham uns para os outros, hesitantes. Um homem mais velho se aproxima e sussurra que o tesouro é uma antiga relíquia de poder que pertenceu a um mago famoso. Ele menciona que quem conseguir recuperá-la poderá ter acesso a grandes habilidades mágicas, mas que muitos já tentaram e falharam."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você decide explorar mais a vila em busca de informações. Ao visitar a taverna local, ouve rumores de um antigo mapa que pode levar à caverna do dragão, guardado por um eremita que vive nas montanhas. Os aldeões também mencionam que o eremita é conhecido por ser recluso e difícil de encontrar, mas pode ter o que você precisa."
+      },
+      {
+        "role": "user",
+        "content": "Continuar explorando"
+      },
+      {
+        "role": "assistant",
+        "content": "Você se dirige para as montanhas em busca do eremita. A trilha é íngreme e coberta de vegetação densa, mas após uma hora de caminhada, você avista uma pequena cabana. A fumaça saindo da chaminé indica que alguém está dentro. Você se aproxima, sentindo a expectativa crescer."
+      },
+      {
+        "role": "user",
+        "content": "Descansar"
+      },
+      {
+        "role": "assistant",
+        "content": "Você se acomoda em um local seguro próximo à cabana e fecha os olhos por um momento. O som suave do vento e o canto dos pássaros permitem que você recupere suas energias. Após um breve descanso, você se sente renovado e pronto para continuar sua jornada."
+      },
+      {
+        "role": "user",
+        "content": "ir até a cabana"
+      },
+      {
+        "role": "assistant",
+        "content": "Você se aproxima da cabana, sentindo a madeira envelhecida sob suas mãos. Ao bater na porta, um homem idoso e de barba longa aparece, olhando com curiosidade. Ele parece desconfiado, mas a magia em seu olhar revela um profundo conhecimento arcano. \"O que você deseja, jovem mago?\" ele pergunta."
+      }
+    ],
+    "currentScene": "Você se aproxima da cabana, sentindo a madeira envelhecida sob suas mãos. Ao bater na porta, um homem idoso e de barba longa aparece, olhando com curiosidade. Ele parece desconfiado, mas a magia em seu olhar revela um profundo conhecimento arcano. \"O que você deseja, jovem mago?\" ele pergunta.",
+    "createdAt": 1767930369291,
+    "lastChoices": [
+      "Continuar explorando",
+      "Descansar",
+      "Voltar"
+    ],
+    "currentEnemy": null
   }
 }

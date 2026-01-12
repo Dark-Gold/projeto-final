@@ -2,8 +2,20 @@
   "919449152402886696": {
     "color": "#ec4899",
     "banner": "gradient4",
-    "frame": "amethyst",
-    "bio": "",
+    "frame": "ice",
+    "bio": "Apenas eu",
+    "settings": {
+      "hideBalance": false,
+      "hideLevel": false,
+      "dmNotifications": true,
+      "levelUpNotifications": true
+    }
+  },
+  "891340434255794176": {
+    "color": "#ec4899",
+    "banner": "gradient4",
+    "frame": "ruby",
+    "bio": "Me chamo Fallen e bagaço o Owner do Denoxis🥱",
     "settings": {
       "hideBalance": false,
       "hideLevel": false,

@@ -1,14 +1,28 @@
 {
   "1023357445063581776": {
     "919449152402886696": {
-      "xp": 105,
+      "xp": 345,
       "level": 4,
       "username": "apenas_samzin",
-      "avatarURL": "https://cdn.discordapp.com/avatars/919449152402886696/7b67753c17da119b66375cc96656a7cc.webp?size=128"
+      "avatarURL": "https://cdn.discordapp.com/avatars/919449152402886696/1b11b92d20629ea2dd0ae3de2acd9290.webp?size=128"
     },
     "1437918282010329138": {
       "xp": 60,
       "level": 1
+    },
+    "1301398259377639581": {
+      "xp": 165,
+      "level": 2,
+      "username": "diasmelhoresvaovir",
+      "avatarURL": "https://cdn.discordapp.com/avatars/1301398259377639581/e19763c8371431e6b68234bbe136444c.webp?size=128"
+    }
+  },
+  "1455780039445577845": {
+    "891340434255794176": {
+      "xp": 75,
+      "level": 1,
+      "username": "the_fallen._",
+      "avatarURL": "https://cdn.discordapp.com/avatars/891340434255794176/69190d1d04a058d795ca854f86dba15d.webp?size=128"
     }
   }
 }
