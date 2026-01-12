@@ -23,23 +23,18 @@ Preferred communication style: Simple, everyday language.
   - `toxicityDetector.js` - Analyzes messages for toxic content (score 0-100, categories)
   - `contentFilter.js` - Detects inappropriate content (sexual, violence, drugs, spam, gore, illegal)
   - `storyGenerator.js` - Generates creative stories with 8 genres and 3 length options
-  - `rpgMaster.js` - Interactive RPG adventures with HP/gold/XP/inventory system
 - The AI has strict safety guardrails: no diagnoses, crisis escalation protocols, and professional help referrals
 
 ### AI Commands
 - `/historia` - Generate AI stories with customizable theme, genre (8 options), and length
-- `/rpg iniciar` - Start interactive RPG adventure with 5 scenarios and 6 character classes
-- `/rpg status` - View character stats (HP, level, XP, gold, inventory)
-- `/rpg encerrar` - End current adventure
-- RPG uses interactive buttons for choices instead of text commands
 
 ### Data Persistence
 - **JSON file-based storage** for all persistent data:
   - `economy.json` - User balances and daily reward timestamps
   - `xp.json` / `levels.json` - Per-server XP and level data
   - `config.json` - Bot configuration and feature toggles
-  - `profiles.json` - User profile customization (color, bio, banner)
-  - `data/rpg_sessions.json` - Active RPG adventure sessions
+  - `profiles.json` - User profile customization (color, bio, banner, frame, settings)
+  - `inventory.json` - User purchased items from shop
 - Each JSON file has dedicated helper modules (`economy.js`, `levels.js`) with CRUD operations
 
 ### Ticket System
@@ -59,11 +54,10 @@ Preferred communication style: Simple, everyday language.
     - **Recompensa Diária** - Daily Noxis claim (exclusive to dashboard)
   - **Comunidade:**
     - **Ranking** - Global leaderboard with Top Noxis and Top XP tabs
-    - **Conquistas** - 10 achievements to unlock based on progress
+    - **Conquistas** - 9 achievements to unlock based on progress
   - **Extras:**
-    - **Meu RPG** - View RPG character status, HP, inventory, gold
-    - **Loja** - Buy items (titles, badges, boosts) with Noxis currency
-    - **Personalização** - Profile customization (color, bio, banner)
+    - **Loja** - Buy items (titles, badges, boosts, frames) with Noxis currency
+    - **Personalização** - Profile customization (color, bio, banner, avatar frame, privacy settings, notification settings)
     - **Comandos** - Bot commands reference
 - Per-server configuration categories:
   - **Atendimento Emocional** - Ticket system settings, auto-close time, log channel, custom ticket message
@@ -73,6 +67,14 @@ Preferred communication style: Simple, everyday language.
   - **Auto-Role** - Automatic role assignment on member join
   - **Economia** - Toggle, work min/max values, work cooldown, rob success chance
   - **XP e Níveis** - Level up channel, XP per message, XP multiplier, level notifications, custom level up message
+
+### Profile Customization
+- **Avatar Frames**: 8 frame options (none, gold, fire, ice, emerald, ruby, amethyst, silver) + diamond (premium, 3000₦)
+- **Colors**: Custom profile accent color via color picker
+- **Banners**: 6 gradient banner options
+- **Bio**: Custom bio text (max 100 characters)
+- **Privacy Settings**: Hide balance, hide level on public profile
+- **Notification Settings**: DM notifications, level up notifications
 
 ### Economy & Leveling
 - Virtual currency (Noxis) system with commands: balance, work, pay, rob
@@ -104,3 +106,4 @@ Preferred communication style: Simple, everyday language.
 - `express-session` - Session management
 - `node-fetch` - HTTP requests for OAuth2
 - `dotenv` - Environment variable loading
+- `canvas` - Image generation for profile cards

@@ -1092,25 +1092,6 @@ function getDashboardHTML(user, token) {
             .achievement-desc { font-size: 0.8rem; color: #8080a0; }
             .achievement-status { font-size: 1.5rem; }
             
-            .rpg-container { max-width: 800px; }
-            .rpg-no-session { text-align: center; padding: 4rem 2rem; background: rgba(30, 30, 60, 0.6); border-radius: 16px; }
-            .rpg-no-session-icon { font-size: 4rem; margin-bottom: 1rem; }
-            .rpg-no-session h2 { color: white; margin-bottom: 0.5rem; }
-            .rpg-no-session p { color: #8080a0; }
-            .rpg-character { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-            .rpg-card { background: rgba(30, 30, 60, 0.8); border-radius: 16px; padding: 1.5rem; border: 1px solid rgba(88, 101, 242, 0.2); }
-            .rpg-card h3 { color: white; font-size: 1.1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
-            .rpg-stat { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
-            .rpg-stat:last-child { border-bottom: none; }
-            .rpg-stat-label { color: #8080a0; font-size: 0.9rem; }
-            .rpg-stat-value { color: white; font-weight: 600; }
-            .rpg-hp-bar { height: 20px; background: rgba(239, 68, 68, 0.2); border-radius: 10px; overflow: hidden; margin-top: 0.5rem; }
-            .rpg-hp-fill { height: 100%; background: linear-gradient(90deg, #ef4444, #dc2626); border-radius: 10px; transition: width 0.3s; }
-            .rpg-inventory { grid-column: 1 / -1; }
-            .rpg-inventory-grid { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-            .rpg-item { background: rgba(88, 101, 242, 0.15); padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; color: #b0b0c0; border: 1px solid rgba(88, 101, 242, 0.2); }
-            .rpg-paused { display: inline-block; background: rgba(245, 158, 11, 0.2); color: #f59e0b; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
-            
             .shop-header { margin-bottom: 2rem; text-align: center; }
             .shop-balance { display: inline-flex; align-items: center; gap: 0.75rem; background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(5, 150, 105, 0.2)); padding: 1rem 2rem; border-radius: 16px; border: 1px solid rgba(16, 185, 129, 0.3); }
             .balance-icon { font-size: 2rem; }
@@ -1131,7 +1112,6 @@ function getDashboardHTML(user, token) {
             
             @media (max-width: 768px) {
                 .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
-                .rpg-character { grid-template-columns: 1fr; }
                 .ranking-tabs { flex-wrap: wrap; }
             }
         </style>
@@ -1180,10 +1160,6 @@ function getDashboardHTML(user, token) {
                 </div>
                 
                 <div class="nav-section">Extras</div>
-                <div class="nav-item" onclick="showPage('rpg')">
-                    <span class="nav-icon">&#9876;</span>
-                    <span>Meu RPG</span>
-                </div>
                 <div class="nav-item" onclick="showPage('shop')">
                     <span class="nav-icon">&#128722;</span>
                     <span>Loja</span>
@@ -1488,18 +1464,6 @@ function getDashboardHTML(user, token) {
                     </div>
                     <div id="achievements-grid" class="achievements-grid">
                         <div class="loading"><div class="loading-spinner"></div><p>Carregando conquistas...</p></div>
-                    </div>
-                </div>
-            </div>
-            
-            <div id="page-rpg" class="page">
-                <div class="top-bar">
-                    <h1>Minha Aventura RPG</h1>
-                    <div class="top-bar-subtitle">Veja o status do seu personagem</div>
-                </div>
-                <div class="content">
-                    <div id="rpg-content" class="rpg-container">
-                        <div class="loading"><div class="loading-spinner"></div><p>Carregando dados do RPG...</p></div>
                     </div>
                 </div>
             </div>
@@ -2783,76 +2747,6 @@ function getDashboardHTML(user, token) {
                 }
             }
             
-            async function loadRpg() {
-                try {
-                    const res = await fetch('/api/rpg?token=' + getToken());
-                    const data = await res.json();
-                    
-                    if (!data.active) {
-                        document.getElementById('rpg-content').innerHTML = \`
-                            <div class="rpg-no-session">
-                                <div class="rpg-no-session-icon">&#9876;</div>
-                                <h2>Nenhuma aventura ativa</h2>
-                                <p>Use o comando /rpg iniciar no Discord para começar sua jornada!</p>
-                            </div>
-                        \`;
-                        return;
-                    }
-                    
-                    const hpPercent = (data.hp / data.maxHp * 100).toFixed(0);
-                    const inventoryHtml = data.inventory.length ? 
-                        data.inventory.map(i => \`<div class="rpg-item">\${i}</div>\`).join('') :
-                        '<span style="color:#6b6b80;">Inventário vazio</span>';
-                    
-                    document.getElementById('rpg-content').innerHTML = \`
-                        <div class="rpg-character">
-                            <div class="rpg-card">
-                                <h3>&#128100; Personagem</h3>
-                                <div class="rpg-stat">
-                                    <span class="rpg-stat-label">Nome</span>
-                                    <span class="rpg-stat-value">\${data.name || 'Aventureiro'}</span>
-                                </div>
-                                <div class="rpg-stat">
-                                    <span class="rpg-stat-label">Classe</span>
-                                    <span class="rpg-stat-value">\${data.characterClass || 'Desconhecida'}</span>
-                                </div>
-                                <div class="rpg-stat">
-                                    <span class="rpg-stat-label">Cenário</span>
-                                    <span class="rpg-stat-value">\${data.scenario || 'Desconhecido'}</span>
-                                </div>
-                                \${data.isPaused || data.paused ? '<div style="margin-top:1rem;"><span class="rpg-paused">PAUSADO</span></div>' : ''}
-                            </div>
-                            <div class="rpg-card">
-                                <h3>&#128202; Status</h3>
-                                <div class="rpg-stat">
-                                    <span class="rpg-stat-label">HP</span>
-                                    <span class="rpg-stat-value">\${data.hp}/\${data.maxHp}</span>
-                                </div>
-                                <div class="rpg-hp-bar"><div class="rpg-hp-fill" style="width:\${hpPercent}%"></div></div>
-                                <div class="rpg-stat" style="margin-top:1rem;">
-                                    <span class="rpg-stat-label">Nível</span>
-                                    <span class="rpg-stat-value">\${data.level}</span>
-                                </div>
-                                <div class="rpg-stat">
-                                    <span class="rpg-stat-label">XP</span>
-                                    <span class="rpg-stat-value">\${data.xp}</span>
-                                </div>
-                                <div class="rpg-stat">
-                                    <span class="rpg-stat-label">Ouro</span>
-                                    <span class="rpg-stat-value" style="color:#f59e0b;">\${data.gold}</span>
-                                </div>
-                            </div>
-                            <div class="rpg-card rpg-inventory">
-                                <h3>&#127890; Inventário</h3>
-                                <div class="rpg-inventory-grid">\${inventoryHtml}</div>
-                            </div>
-                        </div>
-                    \`;
-                } catch (err) {
-                    document.getElementById('rpg-content').innerHTML = '<p style="color:#ef4444;text-align:center;padding:2rem;">Erro ao carregar dados do RPG</p>';
-                }
-            }
-            
             async function loadShop() {
                 try {
                     const res = await fetch('/api/shop?token=' + getToken());
@@ -2910,7 +2804,6 @@ function getDashboardHTML(user, token) {
                 if (pageName === 'stats') loadStats();
                 if (pageName === 'ranking') loadRanking();
                 if (pageName === 'achievements') loadAchievements();
-                if (pageName === 'rpg') loadRpg();
                 if (pageName === 'shop') loadShop();
             }
         </script>
@@ -2999,36 +2892,6 @@ app.get("/api/stats", authMiddleware, (req, res) => {
   }
 });
 
-// ================= API: RPG STATUS =================
-app.get("/api/rpg", authMiddleware, (req, res) => {
-  try {
-    const userId = req.userSession.user.id;
-    const sessions = JSON.parse(fs.readFileSync("./data/rpg_sessions.json", "utf8") || "{}");
-    const session = sessions[userId];
-    
-    if (session && session.character) {
-      const char = session.character;
-      res.json({
-        active: true,
-        name: char.name || 'Desconhecido',
-        characterClass: char.class?.name || 'Desconhecida',
-        scenario: session.scenario?.name || 'Desconhecido',
-        hp: char.hp || 0,
-        maxHp: char.maxHp || 100,
-        gold: char.gold || 0,
-        xp: char.xp || 0,
-        level: char.level || 1,
-        inventory: char.inventory || [],
-        isPaused: session.paused || false
-      });
-    } else {
-      res.json({ active: false });
-    }
-  } catch (err) {
-    res.json({ active: false });
-  }
-});
-
 // ================= API: CONQUISTAS =================
 const ACHIEVEMENTS = [
   { id: 'first_daily', name: 'Primeira Recompensa', desc: 'Colete sua primeira recompensa diária', icon: '🎁', check: (u) => u.dailyCount >= 1 },
@@ -3038,7 +2901,6 @@ const ACHIEVEMENTS = [
   { id: 'level_5', name: 'Iniciante', desc: 'Alcance o nível 5', icon: '⭐', check: (u) => u.highestLevel >= 5 },
   { id: 'level_20', name: 'Veterano', desc: 'Alcance o nível 20', icon: '🌟', check: (u) => u.highestLevel >= 20 },
   { id: 'level_50', name: 'Lendário', desc: 'Alcance o nível 50', icon: '✨', check: (u) => u.highestLevel >= 50 },
-  { id: 'rpg_start', name: 'Aventureiro', desc: 'Inicie uma aventura RPG', icon: '⚔️', check: (u) => u.rpgStarted },
   { id: 'daily_streak_7', name: 'Dedicado', desc: 'Colete diárias 7 vezes', icon: '🔥', check: (u) => u.dailyCount >= 7 },
   { id: 'daily_streak_30', name: 'Leal', desc: 'Colete diárias 30 vezes', icon: '🏆', check: (u) => u.dailyCount >= 30 }
 ];
@@ -3052,9 +2914,6 @@ app.get("/api/achievements", authMiddleware, (req, res) => {
     
     let xpData = {};
     try { xpData = JSON.parse(fs.readFileSync("./xp.json", "utf8")); } catch(e) {}
-    
-    let sessions = {};
-    try { sessions = JSON.parse(fs.readFileSync("./data/rpg_sessions.json", "utf8")); } catch(e) {}
     
     const userEconomy = economy[userId] || { money: 0, dailyCount: 0 };
     
@@ -3072,8 +2931,7 @@ app.get("/api/achievements", authMiddleware, (req, res) => {
     const userData = {
       balance: totalBalance,
       dailyCount: dailyCount,
-      highestLevel,
-      rpgStarted: !!sessions[userId]
+      highestLevel
     };
     
     const achievements = ACHIEVEMENTS.map(a => ({
