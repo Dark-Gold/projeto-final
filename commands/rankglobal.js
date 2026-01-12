@@ -76,7 +76,7 @@ async function createRankingCanvas(users, type, client) {
   ctx.fillStyle = titleGradient;
   ctx.font = "bold 28px Arial";
   ctx.textAlign = "center";
-  const title = type === "noxis" ? "RANKING GLOBAL - TOP NOXIS" : "RANKING GLOBAL - TOP XP";
+  const title = type === "noxis" ? "RANKING GLOBAL - RIQUEZA" : "RANKING GLOBAL - NÍVEL";
   ctx.fillText(title, width / 2, 45);
 
   ctx.strokeStyle = "rgba(255, 255, 255, 0.1)";
@@ -263,12 +263,12 @@ module.exports = {
       .addComponents(
         new ButtonBuilder()
           .setCustomId("global_noxis")
-          .setLabel("Top Noxis")
+          .setLabel("Riqueza (₦)")
           .setEmoji("💰")
           .setStyle(ButtonStyle.Primary),
         new ButtonBuilder()
           .setCustomId("global_xp")
-          .setLabel("Top XP")
+          .setLabel("Nível (XP)")
           .setEmoji("⭐")
           .setStyle(ButtonStyle.Secondary)
       );
@@ -291,12 +291,12 @@ module.exports = {
         .addComponents(
           new ButtonBuilder()
             .setCustomId("global_noxis")
-            .setLabel("Top Noxis")
+            .setLabel("Riqueza (₦)")
             .setEmoji("💰")
             .setStyle(i.customId === "global_noxis" ? ButtonStyle.Primary : ButtonStyle.Secondary),
           new ButtonBuilder()
             .setCustomId("global_xp")
-            .setLabel("Top XP")
+            .setLabel("Nível (XP)")
             .setEmoji("⭐")
             .setStyle(i.customId === "global_xp" ? ButtonStyle.Primary : ButtonStyle.Secondary)
         );

@@ -1443,8 +1443,8 @@ function getDashboardHTML(user, token) {
                 </div>
                 <div class="content">
                     <div class="ranking-tabs">
-                        <button class="ranking-tab active" onclick="showRankingTab('noxis')">&#128176; Top Noxis</button>
-                        <button class="ranking-tab" onclick="showRankingTab('xp')">&#11088; Top XP</button>
+                        <button class="ranking-tab active" onclick="showRankingTab('noxis')">&#128176; Riqueza (₦)</button>
+                        <button class="ranking-tab" onclick="showRankingTab('xp')">&#11088; Nível (XP)</button>
                     </div>
                     <div id="ranking-noxis" class="ranking-list active">
                         <div class="loading"><div class="loading-spinner"></div><p>Carregando ranking...</p></div>
