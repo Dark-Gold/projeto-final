@@ -680,6 +680,60 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
 
+    // BOTÕES DE CASAMENTO
+    if (interaction.isButton() && interaction.customId.startsWith("marry_")) {
+      const parts = interaction.customId.split("_");
+      const action = parts[1];
+      const proposerId = parts[2];
+      const targetId = parts[3];
+
+      if (interaction.user.id !== targetId) {
+        return interaction.reply({ content: "❌ Apenas a pessoa que recebeu o pedido pode responder!", ephemeral: true });
+      }
+
+      const MARRIAGES_FILE = "./marriages.json";
+      let marriages = {};
+      try {
+        if (fs.existsSync(MARRIAGES_FILE)) {
+          marriages = JSON.parse(fs.readFileSync(MARRIAGES_FILE, "utf8"));
+        }
+      } catch (e) {}
+
+      if (action === "accept") {
+        const proposer = await client.users.fetch(proposerId);
+        const target = interaction.user;
+
+        marriages[proposerId] = {
+          partnerId: targetId,
+          partnerName: target.username,
+          date: new Date().toISOString()
+        };
+        marriages[targetId] = {
+          partnerId: proposerId,
+          partnerName: proposer.username,
+          date: new Date().toISOString()
+        };
+
+        fs.writeFileSync(MARRIAGES_FILE, JSON.stringify(marriages, null, 2));
+
+        const { EmbedBuilder } = require("discord.js");
+        const embed = new EmbedBuilder()
+          .setColor(0xFF69B4)
+          .setTitle("💒 Casamento!")
+          .setDescription(`🎉 **${proposer.username}** e **${target.username}** agora estão casados! 💕`)
+          .setTimestamp();
+
+        await interaction.update({ embeds: [embed], components: [] });
+      } else {
+        await interaction.update({
+          content: `💔 **${interaction.user.username}** recusou o pedido de casamento.`,
+          embeds: [],
+          components: []
+        });
+      }
+      return;
+    }
+
   } catch (err) {
     console.error("Erro interaction:", err);
     if (!interaction.replied && !interaction.deferred) {

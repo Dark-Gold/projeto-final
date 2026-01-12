@@ -1,0 +1,39 @@
+const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+
+const gifs = [
+  "https://media.tenor.com/OXCV_qL-V60AAAAC/mochi-peachcat-mochi.gif",
+  "https://media.tenor.com/IH9s4ArVvXIAAAAC/cat-hug.gif",
+  "https://media.tenor.com/YJcxCjxDmeYAAAAC/hug-love.gif",
+  "https://media.tenor.com/9e1aE_xBLCsAAAAC/milk-and-mocha-hug.gif",
+  "https://media.tenor.com/8Fh8lmv_f9wAAAAC/kawaii-cute.gif"
+];
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName("abraco")
+    .setDescription("Dar um abraço em alguém")
+    .addUserOption(opt =>
+      opt.setName("usuario")
+        .setDescription("Quem você quer abraçar")
+        .setRequired(true)
+    ),
+
+  async execute(interaction) {
+    const target = interaction.options.getUser("usuario");
+    const gif = gifs[Math.floor(Math.random() * gifs.length)];
+
+    let description;
+    if (target.id === interaction.user.id) {
+      description = `**${interaction.user.username}** deu um abraço em si mesmo... 🥺`;
+    } else {
+      description = `**${interaction.user.username}** deu um abraço em **${target.username}**! 🤗`;
+    }
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setDescription(description)
+      .setImage(gif);
+
+    await interaction.reply({ embeds: [embed] });
+  }
+};

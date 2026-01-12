@@ -644,6 +644,18 @@ app.get("/commands", (req, res) => {
                         <div class="command-name">/pagar</div>
                         <div class="command-desc">Transfira Noxis para outro usuário</div>
                     </div>
+                    <div class="command-card">
+                        <div class="command-name">/loteria</div>
+                        <div class="command-desc">Tentar a sorte na loteria</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/apostar</div>
+                        <div class="command-desc">Apostar Noxis em jogos</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/presente</div>
+                        <div class="command-desc">Dar um presente para alguém</div>
+                    </div>
                 </div>
             </div>
             
@@ -733,16 +745,88 @@ app.get("/commands", (req, res) => {
                 <div class="category-title"><span class="category-icon">&#128736;</span> Utilidades</div>
                 <div class="commands-grid">
                     <div class="command-card">
-                        <div class="command-name">/ajuda</div>
-                        <div class="command-desc">Mostra a lista de comandos disponíveis</div>
+                        <div class="command-name">/avatar</div>
+                        <div class="command-desc">Ver avatar de um usuário em tamanho grande</div>
                     </div>
                     <div class="command-card">
-                        <div class="command-name">/ping</div>
-                        <div class="command-desc">Verifica a latência do bot</div>
+                        <div class="command-name">/serverinfo</div>
+                        <div class="command-desc">Ver informações do servidor</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/userinfo</div>
+                        <div class="command-desc">Ver informações de um usuário</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/enquete</div>
+                        <div class="command-desc">Criar uma enquete/votação</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/lembrete</div>
+                        <div class="command-desc">Definir um lembrete pessoal</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/calcular</div>
+                        <div class="command-desc">Calculadora matemática</div>
                     </div>
                     <div class="command-card">
                         <div class="command-name">/clima</div>
                         <div class="command-desc">Ver a previsão do tempo de uma cidade</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="category">
+                <div class="category-title"><span class="category-icon">&#127922;</span> Diversão</div>
+                <div class="commands-grid">
+                    <div class="command-card">
+                        <div class="command-name">/8ball</div>
+                        <div class="command-desc">Pergunte algo à bola mágica</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/dado</div>
+                        <div class="command-desc">Rolar um dado</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/moeda</div>
+                        <div class="command-desc">Jogar cara ou coroa</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/ship</div>
+                        <div class="command-desc">Calcular compatibilidade entre pessoas</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/meme</div>
+                        <div class="command-desc">Ver um meme aleatório</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/historia</div>
+                        <div class="command-desc">Gerar uma história com IA</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="category">
+                <div class="category-title"><span class="category-icon">&#128149;</span> Social</div>
+                <div class="commands-grid">
+                    <div class="command-card">
+                        <div class="command-name">/casamento pedir</div>
+                        <div class="command-desc">Pedir alguém em casamento</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/casamento ver</div>
+                        <div class="command-desc">Ver casamento de alguém</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/abraco</div>
+                        <div class="command-desc">Dar um abraço em alguém</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/beijar</div>
+                        <div class="command-desc">Beijar alguém</div>
+                    </div>
+                    <div class="command-card">
+                        <div class="command-name">/tapa</div>
+                        <div class="command-desc">Dar um tapa em alguém</div>
                     </div>
                 </div>
             </div>

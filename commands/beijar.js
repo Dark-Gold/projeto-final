@@ -1,0 +1,36 @@
+const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+
+const gifs = [
+  "https://media.tenor.com/DJIVdRNMXd8AAAAC/anime-kiss.gif",
+  "https://media.tenor.com/xBnMbC0FKeMAAAAC/lovely-kiss-on-the-lips.gif",
+  "https://media.tenor.com/4-d3UoFHMwQAAAAC/cats-kiss.gif",
+  "https://media.tenor.com/lXWuS_ZfhWEAAAAC/milk-and-mocha-kiss.gif",
+  "https://media.tenor.com/UhGRVG5EY3AAAAAC/cat-kiss.gif"
+];
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName("beijar")
+    .setDescription("Beijar alguém")
+    .addUserOption(opt =>
+      opt.setName("usuario")
+        .setDescription("Quem você quer beijar")
+        .setRequired(true)
+    ),
+
+  async execute(interaction) {
+    const target = interaction.options.getUser("usuario");
+    const gif = gifs[Math.floor(Math.random() * gifs.length)];
+
+    if (target.id === interaction.user.id) {
+      return interaction.reply({ content: "❌ Você não pode se beijar!", ephemeral: true });
+    }
+
+    const embed = new EmbedBuilder()
+      .setColor(0xFF69B4)
+      .setDescription(`**${interaction.user.username}** beijou **${target.username}**! 💋`)
+      .setImage(gif);
+
+    await interaction.reply({ embeds: [embed] });
+  }
+};

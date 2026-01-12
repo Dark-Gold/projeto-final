@@ -1,0 +1,68 @@
+const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName("enquete")
+    .setDescription("Criar uma enquete/votação")
+    .addStringOption(opt =>
+      opt.setName("pergunta")
+        .setDescription("A pergunta da enquete")
+        .setRequired(true)
+    )
+    .addStringOption(opt =>
+      opt.setName("opcao1")
+        .setDescription("Primeira opção")
+        .setRequired(true)
+    )
+    .addStringOption(opt =>
+      opt.setName("opcao2")
+        .setDescription("Segunda opção")
+        .setRequired(true)
+    )
+    .addStringOption(opt =>
+      opt.setName("opcao3")
+        .setDescription("Terceira opção (opcional)")
+        .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName("opcao4")
+        .setDescription("Quarta opção (opcional)")
+        .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName("opcao5")
+        .setDescription("Quinta opção (opcional)")
+        .setRequired(false)
+    ),
+
+  async execute(interaction) {
+    const question = interaction.options.getString("pergunta");
+    const options = [
+      interaction.options.getString("opcao1"),
+      interaction.options.getString("opcao2"),
+      interaction.options.getString("opcao3"),
+      interaction.options.getString("opcao4"),
+      interaction.options.getString("opcao5")
+    ].filter(Boolean);
+
+    const emojis = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣"];
+    
+    let description = "";
+    options.forEach((opt, i) => {
+      description += `${emojis[i]} ${opt}\n\n`;
+    });
+
+    const embed = new EmbedBuilder()
+      .setColor(0x5865F2)
+      .setTitle(`📊 ${question}`)
+      .setDescription(description)
+      .setFooter({ text: `Enquete criada por ${interaction.user.username}` })
+      .setTimestamp();
+
+    const msg = await interaction.reply({ embeds: [embed], fetchReply: true });
+
+    for (let i = 0; i < options.length; i++) {
+      await msg.react(emojis[i]);
+    }
+  }
+};

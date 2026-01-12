@@ -1,0 +1,88 @@
+const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+
+const reminders = new Map();
+
+function parseTime(timeStr) {
+  const match = timeStr.match(/^(\d+)(s|m|h|d)$/i);
+  if (!match) return null;
+  
+  const value = parseInt(match[1]);
+  const unit = match[2].toLowerCase();
+  
+  const multipliers = { s: 1000, m: 60000, h: 3600000, d: 86400000 };
+  return value * multipliers[unit];
+}
+
+module.exports = {
+  data: new SlashCommandBuilder()
+    .setName("lembrete")
+    .setDescription("Definir um lembrete")
+    .addStringOption(opt =>
+      opt.setName("tempo")
+        .setDescription("Tempo (ex: 10m, 1h, 2d)")
+        .setRequired(true)
+    )
+    .addStringOption(opt =>
+      opt.setName("mensagem")
+        .setDescription("O que você quer lembrar")
+        .setRequired(true)
+    ),
+
+  async execute(interaction) {
+    const timeStr = interaction.options.getString("tempo");
+    const message = interaction.options.getString("mensagem");
+    
+    const ms = parseTime(timeStr);
+    
+    if (!ms) {
+      return interaction.reply({ 
+        content: "❌ Formato de tempo inválido. Use: `10s`, `5m`, `1h`, `2d`", 
+        ephemeral: true 
+      });
+    }
+
+    if (ms > 7 * 24 * 60 * 60 * 1000) {
+      return interaction.reply({ 
+        content: "❌ O tempo máximo é 7 dias.", 
+        ephemeral: true 
+      });
+    }
+
+    const endTime = new Date(Date.now() + ms);
+    const timeDisplay = endTime.toLocaleString("pt-BR", {
+      day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"
+    });
+
+    const embed = new EmbedBuilder()
+      .setColor(0x57F287)
+      .setTitle("⏰ Lembrete Definido!")
+      .setDescription(`Vou te lembrar em **${timeStr}**`)
+      .addFields(
+        { name: "📝 Mensagem", value: message },
+        { name: "🕐 Horário", value: timeDisplay }
+      )
+      .setTimestamp();
+
+    await interaction.reply({ embeds: [embed] });
+
+    setTimeout(async () => {
+      const reminderEmbed = new EmbedBuilder()
+        .setColor(0xFEE75C)
+        .setTitle("⏰ Lembrete!")
+        .setDescription(message)
+        .setFooter({ text: "Lembrete que você pediu" })
+        .setTimestamp();
+
+      try {
+        await interaction.user.send({ embeds: [reminderEmbed] });
+      } catch (e) {
+        try {
+          await interaction.channel.send({
+            content: `<@${interaction.user.id}>`,
+            embeds: [reminderEmbed]
+          });
+        } catch (e2) {}
+      }
+    }, ms);
+  }
+};
