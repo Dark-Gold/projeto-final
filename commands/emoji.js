@@ -13,8 +13,9 @@ module.exports = {
   async execute(interaction) {
     try {
       const input = interaction.options.getString("emoji");
+      console.log("Emoji input:", input);
 
-      const customEmojiMatch = input.match(/<?(a)?:?(\w+):(\d+)>?/);
+      const customEmojiMatch = input.match(/<(a)?:(\w+):(\d+)>/);
       
       if (customEmojiMatch) {
         const animated = customEmojiMatch[1] === "a";
