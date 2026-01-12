@@ -42,14 +42,23 @@ module.exports = {
     ),
 
   async execute(interaction) {
-    await interaction.deferReply();
+    try {
+      await interaction.deferReply();
+    } catch (e) {
+      console.error("Erro ao defer:", e);
+      return;
+    }
 
     const texto = interaction.options.getString("texto");
     const para = interaction.options.getString("para");
 
     try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
+
       const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=auto|${para}`;
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timeout);
       
       if (res.status === 429) {
         return interaction.editReply({ content: "⏳ Muitas traduções recentes. Aguarde alguns segundos e tente novamente." });
@@ -71,7 +80,6 @@ module.exports = {
       }
 
       const translated = data.responseData.translatedText;
-      const detectedLang = data.responseData.detectedLanguage || "auto";
 
       const embed = new EmbedBuilder()
         .setColor(0x5865F2)
@@ -86,7 +94,9 @@ module.exports = {
       await interaction.editReply({ embeds: [embed] });
     } catch (error) {
       console.error("Erro tradução:", error);
-      await interaction.editReply({ content: "❌ Erro ao traduzir. Tente novamente." });
+      try {
+        await interaction.editReply({ content: "❌ Erro ao traduzir. A API pode estar lenta." });
+      } catch (e) {}
     }
   }
 };
