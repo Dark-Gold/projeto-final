@@ -253,5 +253,69 @@ module.exports = {
       console.error("Erro ao criar ranking:", err);
       await interaction.editReply({ content: "❌ Erro ao gerar o ranking." });
     }
+  },
+
+  async handlePagination(interaction, page) {
+    await interaction.deferUpdate();
+
+    const xpData = loadXP();
+    const guildId = interaction.guild.id;
+    const guildXP = xpData[guildId] || {};
+
+    const sorted = Object.entries(guildXP)
+      .map(([id, data]) => ({
+        id,
+        username: data.username || "Usuário",
+        xp: data.xp || 0,
+        level: data.level || 1,
+        avatarURL: `https://cdn.discordapp.com/embed/avatars/${parseInt(id) % 5}.png`
+      }))
+      .sort((a, b) => {
+        const aTotal = (a.level - 1) * (a.level * 100 + 50) + a.xp;
+        const bTotal = (b.level - 1) * (b.level * 100 + 50) + b.xp;
+        return bTotal - aTotal;
+      });
+
+    for (const user of sorted) {
+      try {
+        const member = await interaction.guild.members.fetch(user.id);
+        user.avatarURL = member.user.displayAvatarURL({ extension: "png", size: 128 });
+        user.username = member.user.username;
+      } catch (e) {}
+    }
+
+    const perPage = 5;
+    const maxPages = Math.ceil(sorted.length / perPage);
+    const currentPage = Math.min(Math.max(page, 1), maxPages);
+    
+    const startIndex = (currentPage - 1) * perPage;
+    const pageUsers = sorted.slice(startIndex, startIndex + perPage);
+
+    try {
+      const buffer = await createRankImage(interaction.guild, pageUsers, currentPage);
+      const attachment = new AttachmentBuilder(buffer, { name: "ranking.png" });
+
+      const row = new ActionRowBuilder()
+        .addComponents(
+          new ButtonBuilder()
+            .setCustomId(`rank_prev_${currentPage}`)
+            .setLabel("◀")
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(currentPage <= 1),
+          new ButtonBuilder()
+            .setCustomId(`rank_next_${currentPage}`)
+            .setLabel("▶")
+            .setStyle(ButtonStyle.Primary)
+            .setDisabled(currentPage >= maxPages)
+        );
+
+      await interaction.editReply({ 
+        files: [attachment],
+        components: maxPages > 1 ? [row] : []
+      });
+
+    } catch (err) {
+      console.error("Erro ao criar ranking paginação:", err);
+    }
   }
 };

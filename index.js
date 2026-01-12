@@ -659,12 +659,10 @@ client.on("interactionCreate", async (interaction) => {
       const newPage = action === "prev" ? currentPage - 1 : currentPage + 1;
       
       const rankCommand = client.commands.get("rank");
-      if (rankCommand) {
-        interaction.options = {
-          getInteger: (name) => name === "pagina" ? newPage : null
-        };
-        await rankCommand.execute(interaction);
+      if (rankCommand && rankCommand.handlePagination) {
+        await rankCommand.handlePagination(interaction, newPage);
       }
+      return;
     }
 
   } catch (err) {
