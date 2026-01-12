@@ -39,6 +39,23 @@ module.exports = {
           { name: "Chinês", value: "zh" },
           { name: "Russo", value: "ru" }
         )
+    )
+    .addStringOption(opt =>
+      opt.setName("de")
+        .setDescription("Idioma de origem (opcional, padrão: Inglês)")
+        .setRequired(false)
+        .addChoices(
+          { name: "Português", value: "pt" },
+          { name: "Inglês", value: "en" },
+          { name: "Espanhol", value: "es" },
+          { name: "Francês", value: "fr" },
+          { name: "Alemão", value: "de" },
+          { name: "Italiano", value: "it" },
+          { name: "Japonês", value: "ja" },
+          { name: "Coreano", value: "ko" },
+          { name: "Chinês", value: "zh" },
+          { name: "Russo", value: "ru" }
+        )
     ),
 
   async execute(interaction) {
@@ -51,12 +68,13 @@ module.exports = {
 
     const texto = interaction.options.getString("texto");
     const para = interaction.options.getString("para");
+    const de = interaction.options.getString("de") || "en";
 
     try {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 8000);
 
-      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=auto|${para}`;
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(texto)}&langpair=${de}|${para}`;
       const res = await fetch(url, { signal: controller.signal });
       clearTimeout(timeout);
       
@@ -85,10 +103,10 @@ module.exports = {
         .setColor(0x5865F2)
         .setTitle("🌐 Tradução")
         .addFields(
-          { name: "📝 Original", value: texto.substring(0, 1000), inline: false },
+          { name: `📝 Original (${languages[de] || de})`, value: texto.substring(0, 1000), inline: false },
           { name: `🔄 ${languages[para] || para}`, value: translated.substring(0, 1000), inline: false }
         )
-        .setFooter({ text: `Traduzido para ${languages[para] || para}` })
+        .setFooter({ text: `${languages[de] || de} → ${languages[para] || para}` })
         .setTimestamp();
 
       await interaction.editReply({ embeds: [embed] });
