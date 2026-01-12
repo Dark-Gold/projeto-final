@@ -740,6 +740,10 @@ app.get("/commands", (req, res) => {
                         <div class="command-name">/ping</div>
                         <div class="command-desc">Verifica a latência do bot</div>
                     </div>
+                    <div class="command-card">
+                        <div class="command-name">/clima</div>
+                        <div class="command-desc">Ver a previsão do tempo de uma cidade</div>
+                    </div>
                 </div>
             </div>
         </div>
