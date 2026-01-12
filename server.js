@@ -274,7 +274,7 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
       logJoin, logDelete, logEdit, logChannelGeneral,
       immuneRole, modRole, ignoredChannel,
       autoRoleAtivo, autoRoleId,
-      economiaAtiva, robChance,
+      economiaAtiva,
       xpAtivo, levelUpChannel, xpBase, xpMultiplier, levelNotify,
       levelUpMessage, ticketOpenMessage,
       starboardAtivo, starboardChannel, starboardEmoji, starboardMin,
@@ -338,7 +338,6 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     
     // Economia
     if (typeof economiaAtiva === 'boolean') config[guildId].economiaAtiva = economiaAtiva;
-    if (typeof robChance === 'number' && robChance >= 10 && robChance <= 80) config[guildId].robChance = robChance;
     
     // XP e Níveis
     if (typeof xpAtivo === 'boolean') config[guildId].xpAtivo = xpAtivo;
@@ -644,10 +643,6 @@ app.get("/commands", (req, res) => {
                     <div class="command-card">
                         <div class="command-name">/pagar</div>
                         <div class="command-desc">Transfira Noxis para outro usuário</div>
-                    </div>
-                    <div class="command-card">
-                        <div class="command-name">/roubar</div>
-                        <div class="command-desc">Tente roubar Noxis de outro usuário</div>
                     </div>
                 </div>
             </div>
@@ -2055,13 +2050,6 @@ function getDashboardHTML(user, token) {
                                             <span class="toggle-slider"></span>
                                         </label>
                                     </div>
-                                    <div class="config-row">
-                                        <div>
-                                            <div class="config-label">Taxa de Roubo (%)</div>
-                                            <div class="config-hint">Chance de sucesso do /rob</div>
-                                        </div>
-                                        <input type="number" class="input-field" id="robchance-\${server.id}" value="\${cfg.robChance || 40}" min="10" max="80">
-                                    </div>
                                 </div>
                                 
                                 <div class="config-card">
@@ -2377,7 +2365,6 @@ function getDashboardHTML(user, token) {
                     autoRoleAtivo: document.getElementById('autorole-' + guildId).checked,
                     autoRoleId: document.getElementById('autoroleid-' + guildId).value || '',
                     economiaAtiva: document.getElementById('economia-' + guildId).checked,
-                    robChance: parseInt(document.getElementById('robchance-' + guildId).value) || 40,
                     xpAtivo: document.getElementById('xp-' + guildId).checked,
                     levelUpChannel: document.getElementById('levelchannel-' + guildId).value || '',
                     xpBase: parseInt(document.getElementById('xpbase-' + guildId).value) || 15,
