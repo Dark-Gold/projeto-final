@@ -1172,6 +1172,12 @@ function getDashboardHTML(user, token) {
                     <span class="nav-icon">&#128196;</span>
                     <span>Comandos</span>
                 </div>
+                
+                <div class="nav-section">Bot</div>
+                <div class="nav-item" onclick="window.open('https://discord.com/oauth2/authorize?client_id=${process.env.CLIENT_ID}&permissions=8&scope=bot%20applications.commands', '_blank')" style="color:#10b981;">
+                    <span class="nav-icon">&#10133;</span>
+                    <span>Adicionar ao Servidor</span>
+                </div>
             </nav>
             
             <button class="logout-btn" onclick="logout()">&#128682; Sair da Conta</button>
