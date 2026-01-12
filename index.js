@@ -284,8 +284,55 @@ function xpForLevel(level) {
   return level * 100;
 }
 
+const AFK_FILE = "./afk.json";
+let afkCache = null;
+
+function loadAFKData() {
+  if (afkCache !== null) return afkCache;
+  if (!fs.existsSync(AFK_FILE)) {
+    afkCache = {};
+    return afkCache;
+  }
+  try { 
+    const content = fs.readFileSync(AFK_FILE, "utf8");
+    afkCache = content ? JSON.parse(content) : {};
+  } catch (e) { 
+    afkCache = {}; 
+  }
+  return afkCache;
+}
+
+function saveAFKData(data) {
+  afkCache = data;
+  try {
+    fs.writeFileSync(AFK_FILE, JSON.stringify(data, null, 2));
+  } catch (e) {
+    console.error("Erro ao salvar AFK:", e);
+  }
+}
+
 client.on("messageCreate", async (message) => {
   if (message.author.bot || !message.guild) return;
+  
+  const afkData = loadAFKData();
+  
+  if (afkData[message.author.id]) {
+    delete afkData[message.author.id];
+    saveAFKData(afkData);
+    const welcome = await message.reply(`👋 Bem-vindo de volta, **${message.author.username}**! Seu status AFK foi removido.`);
+    setTimeout(() => welcome.delete().catch(() => {}), 5000);
+  }
+  
+  if (message.mentions.users.size > 0) {
+    for (const [userId, user] of message.mentions.users) {
+      if (afkData[userId]) {
+        const afkInfo = afkData[userId];
+        const timeAgo = Math.floor((Date.now() - afkInfo.timestamp) / 60000);
+        const timeText = timeAgo < 1 ? "agora mesmo" : timeAgo < 60 ? `${timeAgo}m atrás` : `${Math.floor(timeAgo / 60)}h atrás`;
+        await message.reply(`💤 **${user.username}** está AFK: ${afkInfo.reason} (${timeText})`);
+      }
+    }
+  }
   
   try {
     trackMessage(message.guild.id, message.author.id, message.channel.name);
