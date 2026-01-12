@@ -9,6 +9,7 @@ module.exports = {
     const { client } = interaction;
     const totalServers = client.guilds.cache.size;
     const totalUsers = client.guilds.cache.reduce((sum, guild) => sum + guild.memberCount, 0);
+    const totalCommands = client.commands?.size || 0;
 
     let developerName = "o desenvolvedor";
     try {
@@ -18,24 +19,26 @@ module.exports = {
       }
     } catch (e) {}
 
-    const description = `Um espaço seguro para você.
+    const description = `Olá! Eu sou o **Denoxis**, um bot completo para o seu servidor.
 
-Às vezes, tudo que precisamos é de alguém que escute sem julgar. Eu sou o **Denoxis** — um bot criado para oferecer **acolhimento emocional** quando você precisar.
+**🎯 O que eu faço:**
+• 💰 **Economia** — Noxis, recompensas diárias e loja
+• ⭐ **XP e Níveis** — Rankings locais e globais
+• 💬 **Social** — Casamento, abraços, perfis
+• 🎮 **Diversão** — Comandos interativos
+• 🛡️ **Moderação** — Ferramentas para seu servidor
+• 💜 **Apoio** — Atendimento emocional com IA
 
-**O que posso fazer por você:**
-• Conversas privadas com IA especializada em apoio emocional
-• Sistema de tickets para atendimento confidencial
-• Economia e interações sociais para momentos de leveza
+Desenvolvido por **${developerName}** · Hospedado na **Replit**
 
-Criado por **${developerName}** · Hospedado na **Replit**
-\`${totalServers} servidores\` · \`${totalUsers.toLocaleString()} usuários\``;
+\`${totalServers} servidores\` · \`${totalUsers.toLocaleString()} usuários\` · \`${totalCommands} comandos\``;
 
     const embed = new EmbedBuilder()
       .setColor(0x00CED1)
       .setAuthor({ name: client.user.username, iconURL: client.user.displayAvatarURL() })
       .setThumbnail(client.user.displayAvatarURL({ size: 512 }))
       .setDescription(description)
-      .setFooter({ text: 'Respire. Estou aqui.', iconURL: client.user.displayAvatarURL() })
+      .setFooter({ text: 'Denoxis • Seu bot multifuncional', iconURL: client.user.displayAvatarURL() })
       .setTimestamp();
 
     const row = new ActionRowBuilder().addComponents(
@@ -43,7 +46,7 @@ Criado por **${developerName}** · Hospedado na **Replit**
         .setLabel('Adicionar')
         .setURL(`https://discord.com/oauth2/authorize?client_id=${client.user.id}&permissions=8&scope=bot%20applications.commands`)
         .setStyle(ButtonStyle.Link)
-        .setEmoji('🤍'),
+        .setEmoji('➕'),
       new ButtonBuilder()
         .setLabel('Dashboard')
         .setURL('https://denoxisbot.replit.app')
