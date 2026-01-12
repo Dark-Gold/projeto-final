@@ -23,7 +23,14 @@ module.exports = {
       .setColor(0x00CED1)
       .setAuthor({ name: client.user.username, iconURL: client.user.displayAvatarURL() })
       .setThumbnail(client.user.displayAvatarURL({ size: 512 }))
-      .setDescription(`Olá! Eu sou o **Denoxis**, um bot completo para o seu servidor.`)
+      .setDescription(`Olá! Eu sou o **Denoxis**, um bot completo para o seu servidor.
+
+**O que posso oferecer:**
+• Suporte emocional através de conversas com IA
+• Tickets privados para atendimentos confidenciais
+• Sistema de economia global com moeda própria
+• Rankings de XP e níveis para engajar sua comunidade
+• Comandos sociais e de diversão para momentos de descontração`)
       .addFields(
         { 
           name: '💰 Economia', 
