@@ -21,7 +21,8 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
-    GatewayIntentBits.GuildMembers
+    GatewayIntentBits.GuildMembers,
+    GatewayIntentBits.GuildVoiceStates
   ],
 });
 
@@ -32,6 +33,7 @@ const { psychologistReply } = require("./utils/aiPsychologist");
 const { generateEmotionalSummary } = require("./utils/emotionalSummary");
 const { detectToxicity } = require("./utils/toxicityDetector");
 const { filterContent } = require("./utils/contentFilter");
+const { trackMessage, handleVoiceStateUpdate } = require("./utils/statsTracker");
 
 // ===============================
 // ⚙️ CONFIG (PAINEL)
@@ -285,6 +287,10 @@ function xpForLevel(level) {
 client.on("messageCreate", async (message) => {
   if (message.author.bot || !message.guild) return;
   
+  try {
+    trackMessage(message.guild.id, message.author.id, message.channel.name);
+  } catch (e) {}
+  
   const guildConfig = getGuildConfig(message.guild.id);
   if (guildConfig.xpAtivo === false) return;
 
@@ -500,6 +506,15 @@ function loadCommands(dir) {
 }
 
 loadCommands(path.join(__dirname, "commands"));
+
+// ===============================
+// 🔊 VOICE STATE TRACKING
+// ===============================
+client.on("voiceStateUpdate", (oldState, newState) => {
+  try {
+    handleVoiceStateUpdate(oldState, newState);
+  } catch (e) {}
+});
 
 // ===============================
 // 🎯 INTERACTIONS

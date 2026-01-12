@@ -658,6 +658,10 @@ app.get("/commands", (req, res) => {
                         <div class="command-name">/top</div>
                         <div class="command-desc">Veja o ranking dos membros com mais XP</div>
                     </div>
+                    <div class="command-card">
+                        <div class="command-name">/stats</div>
+                        <div class="command-desc">Ver estatísticas de atividade (mensagens, voz, canais)</div>
+                    </div>
                 </div>
             </div>
             
