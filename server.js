@@ -2938,7 +2938,8 @@ app.get("/api/ranking", authMiddleware, (req, res) => {
             level = Math.max(level, xp[guildId][id].level || 0);
           }
         }
-        return { id, balance: data.money || 0, username, avatarURL, level };
+        const totalBalance = (data.money || 0) + (data.balance || 0);
+        return { id, balance: totalBalance, username, avatarURL, level };
       })
       .sort((a, b) => b.balance - a.balance)
       .slice(0, 10);
