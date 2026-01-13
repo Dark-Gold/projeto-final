@@ -90,7 +90,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(0xFEE75C)
-      .setTitle("⚠️ Usuário Avisado")
+      .setTitle("<:emoji_80:1460441919216947251> Usuário Avisado")
       .setThumbnail(target.displayAvatarURL())
       .addFields(
         { name: "Usuário", value: `${target.tag} (${target.id})`, inline: true },

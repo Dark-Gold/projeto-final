@@ -59,6 +59,11 @@ Histórias geradas por IA, avatar, banner, emoji ampliado e muito mais.`)
 
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()
+        .setLabel('Adicionar')
+        .setURL(`https://discord.com/oauth2/authorize?client_id=${client.user.id}&permissions=8&scope=bot%20applications.commands`)
+        .setStyle(ButtonStyle.Link)
+        .setEmoji('➕'),
+      new ButtonBuilder()
         .setLabel('Dashboard')
         .setURL('https://denoxisbot.replit.app')
         .setStyle(ButtonStyle.Link)

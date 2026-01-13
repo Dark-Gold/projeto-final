@@ -67,7 +67,7 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor(0xED4245)
-        .setTitle("🔨 Usuário Banido")
+        .setTitle("<:emoji_80:1460441919216947251> Usuário Banido")
         .setThumbnail(target.displayAvatarURL())
         .addFields(
           { name: "Usuário", value: `${target.tag} (${target.id})`, inline: true },

@@ -48,12 +48,12 @@ module.exports = {
 
         description +=
           `**${medal} ${u.username}**\n` +
-          `⭐ Nível: **${u.level}**\n` +
+          `<:emoji_70:1460435805062561823> Nível: **${u.level}**\n` +
           `🧮 XP Total: **${u.totalXP}**\n\n`;
       });
 
       const embed = new EmbedBuilder()
-        .setTitle("<:emoji_35:1455382028769038521> Leaderboard • XP do Servidor")
+        .setTitle("<:emoji_70:1460435805062561823> Leaderboard • XP do Servidor")
         .setDescription(description)
         .setColor("#1E88E5")
         .setFooter({
