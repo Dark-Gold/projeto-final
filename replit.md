@@ -14,6 +14,9 @@ Preferred communication style: Simple, everyday language.
 - **Discord.js v14** handles all Discord interactions including slash commands, buttons, and message handling
 - Commands are organized in the `/commands` directory and loaded dynamically
 - The bot uses a Collection-based command handler pattern standard for discord.js bots
+- **Prefix Commands**: Bot supports text commands with configurable prefix (default: `d.`)
+  - Prefix is configurable per-server via dashboard
+  - Available prefix commands: `d.ping`, `d.ajuda`, `d.saldo`, `d.nivel`, `d.perfil`
 
 ### AI Integration
 - **OpenAI API** (GPT-4o-mini model) powers multiple AI features
@@ -60,6 +63,7 @@ Preferred communication style: Simple, everyday language.
     - **Personalização** - Profile customization (color, bio, banner, avatar frame, privacy settings, notification settings)
     - **Comandos** - Bot commands reference
 - Per-server configuration categories:
+  - **Configurações Gerais** - Bot prefix (configurable per-server, default: d.)
   - **Atendimento Emocional** - Ticket system settings, auto-close time, log channel, custom ticket message
   - **Boas-vindas e Despedida** - Welcome/goodbye messages with variables ({user}, {username}, {server}, {memberCount})
   - **Moderação** - Anti-link, anti-spam (configurable limit), anti-palavrões, mod logs

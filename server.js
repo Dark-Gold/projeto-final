@@ -266,6 +266,7 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     }
     
     const { 
+      prefix,
       atendimentoAtivo, autoCloseTime, logChannel,
       welcomeAtivo, welcomeChannel, welcomeMessage, goodbyeAtivo, goodbyeMessage,
       antiLink, antiInvite, antiSpam, spamLimit, antiCaps, antiBadWords, modLogChannel,
@@ -284,6 +285,9 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
       giveawayAtivo, giveawayRole, giveawayEmoji,
       embedColor, embedFooter, embedTimestamp
     } = req.body;
+    
+    // Configurações Gerais
+    if (typeof prefix === 'string' && prefix.length >= 1 && prefix.length <= 5) config[guildId].prefix = prefix;
     
     // Atendimento Emocional
     if (typeof atendimentoAtivo === 'boolean') config[guildId].atendimentoAtivo = atendimentoAtivo;
@@ -1857,6 +1861,20 @@ function getDashboardHTML(user, token) {
                     <div class="config-grid">
                                 <div class="config-card">
                                     <div class="config-card-title">
+                                        <span class="config-card-icon">&#9881;</span>
+                                        Configurações Gerais
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Prefixo do Bot</div>
+                                            <div class="config-hint">Prefixo para comandos de texto</div>
+                                        </div>
+                                        <input type="text" class="input-field" id="prefix-\${server.id}" value="\${cfg.prefix || 'd.'}" placeholder="d." maxlength="5" style="width: 70px;">
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-card-title">
                                         <span class="config-card-icon">&#128172;</span>
                                         Atendimento Emocional
                                     </div>
@@ -2483,6 +2501,7 @@ function getDashboardHTML(user, token) {
                 statusEl.textContent = '';
                 
                 const config = {
+                    prefix: document.getElementById('prefix-' + guildId).value || 'd.',
                     atendimentoAtivo: document.getElementById('atendimento-' + guildId).checked,
                     autoCloseTime: parseInt(document.getElementById('autoclose-' + guildId).value) || 15,
                     logChannel: document.getElementById('logchannel-' + guildId).value || '',

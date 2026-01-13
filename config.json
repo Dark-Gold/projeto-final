@@ -1,5 +1,6 @@
 {
   "default": {
+    "prefix": "d.",
     "atendimentoAtivo": true,
     "autoCloseTime": 15,
     "logChannel": "",

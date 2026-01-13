@@ -311,8 +311,89 @@ function saveAFKData(data) {
   }
 }
 
+// ===============================
+// 📝 COMANDOS COM PREFIXO
+// ===============================
+const prefixCommands = {
+  ping: {
+    execute: async (message) => {
+      const latency = Date.now() - message.createdTimestamp;
+      await message.reply(`🏓 Pong! Latência: **${latency}ms**`);
+    }
+  },
+  ajuda: {
+    execute: async (message) => {
+      const guildConfig = getGuildConfig(message.guild.id);
+      const prefix = guildConfig.prefix || 'd.';
+      await message.reply(
+        `**Comandos com Prefixo (${prefix})**\n` +
+        `\`${prefix}ping\` - Ver latência do bot\n` +
+        `\`${prefix}ajuda\` - Mostrar esta mensagem\n` +
+        `\`${prefix}saldo\` - Ver seu saldo\n` +
+        `\`${prefix}nivel\` - Ver seu nível\n` +
+        `\`${prefix}perfil\` - Ver seu perfil\n\n` +
+        `💡 Use também os comandos de barra (/) para mais funcionalidades!`
+      );
+    }
+  },
+  saldo: {
+    execute: async (message) => {
+      const { getUser } = require("./economy");
+      const user = getUser(message.author.id);
+      await message.reply(`<:emoji_90:1460437482796613715> Você tem **${user.money} Noxis**.`);
+    }
+  },
+  nivel: {
+    execute: async (message) => {
+      const xpData = loadXP();
+      const guildXP = xpData[message.guild.id]?.[message.author.id];
+      if (!guildXP) {
+        return message.reply("❌ Você ainda não tem XP neste servidor.");
+      }
+      const title = getTitle(guildXP.level || 1);
+      await message.reply(`<:emoji_70:1460435805062561823> **${message.author.username}** | Nível **${guildXP.level || 1}** (${title}) | XP: **${guildXP.xp || 0}**`);
+    }
+  },
+  perfil: {
+    execute: async (message) => {
+      const xpData = loadXP();
+      const { getUser } = require("./economy");
+      const ecoUser = getUser(message.author.id);
+      const guildXP = xpData[message.guild.id]?.[message.author.id] || { level: 1, xp: 0 };
+      const title = getTitle(guildXP.level || 1);
+      
+      await message.reply(
+        `👤 **Perfil de ${message.author.username}**\n` +
+        `<:emoji_90:1460437482796613715> Saldo: **${ecoUser.money} Noxis**\n` +
+        `<:emoji_70:1460435805062561823> Nível: **${guildXP.level}** (${title})\n` +
+        `✨ XP: **${guildXP.xp}**`
+      );
+    }
+  }
+};
+
 client.on("messageCreate", async (message) => {
   if (message.author.bot || !message.guild) return;
+  
+  // Handler de comandos com prefixo
+  const prefixConfig = getGuildConfig(message.guild.id);
+  const prefix = prefixConfig.prefix || 'd.';
+  
+  if (message.content.toLowerCase().startsWith(prefix.toLowerCase())) {
+    const args = message.content.slice(prefix.length).trim().split(/ +/);
+    const commandName = args.shift().toLowerCase();
+    
+    const command = prefixCommands[commandName];
+    if (command) {
+      try {
+        await command.execute(message, args);
+      } catch (error) {
+        console.error("Erro no comando com prefixo:", error);
+        await message.reply("❌ Ocorreu um erro ao executar este comando.").catch(() => {});
+      }
+      return;
+    }
+  }
   
   const afkData = loadAFKData();
   
