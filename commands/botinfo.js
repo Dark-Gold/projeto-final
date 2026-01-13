@@ -25,43 +25,24 @@ module.exports = {
       .setThumbnail(client.user.displayAvatarURL({ size: 512 }))
       .setDescription(`Olá! Eu sou o **Denoxis**, um bot completo para o seu servidor.
 
-**O que posso oferecer:**
-• Suporte emocional através de conversas com IA
-• Tickets privados para atendimentos confidenciais
-• Sistema de economia global com moeda própria
-• Rankings de XP e níveis para engajar sua comunidade
-• Comandos sociais e de diversão para momentos de descontração`)
+**💜 Acolhimento**
+Conversas com IA para suporte emocional e tickets privados para atendimentos confidenciais.
+
+**💰 Economia**
+Moeda global (Noxis), recompensas diárias, loja de itens, transferências entre usuários.
+
+**⭐ Progressão**
+Sistema de XP por servidor, níveis, títulos desbloqueáveis e rankings globais.
+
+**💬 Social**
+Casamento, perfis personalizados, abraços, beijos e outras interações.
+
+**🛡️ Moderação**
+Warns, bans, kicks, anti-spam, anti-link, logs e moderação com IA.
+
+**🎮 Diversão**
+Histórias geradas por IA, avatar, banner, emoji ampliado e muito mais.`)
       .addFields(
-        { 
-          name: '💰 Economia', 
-          value: 'Noxis, daily, loja e transferências', 
-          inline: true 
-        },
-        { 
-          name: '⭐ XP e Níveis', 
-          value: 'Rankings locais e globais', 
-          inline: true 
-        },
-        { 
-          name: '💬 Social', 
-          value: 'Casamento, abraços e perfis', 
-          inline: true 
-        },
-        { 
-          name: '🎮 Diversão', 
-          value: 'Comandos interativos', 
-          inline: true 
-        },
-        { 
-          name: '🛡️ Moderação', 
-          value: 'Warns, bans e logs', 
-          inline: true 
-        },
-        { 
-          name: '💜 Apoio', 
-          value: 'Atendimento emocional', 
-          inline: true 
-        },
         {
           name: '📊 Estatísticas',
           value: `\`${totalServers}\` servidores · \`${totalUsers.toLocaleString()}\` usuários · \`${totalCommands}\` comandos`,
