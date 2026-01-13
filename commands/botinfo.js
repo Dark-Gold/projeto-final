@@ -25,19 +25,19 @@ module.exports = {
       .setThumbnail(client.user.displayAvatarURL({ size: 512 }))
       .setDescription(`Olá! Eu sou o **Denoxis**, um bot completo para o seu servidor.
 
-**💜 Acolhimento**
+**<:emoji_60:1460435316287475824> Acolhimento**
 Conversas com IA para suporte emocional e tickets privados para atendimentos confidenciais.
 
-**💰 Economia**
+**<:emoji_90:1460437482796613715> Economia**
 Moeda global (Noxis), recompensas diárias, loja de itens, transferências entre usuários.
 
-**⭐ Progressão**
+**<:emoji_70:1460435805062561823> Progressão**
 Sistema de XP por servidor, níveis, títulos desbloqueáveis e rankings globais.
 
 **💬 Social**
 Casamento, perfis personalizados, abraços, beijos e outras interações.
 
-**🛡️ Moderação**
+**<:emoji_80:1460441919216947251> Moderação**
 Warns, bans, kicks, anti-spam, anti-link, logs e moderação com IA.
 
 **🎮 Diversão**
@@ -58,11 +58,6 @@ Histórias geradas por IA, avatar, banner, emoji ampliado e muito mais.`)
       .setTimestamp();
 
     const row = new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setLabel('Adicionar')
-        .setURL(`https://discord.com/oauth2/authorize?client_id=${client.user.id}&permissions=8&scope=bot%20applications.commands`)
-        .setStyle(ButtonStyle.Link)
-        .setEmoji('➕'),
       new ButtonBuilder()
         .setLabel('Dashboard')
         .setURL('https://denoxisbot.replit.app')
