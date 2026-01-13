@@ -876,7 +876,7 @@ function getLoginHTML() {
             .checking .btn { display: none; }
             .checking .loading { display: block; color: #6b6b80; }
             .btn-group { display: flex; flex-direction: column; gap: 12px; }
-            .btn-secondary { background: linear-gradient(135deg, #00CED1, #20B2AA); }
+            .btn-secondary { background: linear-gradient(135deg, #7c3aed, #5865f2); }
         </style>
     </head>
     <body>
@@ -1281,10 +1281,7 @@ function getDashboardHTML(user, token) {
                 </div>
             </div>
             
-            <a href="https://discord.com/oauth2/authorize?client_id=${process.env.CLIENT_ID}&permissions=8&scope=bot%20applications.commands" target="_blank" class="invite-btn">
-                &#10133; Adicionar Bot ao Servidor
-            </a>
-            
+                        
             <nav class="sidebar-nav">
                 <div class="nav-section">Principal</div>
                 <div class="nav-item active" onclick="showPage('servers')">
