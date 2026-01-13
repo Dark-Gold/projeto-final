@@ -1,5 +1,9 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 
+const DASHBOARD_URL = process.env.REPLIT_DEV_DOMAIN 
+  ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+  : (process.env.REPLIT_DEPLOYMENT_URL || 'https://denoxisbot.replit.app');
+
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("botinfo")
@@ -65,7 +69,7 @@ Histórias geradas por IA, avatar, banner, emoji ampliado e muito mais.`)
         .setEmoji('➕'),
       new ButtonBuilder()
         .setLabel('Dashboard')
-        .setURL('https://denoxisbot.replit.app')
+        .setURL(DASHBOARD_URL)
         .setStyle(ButtonStyle.Link)
         .setEmoji('🌐')
     );
