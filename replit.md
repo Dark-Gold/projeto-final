@@ -14,9 +14,11 @@ Preferred communication style: Simple, everyday language.
 - **Discord.js v14** handles all Discord interactions including slash commands, buttons, and message handling
 - Commands are organized in the `/commands` directory and loaded dynamically
 - The bot uses a Collection-based command handler pattern standard for discord.js bots
-- **Prefix Commands**: Bot supports text commands with configurable prefix (default: `d.`)
-  - Prefix is configurable per-server via dashboard
-  - Available prefix commands: `d.ping`, `d.ajuda`, `d.saldo`, `d.nivel`, `d.perfil`
+- **Prefix Commands**: All slash commands work with configurable prefix (default: `d.`)
+  - Prefix is configurable per-server via dashboard (1-5 characters)
+  - Uses universal adapter that converts prefix messages to slash command execution
+  - Supports command aliases (e.g., `saldo` -> `balance`, `nivel` -> `rank`)
+  - Excluded commands: ticket, atendimento, painel, reload (require interactive UI)
 
 ### AI Integration
 - **OpenAI API** (GPT-4o-mini model) powers multiple AI features

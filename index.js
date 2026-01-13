@@ -312,9 +312,192 @@ function saveAFKData(data) {
 }
 
 // ===============================
-// 📝 COMANDOS COM PREFIXO
+// 📝 COMANDOS COM PREFIXO (Adaptador Universal)
 // ===============================
-const prefixCommands = {
+
+// Aliases para comandos (nome prefixo -> nome slash)
+const commandAliases = {
+  saldo: "balance",
+  nivel: "rank",
+  ranking: "leaderboard",
+  top: "leaderboard",
+  enviar: "pay",
+  transferir: "pay",
+  pagar: "pay",
+  info: "botinfo",
+  usuario: "userinfo",
+  servidor: "serverinfo",
+  limpar: "clear",
+  banir: "ban",
+  expulsar: "kick",
+  silenciar: "mute",
+  avatar: "avatar",
+  banner: "banner",
+  loteria: "loteria",
+  apostar: "apostar",
+  perfil: "profile",
+  historia: "historia",
+  clima: "clima",
+  moeda: "moeda",
+  dado: "dado",
+  enquete: "enquete",
+  casamento: "casamento",
+  abraco: "abraco",
+  beijar: "beijar",
+  tapa: "tapa",
+  ship: "ship",
+  "8ball": "8ball",
+  afk: "afk",
+  lembrete: "lembrete",
+  meme: "meme",
+  calcular: "calcular",
+  sobremim: "sobremim",
+  presente: "presente",
+  rankglobal: "rankglobal",
+  warns: "warns",
+  warn: "warn"
+};
+
+// Comandos que NÃO devem funcionar com prefixo (usam UI interativa complexa)
+const excludedFromPrefix = ["ticket", "atendimento", "painel", "reload"];
+
+// Cria um "fake interaction" a partir de uma mensagem
+function createFakeInteraction(message, args, command) {
+  let replied = false;
+  let deferred = false;
+  let replyMessage = null;
+  
+  // Parser de opções baseado nos argumentos
+  const parsedOptions = {};
+  const commandOptions = command.data?.options || [];
+  
+  // Parse argumentos baseado no tipo de opção
+  let argIndex = 0;
+  for (const opt of commandOptions) {
+    if (argIndex >= args.length) break;
+    const arg = args[argIndex];
+    
+    if (opt.type === 6) { // USER
+      const mention = message.mentions.users.first();
+      if (mention) {
+        parsedOptions[opt.name] = mention;
+        argIndex++;
+      }
+    } else if (opt.type === 4) { // INTEGER
+      const num = parseInt(arg);
+      if (!isNaN(num)) {
+        parsedOptions[opt.name] = num;
+        argIndex++;
+      }
+    } else if (opt.type === 3) { // STRING
+      if (opt.name === "tema" || opt.name === "mensagem" || opt.name === "bio" || opt.name === "motivo" || opt.name === "reason") {
+        parsedOptions[opt.name] = args.slice(argIndex).join(" ");
+        break;
+      } else {
+        parsedOptions[opt.name] = arg;
+        argIndex++;
+      }
+    } else if (opt.type === 7) { // CHANNEL
+      const channelMention = message.mentions.channels.first();
+      if (channelMention) {
+        parsedOptions[opt.name] = channelMention;
+        argIndex++;
+      }
+    } else if (opt.type === 8) { // ROLE
+      const roleMention = message.mentions.roles.first();
+      if (roleMention) {
+        parsedOptions[opt.name] = roleMention;
+        argIndex++;
+      }
+    } else {
+      parsedOptions[opt.name] = arg;
+      argIndex++;
+    }
+  }
+  
+  return {
+    user: message.author,
+    member: message.member,
+    guild: message.guild,
+    channel: message.channel,
+    client: message.client,
+    createdTimestamp: message.createdTimestamp,
+    replied,
+    deferred,
+    
+    options: {
+      getUser: (name) => parsedOptions[name] || null,
+      getMember: (name) => {
+        const user = parsedOptions[name];
+        return user ? message.guild.members.cache.get(user.id) : null;
+      },
+      getInteger: (name) => parsedOptions[name] ?? null,
+      getString: (name) => parsedOptions[name] ?? null,
+      getChannel: (name) => parsedOptions[name] || null,
+      getRole: (name) => parsedOptions[name] || null,
+      getBoolean: (name) => parsedOptions[name] ?? null,
+      getNumber: (name) => parsedOptions[name] ?? null,
+      getSubcommand: () => null,
+      get: (name) => ({ value: parsedOptions[name] })
+    },
+    
+    async reply(content) {
+      if (replied) return replyMessage;
+      replied = true;
+      
+      if (typeof content === "string") {
+        replyMessage = await message.reply(content);
+      } else {
+        const { ephemeral, ...rest } = content;
+        replyMessage = await message.reply(rest);
+      }
+      return replyMessage;
+    },
+    
+    async deferReply(options) {
+      if (deferred || replied) return;
+      deferred = true;
+      replyMessage = await message.reply("⏳ Processando...");
+      return replyMessage;
+    },
+    
+    async editReply(content) {
+      if (replyMessage) {
+        if (typeof content === "string") {
+          return await replyMessage.edit(content);
+        } else {
+          return await replyMessage.edit(content);
+        }
+      } else {
+        return await this.reply(content);
+      }
+    },
+    
+    async followUp(content) {
+      if (typeof content === "string") {
+        return await message.channel.send(content);
+      } else {
+        const { ephemeral, ...rest } = content;
+        return await message.channel.send(rest);
+      }
+    },
+    
+    async deleteReply() {
+      if (replyMessage) {
+        try { await replyMessage.delete(); } catch (e) {}
+      }
+    },
+    
+    isCommand: () => true,
+    isChatInputCommand: () => true,
+    isButton: () => false,
+    isSelectMenu: () => false,
+    isContextMenuCommand: () => false
+  };
+}
+
+// Comandos especiais só para prefixo
+const prefixOnlyCommands = {
   ping: {
     execute: async (message) => {
       const latency = Date.now() - message.createdTimestamp;
@@ -326,47 +509,16 @@ const prefixCommands = {
       const guildConfig = getGuildConfig(message.guild.id);
       const prefix = guildConfig.prefix || 'd.';
       await message.reply(
-        `**Comandos com Prefixo (${prefix})**\n` +
-        `\`${prefix}ping\` - Ver latência do bot\n` +
-        `\`${prefix}ajuda\` - Mostrar esta mensagem\n` +
-        `\`${prefix}saldo\` - Ver seu saldo\n` +
-        `\`${prefix}nivel\` - Ver seu nível\n` +
-        `\`${prefix}perfil\` - Ver seu perfil\n\n` +
-        `💡 Use também os comandos de barra (/) para mais funcionalidades!`
-      );
-    }
-  },
-  saldo: {
-    execute: async (message) => {
-      const { getUser } = require("./economy");
-      const user = getUser(message.author.id);
-      await message.reply(`<:emoji_90:1460437482796613715> Você tem **${user.money} Noxis**.`);
-    }
-  },
-  nivel: {
-    execute: async (message) => {
-      const xpData = loadXP();
-      const guildXP = xpData[message.guild.id]?.[message.author.id];
-      if (!guildXP) {
-        return message.reply("❌ Você ainda não tem XP neste servidor.");
-      }
-      const title = getTitle(guildXP.level || 1);
-      await message.reply(`<:emoji_70:1460435805062561823> **${message.author.username}** | Nível **${guildXP.level || 1}** (${title}) | XP: **${guildXP.xp || 0}**`);
-    }
-  },
-  perfil: {
-    execute: async (message) => {
-      const xpData = loadXP();
-      const { getUser } = require("./economy");
-      const ecoUser = getUser(message.author.id);
-      const guildXP = xpData[message.guild.id]?.[message.author.id] || { level: 1, xp: 0 };
-      const title = getTitle(guildXP.level || 1);
-      
-      await message.reply(
-        `👤 **Perfil de ${message.author.username}**\n` +
-        `<:emoji_90:1460437482796613715> Saldo: **${ecoUser.money} Noxis**\n` +
-        `<:emoji_70:1460435805062561823> Nível: **${guildXP.level}** (${title})\n` +
-        `✨ XP: **${guildXP.xp}**`
+        `**Comandos com Prefixo (${prefix})**\n\n` +
+        `📌 **Básicos:** \`ping\`, \`ajuda\`, \`botinfo\`\n` +
+        `💰 **Economia:** \`balance\`, \`pay\`, \`loteria\`, \`apostar\`\n` +
+        `📊 **Ranking:** \`rank\`, \`leaderboard\`, \`rankglobal\`\n` +
+        `👤 **Perfil:** \`profile\`, \`avatar\`, \`banner\`, \`userinfo\`\n` +
+        `🎮 **Diversão:** \`8ball\`, \`moeda\`, \`dado\`, \`meme\`, \`historia\`\n` +
+        `💕 **Social:** \`abraco\`, \`beijar\`, \`tapa\`, \`ship\`, \`casamento\`\n` +
+        `🛡️ **Moderação:** \`ban\`, \`kick\`, \`mute\`, \`warn\`, \`clear\`\n` +
+        `⚙️ **Utilidades:** \`clima\`, \`calcular\`, \`lembrete\`, \`afk\`\n\n` +
+        `💡 Todos os comandos de barra (/) funcionam com prefixo!`
       );
     }
   }
@@ -381,14 +533,36 @@ client.on("messageCreate", async (message) => {
   
   if (message.content.toLowerCase().startsWith(prefix.toLowerCase())) {
     const args = message.content.slice(prefix.length).trim().split(/ +/);
-    const commandName = args.shift().toLowerCase();
+    let commandName = args.shift().toLowerCase();
     
-    const command = prefixCommands[commandName];
-    if (command) {
+    // Primeiro verifica comandos especiais só para prefixo
+    if (prefixOnlyCommands[commandName]) {
       try {
-        await command.execute(message, args);
+        await prefixOnlyCommands[commandName].execute(message, args);
       } catch (error) {
         console.error("Erro no comando com prefixo:", error);
+        await message.reply("❌ Ocorreu um erro ao executar este comando.").catch(() => {});
+      }
+      return;
+    }
+    
+    // Resolve alias para nome do comando real
+    const resolvedName = commandAliases[commandName] || commandName;
+    
+    // Verifica se comando está excluído
+    if (excludedFromPrefix.includes(resolvedName)) {
+      return;
+    }
+    
+    // Busca comando na collection do client
+    const slashCommand = client.commands?.get(resolvedName);
+    
+    if (slashCommand) {
+      try {
+        const fakeInteraction = createFakeInteraction(message, args, slashCommand);
+        await slashCommand.execute(fakeInteraction);
+      } catch (error) {
+        console.error("Erro ao executar comando via prefixo:", error);
         await message.reply("❌ Ocorreu um erro ao executar este comando.").catch(() => {});
       }
       return;
