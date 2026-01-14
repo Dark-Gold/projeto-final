@@ -410,7 +410,12 @@ module.exports = {
     ),
 
   async execute(interaction) {
-    await interaction.deferReply();
+    // Defer silenciosamente para prefix commands, ou normalmente para slash
+    if (interaction._isPrefix) {
+      // Para prefix, não mostra mensagem de processando
+    } else {
+      await interaction.deferReply();
+    }
 
     const targetUser = interaction.options.getUser("usuario") || interaction.user;
     
@@ -446,10 +451,19 @@ module.exports = {
       );
 
       const attachment = new AttachmentBuilder(buffer, { name: "profile.png" });
-      await interaction.editReply({ files: [attachment] });
+      
+      if (interaction._isPrefix) {
+        await interaction.reply({ files: [attachment] });
+      } else {
+        await interaction.editReply({ files: [attachment] });
+      }
     } catch (err) {
       console.error("Erro ao criar profile:", err);
-      await interaction.editReply({ content: "❌ Erro ao gerar o perfil." });
+      if (interaction._isPrefix) {
+        await interaction.reply({ content: "❌ Erro ao gerar o perfil." });
+      } else {
+        await interaction.editReply({ content: "❌ Erro ao gerar o perfil." });
+      }
     }
   }
 };

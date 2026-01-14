@@ -424,6 +424,8 @@ function createFakeInteraction(message, args, command) {
     createdTimestamp: message.createdTimestamp,
     replied,
     deferred,
+    _isPrefix: true,
+    _rawArgs: args,
     
     options: {
       getUser: (name) => parsedOptions[name] || null,

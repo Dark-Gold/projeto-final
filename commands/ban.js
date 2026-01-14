@@ -24,12 +24,24 @@ module.exports = {
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
 
   async execute(interaction) {
-    const target = interaction.options.getUser("usuario");
+    let target = interaction.options.getUser("usuario");
     const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
     const days = interaction.options.getInteger("dias") || 0;
 
+    // Se não há target, tenta buscar por ID dos argumentos raw (para prefix commands)
+    if (!target && interaction._rawArgs && interaction._rawArgs.length > 0) {
+      const possibleId = interaction._rawArgs[0].replace(/[<@!>]/g, "");
+      if (/^\d{17,19}$/.test(possibleId)) {
+        try {
+          target = await interaction.client.users.fetch(possibleId);
+        } catch (e) {
+          return interaction.reply({ content: "❌ Usuário não encontrado com esse ID.", ephemeral: true });
+        }
+      }
+    }
+
     if (!target) {
-      return interaction.reply({ content: "❌ Mencione um usuário para banir. Uso: `d.ban @usuario [motivo]`", ephemeral: true });
+      return interaction.reply({ content: "❌ Mencione um usuário ou forneça o ID. Uso: `d.ban @usuario [motivo]` ou `d.ban <ID> [motivo]`", ephemeral: true });
     }
 
     const member = interaction.guild.members.cache.get(target.id);
