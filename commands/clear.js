@@ -22,6 +22,10 @@ module.exports = {
     const amount = interaction.options.getInteger("quantidade");
     const targetUser = interaction.options.getUser("usuario");
 
+    if (!amount) {
+      return interaction.reply({ content: "❌ Informe a quantidade de mensagens. Uso: `d.clear <quantidade> [@usuario]`", ephemeral: true });
+    }
+
     await interaction.deferReply({ ephemeral: true });
 
     try {

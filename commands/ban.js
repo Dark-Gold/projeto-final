@@ -27,6 +27,11 @@ module.exports = {
     const target = interaction.options.getUser("usuario");
     const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
     const days = interaction.options.getInteger("dias") || 0;
+
+    if (!target) {
+      return interaction.reply({ content: "❌ Mencione um usuário para banir. Uso: `d.ban @usuario [motivo]`", ephemeral: true });
+    }
+
     const member = interaction.guild.members.cache.get(target.id);
 
     if (target.id === interaction.user.id) {

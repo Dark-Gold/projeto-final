@@ -28,6 +28,11 @@ module.exports = {
 
   async execute(interaction) {
     const texto = interaction.options.getString("texto");
+
+    if (!texto) {
+      return interaction.reply({ content: "❌ Forneça um texto. Uso: `d.sobremim <texto>`", ephemeral: true });
+    }
+
     const profiles = loadProfiles();
     
     if (!profiles[interaction.user.id]) {

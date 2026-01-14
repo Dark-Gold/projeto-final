@@ -33,6 +33,11 @@ module.exports = {
 
   async execute(interaction) {
     const expression = interaction.options.getString("expressao");
+
+    if (!expression) {
+      return interaction.reply({ content: "❌ Informe a expressão. Uso: `d.calcular <expressao>`", ephemeral: true });
+    }
+
     const result = safeEval(expression);
 
     if (result === null) {

@@ -27,6 +27,15 @@ module.exports = {
     const target = interaction.options.getUser("usuario");
     const minutes = interaction.options.getInteger("tempo");
     const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
+
+    if (!target) {
+      return interaction.reply({ content: "❌ Mencione um usuário para silenciar. Uso: `d.mute @usuario <tempo> [motivo]`", ephemeral: true });
+    }
+
+    if (!minutes) {
+      return interaction.reply({ content: "❌ Informe o tempo em minutos. Uso: `d.mute @usuario <tempo> [motivo]`", ephemeral: true });
+    }
+
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {

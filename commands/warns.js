@@ -39,6 +39,11 @@ module.exports = {
   async execute(interaction) {
     const target = interaction.options.getUser("usuario");
     const action = interaction.options.getString("acao") || "ver";
+
+    if (!target) {
+      return interaction.reply({ content: "❌ Mencione um usuário. Uso: `d.warns @usuario [ver/limpar]`", ephemeral: true });
+    }
+
     const warns = loadWarns();
     const guildId = interaction.guild.id;
     const userId = target.id;

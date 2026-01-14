@@ -14,6 +14,10 @@ module.exports = {
   async execute(interaction) {
     const userId = interaction.options.getString("id");
 
+    if (!userId) {
+      return interaction.reply({ content: "❌ Informe o ID do usuário. Uso: `d.unban <id>`", ephemeral: true });
+    }
+
     if (!/^\d{17,20}$/.test(userId)) {
       return interaction.reply({ content: "❌ ID inválido. Deve conter 17-20 dígitos.", ephemeral: true });
     }

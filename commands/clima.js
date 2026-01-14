@@ -69,9 +69,13 @@ module.exports = {
     ),
 
   async execute(interaction) {
-    await interaction.deferReply();
-
     const city = interaction.options.getString("cidade");
+    
+    if (!city) {
+      return interaction.reply({ content: "❌ Informe a cidade. Uso: `d.clima <cidade>`", ephemeral: true });
+    }
+
+    await interaction.deferReply();
     
     try {
       const location = await getCoordinates(city);

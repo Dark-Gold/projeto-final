@@ -41,7 +41,13 @@ module.exports = {
   async execute(interaction) {
     const game = interaction.options.getString("jogo");
     const bet = interaction.options.getInteger("valor");
-    const choice = interaction.options.getString("escolha").toLowerCase();
+    const choiceRaw = interaction.options.getString("escolha");
+
+    if (!game || !bet || !choiceRaw) {
+      return interaction.reply({ content: "❌ Uso: `d.apostar <jogo> <valor> <escolha>`\nJogos: maiormenor, parimpar, carta", ephemeral: true });
+    }
+
+    const choice = choiceRaw.toLowerCase();
     
     const eco = loadEconomy();
     const userId = interaction.user.id;

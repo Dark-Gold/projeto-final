@@ -23,7 +23,10 @@ module.exports = {
     const reason =
       interaction.options.getString("motivo") || "Hackban aplicado";
 
-    // valida ID
+    if (!userId) {
+      return interaction.reply({ content: "❌ Informe o ID do usuário. Uso: `d.hackban <id> [motivo]`", ephemeral: true });
+    }
+
     if (!/^\d{17,20}$/.test(userId)) {
       return interaction.reply({
         content: "❌ ID inválido.",

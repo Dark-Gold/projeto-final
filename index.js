@@ -358,8 +358,8 @@ const commandAliases = {
   warn: "warn"
 };
 
-// Comandos que NÃO devem funcionar com prefixo (usam UI interativa complexa)
-const excludedFromPrefix = ["ticket", "atendimento", "painel", "reload"];
+// Comandos que NÃO devem funcionar com prefixo (usam UI interativa complexa ou subcommands)
+const excludedFromPrefix = ["ticket", "atendimento", "painel", "reload", "casamento"];
 
 // Cria um "fake interaction" a partir de uma mensagem
 function createFakeInteraction(message, args, command) {

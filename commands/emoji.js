@@ -13,7 +13,10 @@ module.exports = {
   async execute(interaction) {
     try {
       const input = interaction.options.getString("emoji");
-      console.log("Emoji input:", input);
+
+      if (!input) {
+        return interaction.reply({ content: "❌ Forneça um emoji. Uso: `d.emoji :emoji:`", ephemeral: true });
+      }
 
       const customEmojiMatch = input.match(/<(a)?:(\w+):(\d+)>/);
       

@@ -48,6 +48,14 @@ module.exports = {
     const giftName = interaction.options.getString("tipo");
     const gift = gifts.find(g => g.name === giftName);
 
+    if (!target) {
+      return interaction.reply({ content: "❌ Mencione alguém para dar o presente. Uso: `d.presente @usuario <tipo>`", ephemeral: true });
+    }
+
+    if (!gift) {
+      return interaction.reply({ content: "❌ Tipo de presente inválido.", ephemeral: true });
+    }
+
     if (target.id === interaction.user.id) {
       return interaction.reply({ content: "❌ Você não pode dar presentes para si mesmo!", ephemeral: true });
     }

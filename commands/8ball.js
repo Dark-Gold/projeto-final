@@ -35,6 +35,11 @@ module.exports = {
 
   async execute(interaction) {
     const question = interaction.options.getString("pergunta");
+
+    if (!question) {
+      return interaction.reply({ content: "❌ Faça uma pergunta. Uso: `d.8ball <pergunta>`", ephemeral: true });
+    }
+
     const response = responses[Math.floor(Math.random() * responses.length)];
 
     const colors = {

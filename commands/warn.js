@@ -35,6 +35,15 @@ module.exports = {
   async execute(interaction) {
     const target = interaction.options.getUser("usuario");
     const reason = interaction.options.getString("motivo");
+
+    if (!target) {
+      return interaction.reply({ content: "❌ Mencione um usuário para avisar. Uso: `d.warn @usuario <motivo>`", ephemeral: true });
+    }
+
+    if (!reason) {
+      return interaction.reply({ content: "❌ Informe o motivo do aviso. Uso: `d.warn @usuario <motivo>`", ephemeral: true });
+    }
+
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {

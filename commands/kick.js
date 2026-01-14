@@ -19,6 +19,11 @@ module.exports = {
   async execute(interaction) {
     const target = interaction.options.getUser("usuario");
     const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
+
+    if (!target) {
+      return interaction.reply({ content: "❌ Mencione um usuário para expulsar. Uso: `d.kick @usuario [motivo]`", ephemeral: true });
+    }
+
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {

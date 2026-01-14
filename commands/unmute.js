@@ -13,6 +13,11 @@ module.exports = {
 
   async execute(interaction) {
     const target = interaction.options.getUser("usuario");
+
+    if (!target) {
+      return interaction.reply({ content: "❌ Mencione um usuário para desmutar. Uso: `d.unmute @usuario`", ephemeral: true });
+    }
+
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {

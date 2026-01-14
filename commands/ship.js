@@ -19,6 +19,10 @@ module.exports = {
     const user1 = interaction.options.getUser("pessoa1");
     const user2 = interaction.options.getUser("pessoa2");
 
+    if (!user1 || !user2) {
+      return interaction.reply({ content: "❌ Mencione duas pessoas. Uso: `d.ship @pessoa1 @pessoa2`", ephemeral: true });
+    }
+
     const seed = (parseInt(user1.id) + parseInt(user2.id)) % 101;
     const compatibility = seed;
 

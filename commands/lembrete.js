@@ -31,6 +31,10 @@ module.exports = {
   async execute(interaction) {
     const timeStr = interaction.options.getString("tempo");
     const message = interaction.options.getString("mensagem");
+
+    if (!timeStr || !message) {
+      return interaction.reply({ content: "❌ Uso: `d.lembrete <tempo> <mensagem>`\nExemplo: `d.lembrete 10m Tomar água`", ephemeral: true });
+    }
     
     const ms = parseTime(timeStr);
     

@@ -38,6 +38,10 @@ module.exports = {
     const genero = interaction.options.getString("genero") || "fantasia";
     const tamanho = interaction.options.getString("tamanho") || "curta";
 
+    if (!tema) {
+      return interaction.reply({ content: "❌ Informe um tema. Uso: `d.historia <tema>`", ephemeral: true });
+    }
+
     await interaction.deferReply();
 
     const result = await generateStory(tema, genero, tamanho);

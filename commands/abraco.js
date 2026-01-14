@@ -20,6 +20,11 @@ module.exports = {
 
   async execute(interaction) {
     const target = interaction.options.getUser("usuario");
+    
+    if (!target) {
+      return interaction.reply({ content: "❌ Mencione alguém para abraçar. Uso: `d.abraco @usuario`", ephemeral: true });
+    }
+
     const gif = gifs[Math.floor(Math.random() * gifs.length)];
 
     let description;

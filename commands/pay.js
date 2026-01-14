@@ -44,12 +44,14 @@ module.exports = {
     
     const senderId = interaction.user.id;
     const target = interaction.options.getUser("user");
-
-    // 🔥 FIX AQUI: força conversão para número
     const amount = Number(interaction.options.getInteger("quantia"));
 
-    if (isNaN(amount)) {
-      return interaction.reply("❌ A quantia precisa ser um número válido!");
+    if (!target) {
+      return interaction.reply({ content: "❌ Mencione um usuário para enviar Noxis. Uso: `d.pay @usuario <quantia>`", ephemeral: true });
+    }
+
+    if (!amount || isNaN(amount)) {
+      return interaction.reply({ content: "❌ Informe a quantia. Uso: `d.pay @usuario <quantia>`", ephemeral: true });
     }
 
     if (amount <= 0) {

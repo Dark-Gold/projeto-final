@@ -16,6 +16,10 @@ module.exports = {
   async execute(interaction) {
     const seconds = interaction.options.getInteger("segundos");
 
+    if (seconds === null || seconds === undefined) {
+      return interaction.reply({ content: "❌ Informe os segundos. Uso: `d.slowmode <segundos>`", ephemeral: true });
+    }
+
     try {
       await interaction.channel.setRateLimitPerUser(seconds, `Definido por: ${interaction.user.tag}`);
 

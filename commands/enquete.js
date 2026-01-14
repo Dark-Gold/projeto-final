@@ -37,9 +37,16 @@ module.exports = {
 
   async execute(interaction) {
     const question = interaction.options.getString("pergunta");
+    const opcao1 = interaction.options.getString("opcao1");
+    const opcao2 = interaction.options.getString("opcao2");
+
+    if (!question || !opcao1 || !opcao2) {
+      return interaction.reply({ content: "❌ Uso: `d.enquete <pergunta> <opcao1> <opcao2>`", ephemeral: true });
+    }
+
     const options = [
-      interaction.options.getString("opcao1"),
-      interaction.options.getString("opcao2"),
+      opcao1,
+      opcao2,
       interaction.options.getString("opcao3"),
       interaction.options.getString("opcao4"),
       interaction.options.getString("opcao5")
