@@ -28,7 +28,10 @@ module.exports = {
     const minutes = interaction.options.getInteger("tempo");
     const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
 
-    if (!target || !minutes) {
+    const rawArgs = interaction._rawArgs || [];
+    
+    // Sem argumentos = mostra ajuda
+    if (rawArgs.length === 0 && !target && !minutes) {
       const helpEmbed = new EmbedBuilder()
         .setColor(0x5865F2)
         .setAuthor({ name: "Comando: mute", iconURL: interaction.client.user.displayAvatarURL() })
@@ -43,6 +46,16 @@ module.exports = {
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
       return interaction.reply({ embeds: [helpEmbed] });
+    }
+    
+    // Passou argumentos mas usuário inválido
+    if (!target && rawArgs.length > 0) {
+      return interaction.reply({ content: "❌ **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.mute @usuario 30`", ephemeral: true });
+    }
+    
+    // Passou usuário mas tempo inválido
+    if (target && !minutes) {
+      return interaction.reply({ content: "❌ **Tempo inválido.** Informe um número de minutos válido.\nExemplo: `d.mute @usuario 30`", ephemeral: true });
     }
 
     const member = interaction.guild.members.cache.get(target.id);

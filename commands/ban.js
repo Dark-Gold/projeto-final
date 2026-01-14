@@ -40,7 +40,10 @@ module.exports = {
       }
     }
 
-    if (!target) {
+    const rawArgs = interaction._rawArgs || [];
+    
+    // Sem argumentos = mostra ajuda
+    if (rawArgs.length === 0 && !target) {
       const helpEmbed = new EmbedBuilder()
         .setColor(0x5865F2)
         .setAuthor({ name: "Comando: ban", iconURL: interaction.client.user.displayAvatarURL() })
@@ -54,6 +57,11 @@ module.exports = {
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
       return interaction.reply({ embeds: [helpEmbed] });
+    }
+    
+    // Passou argumentos mas usuário/ID inválido
+    if (!target && rawArgs.length > 0) {
+      return interaction.reply({ content: "❌ **Usuário inválido.** Mencione um usuário ou informe um ID válido.\nExemplo: `d.ban @usuario` ou `d.ban 123456789012345678`", ephemeral: true });
     }
 
     const member = interaction.guild.members.cache.get(target.id);

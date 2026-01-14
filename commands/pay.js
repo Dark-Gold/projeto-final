@@ -46,8 +46,11 @@ module.exports = {
     const target = interaction.options.getUser("user");
     const amount = Number(interaction.options.getInteger("quantia"));
 
-    if (!target || !amount || isNaN(amount)) {
-      const { EmbedBuilder } = require("discord.js");
+    const { EmbedBuilder } = require("discord.js");
+    const rawArgs = interaction._rawArgs || [];
+    
+    // Se não passou nenhum argumento, mostra ajuda
+    if (rawArgs.length === 0 && !target && !amount) {
       const helpEmbed = new EmbedBuilder()
         .setColor(0x57F287)
         .setAuthor({ name: "Comando: pay", iconURL: interaction.client.user.displayAvatarURL() })
@@ -61,6 +64,16 @@ module.exports = {
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
       return interaction.reply({ embeds: [helpEmbed] });
+    }
+    
+    // Se passou argumentos mas usuário é inválido
+    if (!target && rawArgs.length > 0) {
+      return interaction.reply({ content: "❌ **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.pay @usuario 500`", ephemeral: true });
+    }
+    
+    // Se passou argumentos mas quantia é inválida
+    if (!amount || isNaN(amount)) {
+      return interaction.reply({ content: "❌ **Quantia inválida.** Informe um número válido.\nExemplo: `d.pay @usuario 500`", ephemeral: true });
     }
 
     if (amount <= 0) {

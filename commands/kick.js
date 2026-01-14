@@ -20,7 +20,10 @@ module.exports = {
     const target = interaction.options.getUser("usuario");
     const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
 
-    if (!target) {
+    const rawArgs = interaction._rawArgs || [];
+    
+    // Sem argumentos = mostra ajuda
+    if (rawArgs.length === 0 && !target) {
       const helpEmbed = new EmbedBuilder()
         .setColor(0xFFA500)
         .setAuthor({ name: "Comando: kick", iconURL: interaction.client.user.displayAvatarURL() })
@@ -34,6 +37,11 @@ module.exports = {
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
       return interaction.reply({ embeds: [helpEmbed] });
+    }
+    
+    // Passou argumentos mas usuário inválido
+    if (!target && rawArgs.length > 0) {
+      return interaction.reply({ content: "❌ **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.kick @usuario`", ephemeral: true });
     }
 
     const member = interaction.guild.members.cache.get(target.id);

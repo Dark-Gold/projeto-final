@@ -36,7 +36,10 @@ module.exports = {
     const target = interaction.options.getUser("usuario");
     const reason = interaction.options.getString("motivo");
 
-    if (!target || !reason) {
+    const rawArgs = interaction._rawArgs || [];
+    
+    // Sem argumentos = mostra ajuda
+    if (rawArgs.length === 0 && !target && !reason) {
       const helpEmbed = new EmbedBuilder()
         .setColor(0xFEE75C)
         .setAuthor({ name: "Comando: warn", iconURL: interaction.client.user.displayAvatarURL() })
@@ -51,6 +54,16 @@ module.exports = {
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
       return interaction.reply({ embeds: [helpEmbed] });
+    }
+    
+    // Passou argumentos mas usuário inválido
+    if (!target && rawArgs.length > 0) {
+      return interaction.reply({ content: "❌ **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.warn @usuario Motivo`", ephemeral: true });
+    }
+    
+    // Passou usuário mas sem motivo
+    if (target && !reason) {
+      return interaction.reply({ content: "❌ **Motivo obrigatório.** Informe o motivo do aviso.\nExemplo: `d.warn @usuario Motivo aqui`", ephemeral: true });
     }
 
     const member = interaction.guild.members.cache.get(target.id);
