@@ -59,10 +59,14 @@
   "1085393516693299270": {
     "919449152402886696": {
       "messages": {
-        "total": 1,
+        "total": 2,
         "daily": [
           {
             "time": 1768259402804,
+            "count": 1
+          },
+          {
+            "time": 1768432960328,
             "count": 1
           }
         ]
@@ -72,7 +76,8 @@
         "daily": []
       },
       "channels": {
-        "🔒・logs": 1
+        "🔒・logs": 1,
+        "atualizações": 1
       },
       "voiceChannels": {}
     }

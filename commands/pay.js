@@ -46,12 +46,21 @@ module.exports = {
     const target = interaction.options.getUser("user");
     const amount = Number(interaction.options.getInteger("quantia"));
 
-    if (!target) {
-      return interaction.reply({ content: "❌ Mencione um usuário para enviar Noxis. Uso: `d.pay @usuario <quantia>`", ephemeral: true });
-    }
-
-    if (!amount || isNaN(amount)) {
-      return interaction.reply({ content: "❌ Informe a quantia. Uso: `d.pay @usuario <quantia>`", ephemeral: true });
+    if (!target || !amount || isNaN(amount)) {
+      const { EmbedBuilder } = require("discord.js");
+      const helpEmbed = new EmbedBuilder()
+        .setColor(0x57F287)
+        .setAuthor({ name: "Comando: pay", iconURL: interaction.client.user.displayAvatarURL() })
+        .setDescription("Transfira Noxis para outro usuário.")
+        .addFields(
+          { name: "📝 Como usar", value: "`d.pay @usuario <quantia>`" },
+          { name: "📋 Exemplos", value: "`d.pay @usuario 500`\n`d.pay @usuario 1000`" },
+          { name: "💡 Sinônimos", value: "`d.pagar`, `d.enviar`", inline: true },
+          { name: "📁 Categoria", value: "Economia", inline: true }
+        )
+        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+        .setTimestamp();
+      return interaction.reply({ embeds: [helpEmbed] });
     }
 
     if (amount <= 0) {

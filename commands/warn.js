@@ -36,12 +36,21 @@ module.exports = {
     const target = interaction.options.getUser("usuario");
     const reason = interaction.options.getString("motivo");
 
-    if (!target) {
-      return interaction.reply({ content: "❌ Mencione um usuário para avisar. Uso: `d.warn @usuario <motivo>`", ephemeral: true });
-    }
-
-    if (!reason) {
-      return interaction.reply({ content: "❌ Informe o motivo do aviso. Uso: `d.warn @usuario <motivo>`", ephemeral: true });
+    if (!target || !reason) {
+      const helpEmbed = new EmbedBuilder()
+        .setColor(0xFEE75C)
+        .setAuthor({ name: "Comando: warn", iconURL: interaction.client.user.displayAvatarURL() })
+        .setDescription("Adiciona um aviso ao histórico de um usuário.")
+        .addFields(
+          { name: "📝 Como usar", value: "`d.warn @usuario <motivo>`" },
+          { name: "📋 Exemplos", value: "`d.warn @usuario Linguagem inadequada`" },
+          { name: "💡 Dica", value: "Use `d.warns @usuario` para ver os avisos", inline: true },
+          { name: "🔒 Permissão", value: "Moderar Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
+        )
+        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+        .setTimestamp();
+      return interaction.reply({ embeds: [helpEmbed] });
     }
 
     const member = interaction.guild.members.cache.get(target.id);

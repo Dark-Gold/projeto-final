@@ -24,7 +24,21 @@ module.exports = {
       interaction.options.getString("motivo") || "Hackban aplicado";
 
     if (!userId) {
-      return interaction.reply({ content: "❌ Informe o ID do usuário. Uso: `d.hackban <id> [motivo]`", ephemeral: true });
+      const { EmbedBuilder } = require("discord.js");
+      const helpEmbed = new EmbedBuilder()
+        .setColor(0xED4245)
+        .setAuthor({ name: "Comando: hackban", iconURL: interaction.client.user.displayAvatarURL() })
+        .setDescription("Bane um usuário pelo ID, mesmo que não esteja no servidor.")
+        .addFields(
+          { name: "📝 Como usar", value: "`d.hackban <id> [motivo]`" },
+          { name: "📋 Exemplos", value: "`d.hackban 123456789012345678 Raid`" },
+          { name: "💡 Dica", value: "Útil para banir raiders antes de entrarem", inline: true },
+          { name: "🔒 Permissão", value: "Banir Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
+        )
+        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+        .setTimestamp();
+      return interaction.reply({ embeds: [helpEmbed] });
     }
 
     if (!/^\d{17,20}$/.test(userId)) {

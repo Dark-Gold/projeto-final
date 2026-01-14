@@ -15,7 +15,19 @@ module.exports = {
     const userId = interaction.options.getString("id");
 
     if (!userId) {
-      return interaction.reply({ content: "❌ Informe o ID do usuário. Uso: `d.unban <id>`", ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setColor(0x57F287)
+        .setAuthor({ name: "Comando: unban", iconURL: interaction.client.user.displayAvatarURL() })
+        .setDescription("Remove o banimento de um usuário.")
+        .addFields(
+          { name: "📝 Como usar", value: "`d.unban <id>`" },
+          { name: "📋 Exemplos", value: "`d.unban 123456789012345678`" },
+          { name: "🔒 Permissão", value: "Banir Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
+        )
+        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+        .setTimestamp();
+      return interaction.reply({ embeds: [helpEmbed] });
     }
 
     if (!/^\d{17,20}$/.test(userId)) {

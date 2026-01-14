@@ -17,7 +17,20 @@ module.exports = {
     const seconds = interaction.options.getInteger("segundos");
 
     if (seconds === null || seconds === undefined) {
-      return interaction.reply({ content: "❌ Informe os segundos. Uso: `d.slowmode <segundos>`", ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setAuthor({ name: "Comando: slowmode", iconURL: interaction.client.user.displayAvatarURL() })
+        .setDescription("Define o modo lento em um canal.")
+        .addFields(
+          { name: "📝 Como usar", value: "`d.slowmode <segundos>`" },
+          { name: "📋 Exemplos", value: "`d.slowmode 5` - 5 segundos\n`d.slowmode 0` - desativar" },
+          { name: "⏱️ Máximo", value: "21600 segundos (6 horas)", inline: true },
+          { name: "🔒 Permissão", value: "Gerenciar Canais", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
+        )
+        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+        .setTimestamp();
+      return interaction.reply({ embeds: [helpEmbed] });
     }
 
     try {

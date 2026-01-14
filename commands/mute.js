@@ -28,12 +28,21 @@ module.exports = {
     const minutes = interaction.options.getInteger("tempo");
     const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
 
-    if (!target) {
-      return interaction.reply({ content: "❌ Mencione um usuário para silenciar. Uso: `d.mute @usuario <tempo> [motivo]`", ephemeral: true });
-    }
-
-    if (!minutes) {
-      return interaction.reply({ content: "❌ Informe o tempo em minutos. Uso: `d.mute @usuario <tempo> [motivo]`", ephemeral: true });
+    if (!target || !minutes) {
+      const helpEmbed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setAuthor({ name: "Comando: mute", iconURL: interaction.client.user.displayAvatarURL() })
+        .setDescription("Silencia um usuário temporariamente.")
+        .addFields(
+          { name: "📝 Como usar", value: "`d.mute @usuario <minutos> [motivo]`" },
+          { name: "📋 Exemplos", value: "`d.mute @usuario 30 Flood no chat`\n`d.mute @usuario 1440` (24 horas)" },
+          { name: "⏱️ Tempo máximo", value: "40320 minutos (28 dias)", inline: true },
+          { name: "🔒 Permissão", value: "Moderar Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
+        )
+        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+        .setTimestamp();
+      return interaction.reply({ embeds: [helpEmbed] });
     }
 
     const member = interaction.guild.members.cache.get(target.id);

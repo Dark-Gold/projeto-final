@@ -427,7 +427,7 @@ app.post("/api/daily", authMiddleware, (req, res) => {
       });
     }
     
-    const amount = Math.floor(Math.random() * 401) + 300;
+    const amount = Math.floor(Math.random() * 501) + 500;
     user.money = (user.money || 0) + amount;
     user.lastDaily = now;
     user.dailyCount = (user.dailyCount || 0) + 1;
@@ -445,21 +445,6 @@ app.post("/api/daily", authMiddleware, (req, res) => {
   }
 });
 
-app.post("/api/daily/reset", authMiddleware, (req, res) => {
-  try {
-    const userId = req.userSession.user.id;
-    const economy = loadEconomy();
-    
-    if (economy[userId]) {
-      economy[userId].lastDaily = 0;
-      saveEconomy(economy);
-    }
-    
-    res.json({ success: true, message: "Daily resetado!" });
-  } catch (err) {
-    res.status(500).json({ error: "Erro ao resetar" });
-  }
-});
 
 app.get("/api/balance", authMiddleware, (req, res) => {
   try {
@@ -1360,7 +1345,6 @@ function getDashboardHTML(user, token) {
                                 <span id="daily-btn-text">Coletar Recompensa</span>
                             </button>
                             <div class="daily-status" id="daily-status"></div>
-                            <button class="reset-daily-btn" onclick="resetDaily()" style="margin-top: 15px; background: #ef4444; padding: 8px 16px; border: none; border-radius: 8px; color: white; cursor: pointer; font-size: 12px;">&#128260; Resetar Daily (Teste)</button>
                         </div>
                     </div>
                 </div>
@@ -2622,24 +2606,6 @@ function getDashboardHTML(user, token) {
                 }
             }
             
-            async function resetDaily() {
-                try {
-                    const res = await fetch('/api/daily/reset?token=' + getToken(), { method: 'POST' });
-                    const data = await res.json();
-                    
-                    if (data.success) {
-                        const btn = document.getElementById('daily-btn');
-                        const status = document.getElementById('daily-status');
-                        btn.disabled = false;
-                        document.getElementById('daily-btn-text').textContent = 'Coletar Recompensa';
-                        status.className = 'daily-status success';
-                        status.textContent = 'Daily resetado! Pode coletar novamente.';
-                        setTimeout(() => { status.textContent = ''; }, 3000);
-                    }
-                } catch (err) {
-                    alert('Erro ao resetar daily');
-                }
-            }
             
             let selectedColor = '#5865f2';
             let selectedBanner = 'gradient1';

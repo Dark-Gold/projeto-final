@@ -21,7 +21,19 @@ module.exports = {
     const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
 
     if (!target) {
-      return interaction.reply({ content: "❌ Mencione um usuário para expulsar. Uso: `d.kick @usuario [motivo]`", ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setColor(0xFFA500)
+        .setAuthor({ name: "Comando: kick", iconURL: interaction.client.user.displayAvatarURL() })
+        .setDescription("Expulsa um usuário do servidor.")
+        .addFields(
+          { name: "📝 Como usar", value: "`d.kick @usuario [motivo]`" },
+          { name: "📋 Exemplos", value: "`d.kick @usuario Comportamento inadequado`" },
+          { name: "🔒 Permissão", value: "Expulsar Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
+        )
+        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+        .setTimestamp();
+      return interaction.reply({ embeds: [helpEmbed] });
     }
 
     const member = interaction.guild.members.cache.get(target.id);

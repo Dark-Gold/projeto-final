@@ -41,7 +41,19 @@ module.exports = {
     }
 
     if (!target) {
-      return interaction.reply({ content: "❌ Mencione um usuário ou forneça o ID. Uso: `d.ban @usuario [motivo]` ou `d.ban <ID> [motivo]`", ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setAuthor({ name: "Comando: ban", iconURL: interaction.client.user.displayAvatarURL() })
+        .setDescription("Bane um usuário do servidor permanentemente.")
+        .addFields(
+          { name: "📝 Como usar", value: "`d.ban @usuario [motivo] [dias]`\n`d.ban <ID> [motivo]`" },
+          { name: "📋 Exemplos", value: "`d.ban @usuario Spam`\n`d.ban 123456789012345678 Raid`" },
+          { name: "🔒 Permissão", value: "Banir Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
+        )
+        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+        .setTimestamp();
+      return interaction.reply({ embeds: [helpEmbed] });
     }
 
     const member = interaction.guild.members.cache.get(target.id);

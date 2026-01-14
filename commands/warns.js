@@ -41,7 +41,19 @@ module.exports = {
     const action = interaction.options.getString("acao") || "ver";
 
     if (!target) {
-      return interaction.reply({ content: "❌ Mencione um usuário. Uso: `d.warns @usuario [ver/limpar]`", ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setColor(0xFEE75C)
+        .setAuthor({ name: "Comando: warns", iconURL: interaction.client.user.displayAvatarURL() })
+        .setDescription("Visualize ou limpe os avisos de um usuário.")
+        .addFields(
+          { name: "📝 Como usar", value: "`d.warns @usuario [ver/limpar]`" },
+          { name: "📋 Exemplos", value: "`d.warns @usuario`\n`d.warns @usuario limpar`" },
+          { name: "🔒 Permissão", value: "Moderar Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
+        )
+        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+        .setTimestamp();
+      return interaction.reply({ embeds: [helpEmbed] });
     }
 
     const warns = loadWarns();

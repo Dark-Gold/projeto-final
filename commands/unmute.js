@@ -15,7 +15,19 @@ module.exports = {
     const target = interaction.options.getUser("usuario");
 
     if (!target) {
-      return interaction.reply({ content: "❌ Mencione um usuário para desmutar. Uso: `d.unmute @usuario`", ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setColor(0x57F287)
+        .setAuthor({ name: "Comando: unmute", iconURL: interaction.client.user.displayAvatarURL() })
+        .setDescription("Remove o silenciamento de um usuário.")
+        .addFields(
+          { name: "📝 Como usar", value: "`d.unmute @usuario`" },
+          { name: "📋 Exemplos", value: "`d.unmute @usuario`" },
+          { name: "🔒 Permissão", value: "Moderar Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
+        )
+        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+        .setTimestamp();
+      return interaction.reply({ embeds: [helpEmbed] });
     }
 
     const member = interaction.guild.members.cache.get(target.id);

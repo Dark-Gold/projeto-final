@@ -23,7 +23,20 @@ module.exports = {
     const targetUser = interaction.options.getUser("usuario");
 
     if (!amount) {
-      return interaction.reply({ content: "❌ Informe a quantidade de mensagens. Uso: `d.clear <quantidade> [@usuario]`", ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setAuthor({ name: "Comando: clear", iconURL: interaction.client.user.displayAvatarURL() })
+        .setDescription("Apaga múltiplas mensagens de uma vez.")
+        .addFields(
+          { name: "📝 Como usar", value: "`d.clear <quantidade> [@usuario]`" },
+          { name: "📋 Exemplos", value: "`d.clear 50`\n`d.clear 20 @usuario`" },
+          { name: "⚠️ Limite", value: "Máximo 100 mensagens (14 dias)", inline: true },
+          { name: "🔒 Permissão", value: "Gerenciar Mensagens", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
+        )
+        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
+        .setTimestamp();
+      return interaction.reply({ embeds: [helpEmbed] });
     }
 
     await interaction.deferReply({ ephemeral: true });
