@@ -54,8 +54,8 @@
     "muteTime": 10,
     "muteRole": "",
     "logJoin": false,
-    "logDelete": false,
-    "logEdit": false,
+    "logDelete": true,
+    "logEdit": true,
     "immuneRole": "",
     "modRole": "",
     "ignoredChannel": "",
@@ -76,7 +76,8 @@
     "giveawayEmoji": "🎉",
     "embedColor": "#5865f2",
     "embedFooter": "",
-    "embedTimestamp": true
+    "embedTimestamp": true,
+    "prefix": "d."
   },
   "1024120761419575336": {
     "atendimentoAtivo": true,

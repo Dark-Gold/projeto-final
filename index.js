@@ -1055,6 +1055,7 @@ client.on("interactionCreate", async (interaction) => {
 // 🚀 READY
 // ===============================
 const BOT_GUILDS_FILE = "./bot_guilds.json";
+const GUILD_CHANNELS_FILE = "./guild_channels.json";
 
 function saveBotGuilds() {
   const guilds = client.guilds.cache.map(g => ({
@@ -1062,6 +1063,16 @@ function saveBotGuilds() {
     name: g.name
   }));
   fs.writeFileSync(BOT_GUILDS_FILE, JSON.stringify(guilds, null, 2));
+  
+  const guildChannels = {};
+  client.guilds.cache.forEach(g => {
+    guildChannels[g.id] = g.channels.cache
+      .filter(c => c.type === 0)
+      .map(c => ({ id: c.id, name: c.name }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  });
+  fs.writeFileSync(GUILD_CHANNELS_FILE, JSON.stringify(guildChannels, null, 2));
+  
   console.log(`📁 Lista de servidores salva (${guilds.length} servidores)`);
 }
 

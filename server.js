@@ -304,6 +304,31 @@ app.get("/api/guilds", authMiddleware, async (req, res) => {
   }
 });
 
+// ================= API: CANAIS DE UM SERVIDOR =================
+const GUILD_CHANNELS_FILE = "./guild_channels.json";
+
+function loadGuildChannels() {
+  try {
+    if (fs.existsSync(GUILD_CHANNELS_FILE)) {
+      return JSON.parse(fs.readFileSync(GUILD_CHANNELS_FILE, "utf8"));
+    }
+  } catch (e) {}
+  return {};
+}
+
+app.get("/api/guilds/:guildId/channels", authMiddleware, (req, res) => {
+  const botGuilds = loadBotGuilds();
+  const botGuildIds = new Set(botGuilds.map(g => g.id));
+  
+  if (!botGuildIds.has(req.params.guildId)) {
+    return res.status(403).json({ error: "Bot não está neste servidor" });
+  }
+  
+  const guildChannels = loadGuildChannels();
+  const channels = guildChannels[req.params.guildId] || [];
+  res.json(channels);
+});
+
 // ================= API: OBTER CONFIG DE UM SERVIDOR =================
 app.get("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
   const botGuilds = loadBotGuilds();
@@ -1988,7 +2013,7 @@ function getDashboardHTML(user, token) {
                 \`;
             }
             
-            function showConfigPanel(server) {
+            async function showConfigPanel(server) {
                 const cfg = server.config;
                 const iconUrl = server.icon 
                     ? 'https://cdn.discordapp.com/icons/' + server.id + '/' + server.icon + '.png'
@@ -1997,14 +2022,30 @@ function getDashboardHTML(user, token) {
                     ? '<img src="' + iconUrl + '">'
                     : server.name.charAt(0).toUpperCase();
                 
+                let channels = [];
+                try {
+                    const res = await fetch('/api/guilds/' + server.id + '/channels?token=' + getToken());
+                    if (res.ok) channels = await res.json();
+                } catch (e) { console.error('Erro ao buscar canais:', e); }
+                
                 const panel = document.getElementById('server-config-panel');
-                panel.innerHTML = createConfigPanelContent(server, cfg, iconHtml);
+                panel.innerHTML = createConfigPanelContent(server, cfg, iconHtml, channels);
                 panel.classList.add('active');
                 
                 panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
             
-            function createConfigPanelContent(server, cfg, iconHtml) {
+            function createChannelSelect(id, selectedId, channels) {
+                let options = '<option value="">Nenhum</option>';
+                channels.forEach(ch => {
+                    const selected = ch.id === selectedId ? 'selected' : '';
+                    options += '<option value="' + ch.id + '" ' + selected + '>#' + ch.name + '</option>';
+                });
+                return '<select class="input-field wide channel-select" id="' + id + '">' + options + '</select>';
+            }
+            
+            function createConfigPanelContent(server, cfg, iconHtml, channels) {
+                channels = channels || [];
                 
                 return \`
                     <div class="config-panel-header">
@@ -2052,9 +2093,9 @@ function getDashboardHTML(user, token) {
                                     <div class="config-row">
                                         <div>
                                             <div class="config-label">Canal de Logs</div>
-                                            <div class="config-hint">ID do canal para resumos</div>
+                                            <div class="config-hint">Canal para resumos de atendimento</div>
                                         </div>
-                                        <input type="text" class="input-field wide" id="logchannel-\${server.id}" value="\${cfg.logChannel || ''}" placeholder="ID do canal">
+                                        \${createChannelSelect('logchannel-' + server.id, cfg.logChannel, channels)}
                                     </div>
                                 </div>
                                 
@@ -2076,9 +2117,9 @@ function getDashboardHTML(user, token) {
                                     <div class="config-row">
                                         <div>
                                             <div class="config-label">Canal de Boas-vindas</div>
-                                            <div class="config-hint">ID do canal</div>
+                                            <div class="config-hint">Canal para mensagens de boas-vindas</div>
                                         </div>
-                                        <input type="text" class="input-field wide" id="welcomechannel-\${server.id}" value="\${cfg.welcomeChannel || ''}" placeholder="ID do canal">
+                                        \${createChannelSelect('welcomechannel-' + server.id, cfg.welcomeChannel, channels)}
                                     </div>
                                     <div class="config-row full-width">
                                         <div style="width: 100%;">
@@ -2171,9 +2212,9 @@ function getDashboardHTML(user, token) {
                                     <div class="config-row">
                                         <div>
                                             <div class="config-label">Canal de Logs Mod</div>
-                                            <div class="config-hint">Logs de moderação</div>
+                                            <div class="config-hint">Canal para logs de moderação</div>
                                         </div>
-                                        <input type="text" class="input-field wide" id="modlog-\${server.id}" value="\${cfg.modLogChannel || ''}" placeholder="ID do canal">
+                                        \${createChannelSelect('modlog-' + server.id, cfg.modLogChannel, channels)}
                                     </div>
                                 </div>
                                 
@@ -2298,10 +2339,10 @@ function getDashboardHTML(user, token) {
                                     </div>
                                     <div class="config-row">
                                         <div>
-                                            <div class="config-label">Canal de Logs</div>
-                                            <div class="config-hint">ID do canal de logs gerais</div>
+                                            <div class="config-label">Canal de Logs Gerais</div>
+                                            <div class="config-hint">Canal para logs do servidor</div>
                                         </div>
-                                        <input type="text" class="input-field wide" id="logchannel-\${server.id}" value="\${cfg.logChannel || ''}" placeholder="ID do canal">
+                                        \${createChannelSelect('logchannelgeneral-' + server.id, cfg.logChannel, channels)}
                                     </div>
                                 </div>
                                 
@@ -2329,7 +2370,7 @@ function getDashboardHTML(user, token) {
                                             <div class="config-label">Canal Ignorado</div>
                                             <div class="config-hint">Canal sem moderação automática</div>
                                         </div>
-                                        <input type="text" class="input-field wide" id="ignoredchannel-\${server.id}" value="\${cfg.ignoredChannel || ''}" placeholder="ID do canal">
+                                        \${createChannelSelect('ignoredchannel-' + server.id, cfg.ignoredChannel, channels)}
                                     </div>
                                 </div>
                                 
@@ -2394,7 +2435,7 @@ function getDashboardHTML(user, token) {
                                             <div class="config-label">Canal Level Up</div>
                                             <div class="config-hint">Anúncio de níveis</div>
                                         </div>
-                                        <input type="text" class="input-field wide" id="levelchannel-\${server.id}" value="\${cfg.levelUpChannel || ''}" placeholder="ID do canal">
+                                        \${createChannelSelect('levelchannel-' + server.id, cfg.levelUpChannel, channels)}
                                     </div>
                                     <div class="config-row">
                                         <div>
@@ -2681,7 +2722,7 @@ function getDashboardHTML(user, token) {
                     logJoin: document.getElementById('logjoin-' + guildId).checked,
                     logDelete: document.getElementById('logdelete-' + guildId).checked,
                     logEdit: document.getElementById('logedit-' + guildId).checked,
-                    logChannelGeneral: document.getElementById('logchannel-' + guildId).value || '',
+                    logChannelGeneral: document.getElementById('logchannelgeneral-' + guildId).value || '',
                     immuneRole: document.getElementById('immunerole-' + guildId).value || '',
                     modRole: document.getElementById('modrole-' + guildId).value || '',
                     ignoredChannel: document.getElementById('ignoredchannel-' + guildId).value || '',
