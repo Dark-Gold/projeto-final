@@ -92,9 +92,10 @@ Preferred communication style: Simple, everyday language.
 - Leaderboard and rank display commands
 - Titles unlock at level milestones (1, 20, 40, 70, 90, 110, 140, 200)
 
-### Premium Store (Stripe Integration)
-- Real-money purchases via Stripe Checkout
-- Secure webhook handling with signature verification and idempotency
+### Premium Store (MercadoPago Integration)
+- Real-money purchases via MercadoPago Checkout
+- Payment methods: Pix, Cartão de Crédito/Débito, Boleto
+- Webhook handling with idempotency for payment confirmation
 - Premium product categories:
   - **Badges** (12 options): Verificado, VIP, Premium, Lendário, OG, Gamer, Músico, Artista, Programador, Estrela, Fogo, Coração (R$ 2,99 - R$ 14,99)
   - **Molduras** (8 options): Diamante, Arco-íris, Neon, Galáxia, Sakura, Cyber, Real, Natureza (R$ 8,99 - R$ 19,99)
@@ -110,7 +111,7 @@ Preferred communication style: Simple, everyday language.
 ### APIs & Services
 - **Discord API** - Bot functionality and OAuth2 authentication
 - **OpenAI API** - GPT-4o-mini for AI-powered emotional support responses
-- **Stripe API** - Payment processing for premium store
+- **MercadoPago API** - Payment processing for premium store (Pix, Cartão, Boleto)
 
 ### Environment Variables Required
 - `TOKEN` - Discord bot token
@@ -120,7 +121,7 @@ Preferred communication style: Simple, everyday language.
 - `OPENAI_KEY` - OpenAI API key
 - `SESSION_SECRET` - Express session encryption key
 - `DATABASE_URL` - PostgreSQL connection string (for premium inventory)
-- `STRIPE_WEBHOOK_SECRET` - Stripe webhook signing secret (required for payment security)
+- `MERCADOPAGO_ACCESS_TOKEN` - MercadoPago access token for payments
 
 ### NPM Packages
 - `discord.js` - Discord bot framework
@@ -130,6 +131,5 @@ Preferred communication style: Simple, everyday language.
 - `node-fetch` - HTTP requests for OAuth2
 - `dotenv` - Environment variable loading
 - `canvas` - Image generation for profile cards
-- `stripe` - Stripe API client for payments
-- `stripe-replit-sync` - Stripe integration for Replit
+- `mercadopago` - MercadoPago API client for payments
 - `pg` - PostgreSQL client for premium inventory

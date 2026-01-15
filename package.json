@@ -11,6 +11,7 @@
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
     "express-session": "^1.18.2",
+    "mercadopago": "^2.12.0",
     "node-fetch": "^2.7.0",
     "openai": "^6.14.0",
     "pg": "^8.17.0",

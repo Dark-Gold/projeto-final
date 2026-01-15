@@ -7,7 +7,7 @@ require("dotenv").config();
 
 const { PREMIUM_PRODUCTS, getAllProducts, getProductById } = require('./premiumProducts');
 const { getUserPremiumItems, addPremiumItem, hasPremiumItem, getBoostExpiration, getPurchaseHistory } = require('./premiumInventory');
-const { getUncachableStripeClient, getStripePublishableKey } = require('./stripeClient');
+const { getPaymentClient, getPreferenceClient } = require('./mercadopagoClient');
 const { addMoney } = require('./economy');
 
 const app = express();
@@ -17,32 +17,28 @@ const TOKENS_FILE = "./tokens.json";
 const CONFIG_FILE = "./config.json";
 const BOT_GUILDS_FILE = "./bot_guilds.json";
 
-// Stripe webhook MUST be before express.json()
+// MercadoPago webhook
 const processedWebhookEvents = new Set();
 
-app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
-  const signature = req.headers['stripe-signature'];
-  if (!signature) {
-    return res.status(400).json({ error: 'Missing signature' });
-  }
-
+app.post('/api/mercadopago/webhook', express.json(), async (req, res) => {
   try {
-    const stripe = await getUncachableStripeClient();
-    const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+    const { type, data } = req.body;
     
-    // Verificar assinatura obrigatoriamente
-    if (!endpointSecret) {
-      console.error('STRIPE_WEBHOOK_SECRET not configured');
-      return res.status(500).json({ error: 'Webhook not configured' });
+    // Apenas processar pagamentos
+    if (type !== 'payment') {
+      return res.status(200).json({ received: true });
     }
     
-    const event = stripe.webhooks.constructEvent(req.body, signature, endpointSecret);
+    const paymentId = data?.id;
+    if (!paymentId) {
+      return res.status(400).json({ error: 'Missing payment ID' });
+    }
     
     // Idempotência: evitar processar eventos duplicados
-    if (processedWebhookEvents.has(event.id)) {
+    if (processedWebhookEvents.has(paymentId)) {
       return res.status(200).json({ received: true, duplicate: true });
     }
-    processedWebhookEvents.add(event.id);
+    processedWebhookEvents.add(paymentId);
     
     // Limpar eventos antigos (manter apenas últimos 1000)
     if (processedWebhookEvents.size > 1000) {
@@ -50,11 +46,15 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
       arr.slice(0, 500).forEach(id => processedWebhookEvents.delete(id));
     }
     
-    if (event.type === 'checkout.session.completed') {
-      const session = event.data.object;
-      const userId = session.metadata?.userId;
-      const productId = session.metadata?.productId;
-      const category = session.metadata?.category;
+    // Buscar detalhes do pagamento
+    const payment = getPaymentClient();
+    const paymentDetails = await payment.get({ id: paymentId });
+    
+    if (paymentDetails.status === 'approved') {
+      const metadata = paymentDetails.metadata || {};
+      const userId = metadata.user_id;
+      const productId = metadata.product_id;
+      const category = metadata.category;
       
       if (userId && productId && category) {
         // Validar produto existe no catálogo
@@ -64,18 +64,12 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
           return res.status(400).json({ error: 'Invalid product' });
         }
         
-        // Validar preço corresponde
-        if (session.amount_total !== product.price) {
-          console.error(`Price mismatch: expected ${product.price}, got ${session.amount_total}`);
-          return res.status(400).json({ error: 'Price mismatch' });
-        }
-        
         let expiresAt = null;
         if (category === 'boosts') {
           expiresAt = getBoostExpiration(productId);
         }
         
-        await addPremiumItem(userId, productId, category, expiresAt, session.id, session.amount_total);
+        await addPremiumItem(userId, productId, category, expiresAt, paymentId.toString(), paymentDetails.transaction_amount * 100);
         
         // Se for pacote de Noxis, adicionar ao saldo
         if (category === 'noxis' && product.amount) {
@@ -576,7 +570,7 @@ app.get("/api/premium/history", authMiddleware, async (req, res) => {
 app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
   try {
     const userId = req.userSession.user.id;
-    const { productId } = req.body;
+    const { productId, paymentMethod } = req.body;
     
     const product = getProductById(productId);
     if (!product) {
@@ -591,45 +585,42 @@ app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
       }
     }
     
-    const stripe = await getUncachableStripeClient();
     const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0] || req.get('host')}`;
+    const preference = getPreferenceClient();
     
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card', 'pix'],
-      line_items: [{
-        price_data: {
-          currency: 'brl',
-          product_data: {
-            name: product.name,
-            description: product.description,
-          },
-          unit_amount: product.price,
-        },
+    const preferenceData = {
+      items: [{
+        id: productId,
+        title: product.name,
+        description: product.description,
         quantity: 1,
+        currency_id: 'BRL',
+        unit_price: product.price / 100
       }],
-      mode: 'payment',
-      success_url: `${baseUrl}/?token=${req.sessionToken}&purchase=success`,
-      cancel_url: `${baseUrl}/?token=${req.sessionToken}&purchase=cancelled`,
+      back_urls: {
+        success: `${baseUrl}/?token=${req.sessionToken}&purchase=success`,
+        failure: `${baseUrl}/?token=${req.sessionToken}&purchase=failed`,
+        pending: `${baseUrl}/?token=${req.sessionToken}&purchase=pending`
+      },
+      auto_return: 'approved',
+      notification_url: `${baseUrl}/api/mercadopago/webhook`,
       metadata: {
-        userId,
-        productId,
+        user_id: userId,
+        product_id: productId,
         category: product.category
+      },
+      payment_methods: {
+        excluded_payment_types: [],
+        installments: 1
       }
-    });
+    };
     
-    res.json({ url: session.url });
+    const result = await preference.create({ body: preferenceData });
+    
+    res.json({ url: result.init_point });
   } catch (err) {
     console.error("Erro no checkout:", err);
     res.status(500).json({ error: "Erro ao criar checkout" });
-  }
-});
-
-app.get("/api/premium/stripe-key", async (req, res) => {
-  try {
-    const key = await getStripePublishableKey();
-    res.json({ publishableKey: key });
-  } catch (err) {
-    res.status(500).json({ error: "Erro ao obter chave" });
   }
 });
 
@@ -1789,7 +1780,7 @@ function getDashboardHTML(user, token) {
             <div id="page-premium" class="page">
                 <div class="top-bar">
                     <h1>&#128142; Loja</h1>
-                    <div class="top-bar-subtitle">Itens exclusivos com pagamento via Pix ou Cartão</div>
+                    <div class="top-bar-subtitle">Pague com Pix, Cartão ou Boleto via MercadoPago</div>
                 </div>
                 <div class="content">
                     <div class="premium-categories">
