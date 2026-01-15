@@ -654,6 +654,30 @@ client.on("messageCreate", async (message) => {
 client.on("guildMemberAdd", async (member) => {
   const guildConfig = getGuildConfig(member.guild.id);
   
+  // Log de entrada
+  if (guildConfig.logJoin && guildConfig.logChannel) {
+    const { EmbedBuilder } = require("discord.js");
+    const embed = new EmbedBuilder()
+      .setColor(0x4ADE80)
+      .setTitle("📥 Membro Entrou")
+      .setThumbnail(member.user.displayAvatarURL({ dynamic: true }))
+      .addFields(
+        { name: "Usuário", value: `${member.user.tag}`, inline: true },
+        { name: "ID", value: member.id, inline: true },
+        { name: "Conta criada", value: `<t:${Math.floor(member.user.createdTimestamp / 1000)}:R>`, inline: true },
+        { name: "Membros", value: `${member.guild.memberCount}`, inline: true }
+      )
+      .setFooter({ text: `ID: ${member.id}` })
+      .setTimestamp();
+    
+    const logChannel = member.guild.channels.cache.get(guildConfig.logChannel);
+    if (logChannel) {
+      try {
+        await logChannel.send({ embeds: [embed] });
+      } catch (e) {}
+    }
+  }
+  
   // Auto-Role
   if (guildConfig.autoRoleAtivo && guildConfig.autoRoleId) {
     try {
@@ -688,6 +712,29 @@ client.on("guildMemberAdd", async (member) => {
 
 client.on("guildMemberRemove", async (member) => {
   const guildConfig = getGuildConfig(member.guild.id);
+  
+  // Log de saída
+  if (guildConfig.logJoin && guildConfig.logChannel) {
+    const { EmbedBuilder } = require("discord.js");
+    const embed = new EmbedBuilder()
+      .setColor(0xF87171)
+      .setTitle("📤 Membro Saiu")
+      .setThumbnail(member.user.displayAvatarURL({ dynamic: true }))
+      .addFields(
+        { name: "Usuário", value: `${member.user.tag}`, inline: true },
+        { name: "ID", value: member.id, inline: true },
+        { name: "Membros", value: `${member.guild.memberCount}`, inline: true }
+      )
+      .setFooter({ text: `ID: ${member.id}` })
+      .setTimestamp();
+    
+    const logChannel = member.guild.channels.cache.get(guildConfig.logChannel);
+    if (logChannel) {
+      try {
+        await logChannel.send({ embeds: [embed] });
+      } catch (e) {}
+    }
+  }
   
   if (!guildConfig.goodbyeAtivo || !guildConfig.welcomeChannel) return;
   
