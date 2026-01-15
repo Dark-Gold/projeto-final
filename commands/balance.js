@@ -26,11 +26,7 @@ module.exports = {
   async execute(interaction) {
     const guildConfig = getGuildConfig(interaction.guild.id);
     
-    if (guildConfig.economiaAtiva === false) {
-      return interaction.reply({ content: "❌ A economia está desativada neste servidor.", ephemeral: true });
-    }
-    
     const user = getUser(interaction.user.id);
-    await interaction.reply(`<:emoji_90:1460437482796613715> Você tem **${user.money} Noxis**.`);
+    await interaction.reply(`<:emoji_90:1460437482796613715> | Você tem **${user.money} Noxis**.`);
   }
 };

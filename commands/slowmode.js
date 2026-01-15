@@ -50,7 +50,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao definir slowmode:", err);
-      await interaction.reply({ content: "❌ Erro ao definir modo lento.", ephemeral: true });
+      await interaction.reply({ content: "❌ | Erro ao definir modo lento.", ephemeral: true });
     }
   }
 };

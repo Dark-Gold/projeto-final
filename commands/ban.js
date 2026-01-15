@@ -35,7 +35,7 @@ module.exports = {
         try {
           target = await interaction.client.users.fetch(possibleId);
         } catch (e) {
-          return interaction.reply({ content: "❌ Usuário não encontrado com esse ID.", ephemeral: true });
+          return interaction.reply({ content: "❌ | Usuário não encontrado com esse ID.", ephemeral: true });
         }
       }
     }
@@ -61,26 +61,26 @@ module.exports = {
     
     // Passou argumentos mas usuário/ID inválido
     if (!target && rawArgs.length > 0) {
-      return interaction.reply({ content: "❌ **Usuário inválido.** Mencione um usuário ou informe um ID válido.\nExemplo: `d.ban @usuario` ou `d.ban 123456789012345678`", ephemeral: true });
+      return interaction.reply({ content: "❌ | **Usuário inválido.** Mencione um usuário ou informe um ID válido.\nExemplo: `d.ban @usuario` ou `d.ban 123456789012345678`", ephemeral: true });
     }
 
     const member = interaction.guild.members.cache.get(target.id);
 
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ Você não pode se banir.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Você não pode se banir.", ephemeral: true });
     }
 
     if (target.id === interaction.client.user.id) {
-      return interaction.reply({ content: "❌ Eu não posso me banir.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Eu não posso me banir.", ephemeral: true });
     }
 
     if (member) {
       if (!member.bannable) {
-        return interaction.reply({ content: "❌ Não tenho permissão para banir este usuário.", ephemeral: true });
+        return interaction.reply({ content: "❌ | Não tenho permissão para banir este usuário.", ephemeral: true });
       }
 
       if (member.roles.highest.position >= interaction.member.roles.highest.position) {
-        return interaction.reply({ content: "❌ Você não pode banir alguém com cargo igual ou superior ao seu.", ephemeral: true });
+        return interaction.reply({ content: "❌ | Você não pode banir alguém com cargo igual ou superior ao seu.", ephemeral: true });
       }
     }
 
@@ -117,7 +117,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao banir:", err);
-      await interaction.reply({ content: "❌ Erro ao banir o usuário.", ephemeral: true });
+      await interaction.reply({ content: "❌ | Erro ao banir o usuário.", ephemeral: true });
     }
   }
 };

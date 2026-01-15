@@ -41,7 +41,7 @@ module.exports = {
     const opcao2 = interaction.options.getString("opcao2");
 
     if (!question || !opcao1 || !opcao2) {
-      return interaction.reply({ content: "❌ Uso: `d.enquete <pergunta> <opcao1> <opcao2>`", ephemeral: true });
+      return interaction.reply({ content: "❌ | Uso: `d.enquete <pergunta> <opcao1> <opcao2>`", ephemeral: true });
     }
 
     const options = [

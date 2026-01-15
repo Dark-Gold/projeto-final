@@ -33,21 +33,21 @@ module.exports = {
     const message = interaction.options.getString("mensagem");
 
     if (!timeStr || !message) {
-      return interaction.reply({ content: "❌ Uso: `d.lembrete <tempo> <mensagem>`\nExemplo: `d.lembrete 10m Tomar água`", ephemeral: true });
+      return interaction.reply({ content: "❌ | Uso: `d.lembrete <tempo> <mensagem>`\nExemplo: `d.lembrete 10m Tomar água`", ephemeral: true });
     }
     
     const ms = parseTime(timeStr);
     
     if (!ms) {
       return interaction.reply({ 
-        content: "❌ Formato de tempo inválido. Use: `10s`, `5m`, `1h`, `2d`", 
+        content: "❌ | Formato de tempo inválido. Use: `10s`, `5m`, `1h`, `2d`", 
         ephemeral: true 
       });
     }
 
     if (ms > 7 * 24 * 60 * 60 * 1000) {
       return interaction.reply({ 
-        content: "❌ O tempo máximo é 7 dias.", 
+        content: "❌ | O tempo máximo é 7 dias.", 
         ephemeral: true 
       });
     }

@@ -58,30 +58,30 @@ module.exports = {
     
     // Passou argumentos mas usuário inválido
     if (!target && rawArgs.length > 0) {
-      return interaction.reply({ content: "❌ **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.warn @usuario Motivo`", ephemeral: true });
+      return interaction.reply({ content: "❌ | **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.warn @usuario Motivo`", ephemeral: true });
     }
     
     // Passou usuário mas sem motivo
     if (target && !reason) {
-      return interaction.reply({ content: "❌ **Motivo obrigatório.** Informe o motivo do aviso.\nExemplo: `d.warn @usuario Motivo aqui`", ephemeral: true });
+      return interaction.reply({ content: "❌ | **Motivo obrigatório.** Informe o motivo do aviso.\nExemplo: `d.warn @usuario Motivo aqui`", ephemeral: true });
     }
 
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {
-      return interaction.reply({ content: "❌ Usuário não encontrado no servidor.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Usuário não encontrado no servidor.", ephemeral: true });
     }
 
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ Você não pode se avisar.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Você não pode se avisar.", ephemeral: true });
     }
 
     if (target.bot) {
-      return interaction.reply({ content: "❌ Você não pode avisar um bot.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Você não pode avisar um bot.", ephemeral: true });
     }
 
     if (member.roles.highest.position >= interaction.member.roles.highest.position) {
-      return interaction.reply({ content: "❌ Você não pode avisar alguém com cargo igual ou superior ao seu.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Você não pode avisar alguém com cargo igual ou superior ao seu.", ephemeral: true });
     }
 
     const warns = loadWarns();

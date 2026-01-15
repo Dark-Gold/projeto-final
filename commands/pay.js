@@ -38,10 +38,6 @@ module.exports = {
   async execute(interaction) {
     const guildConfig = getGuildConfig(interaction.guild.id);
     
-    if (guildConfig.economiaAtiva === false) {
-      return interaction.reply({ content: "❌ A economia está desativada neste servidor.", ephemeral: true });
-    }
-    
     const senderId = interaction.user.id;
     const target = interaction.options.getUser("user");
     const amount = Number(interaction.options.getInteger("quantia"));
@@ -68,20 +64,20 @@ module.exports = {
     
     // Se passou argumentos mas usuário é inválido
     if (!target && rawArgs.length > 0) {
-      return interaction.reply({ content: "❌ **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.pay @usuario 500`", ephemeral: true });
+      return interaction.reply({ content: "❌ | **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.pay @usuario 500`", ephemeral: true });
     }
     
     // Se passou argumentos mas quantia é inválida
     if (!amount || isNaN(amount)) {
-      return interaction.reply({ content: "❌ **Quantia inválida.** Informe um número válido.\nExemplo: `d.pay @usuario 500`", ephemeral: true });
+      return interaction.reply({ content: "❌ | **Quantia inválida.** Informe um número válido.\nExemplo: `d.pay @usuario 500`", ephemeral: true });
     }
 
     if (amount <= 0) {
-      return interaction.reply("❌ Você não pode enviar valores menores ou iguais a 0.");
+      return interaction.reply({ content: "❌ | Você não pode enviar valores menores ou iguais a 0.", ephemeral: true });
     }
 
     if (target.id === senderId) {
-      return interaction.reply("❌ Você não pode enviar dinheiro para si mesmo.");
+      return interaction.reply({ content: "❌ | Você não pode enviar dinheiro para si mesmo.", ephemeral: true });
     }
 
     const sender = getUser(senderId);
@@ -89,7 +85,7 @@ module.exports = {
 
     // Verifica saldo
     if (sender.money < amount) {
-      return interaction.reply("❌ Você **não tem dinheiro suficiente** para fazer essa transferência.");
+      return interaction.reply({ content: "❌ | Você **não tem dinheiro suficiente** para fazer essa transferência.", ephemeral: true });
     }
 
     // Realiza a transferência
@@ -97,7 +93,7 @@ module.exports = {
     addMoney(target.id, amount);
 
     return interaction.reply(
-      `<:emoji_90:1460437482796613715> Pagamento enviado!\nVocê enviou **${amount} Noxis** para **${target.username}**.`
+      `<:emoji_90:1460437482796613715> | Pagamento enviado! Você enviou **${amount} Noxis** para **${target.username}**.`
     );
   }
 };

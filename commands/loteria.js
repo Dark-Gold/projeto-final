@@ -33,11 +33,11 @@ module.exports = {
     const bet = interaction.options.getInteger("aposta");
     
     if (!bet) {
-      return interaction.reply({ content: "❌ Informe o valor da aposta. Uso: `d.loteria <valor>`", ephemeral: true });
+      return interaction.reply({ content: "❌ | Informe o valor da aposta. Uso: `d.loteria <valor>`", ephemeral: true });
     }
 
     if (bet < 100) {
-      return interaction.reply({ content: "❌ A aposta mínima é 100₦.", ephemeral: true });
+      return interaction.reply({ content: "❌ | A aposta mínima é 100₦.", ephemeral: true });
     }
 
     const eco = loadEconomy();
@@ -47,7 +47,7 @@ module.exports = {
     
     if (eco[userId].money < bet) {
       return interaction.reply({ 
-        content: `❌ Você não tem Noxis suficiente. Saldo: **${eco[userId].money}₦**`, 
+        content: `❌ | Você não tem Noxis suficiente. Saldo: **${eco[userId].money}₦**`, 
         ephemeral: true 
       });
     }

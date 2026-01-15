@@ -33,15 +33,15 @@ module.exports = {
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {
-      return interaction.reply({ content: "❌ Usuário não encontrado no servidor.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Usuário não encontrado no servidor.", ephemeral: true });
     }
 
     if (!member.isCommunicationDisabled()) {
-      return interaction.reply({ content: "❌ Este usuário não está silenciado.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Este usuário não está silenciado.", ephemeral: true });
     }
 
     if (!member.moderatable) {
-      return interaction.reply({ content: "❌ Não tenho permissão para desmutar este usuário.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Não tenho permissão para desmutar este usuário.", ephemeral: true });
     }
 
     try {
@@ -72,7 +72,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao desmutar:", err);
-      await interaction.reply({ content: "❌ Erro ao desmutar o usuário.", ephemeral: true });
+      await interaction.reply({ content: "❌ | Erro ao desmutar o usuário.", ephemeral: true });
     }
   }
 };

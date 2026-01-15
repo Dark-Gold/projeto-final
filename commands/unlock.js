@@ -23,7 +23,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao destrancar canal:", err);
-      await interaction.reply({ content: "❌ Erro ao destrancar o canal.", ephemeral: true });
+      await interaction.reply({ content: "❌ | Erro ao destrancar o canal.", ephemeral: true });
     }
   }
 };

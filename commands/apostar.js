@@ -44,7 +44,7 @@ module.exports = {
     const choiceRaw = interaction.options.getString("escolha");
 
     if (!game || !bet || !choiceRaw) {
-      return interaction.reply({ content: "❌ Uso: `d.apostar <jogo> <valor> <escolha>`\nJogos: maiormenor, parimpar, carta", ephemeral: true });
+      return interaction.reply({ content: "❌ | Uso: `d.apostar <jogo> <valor> <escolha>`\nJogos: maiormenor, parimpar, carta", ephemeral: true });
     }
 
     const choice = choiceRaw.toLowerCase();
@@ -56,7 +56,7 @@ module.exports = {
     
     if (eco[userId].money < bet) {
       return interaction.reply({ 
-        content: `❌ Você não tem Noxis suficiente. Saldo: **${eco[userId].money}₦**`, 
+        content: `❌ | Você não tem Noxis suficiente. Saldo: **${eco[userId].money}₦**`, 
         ephemeral: true 
       });
     }

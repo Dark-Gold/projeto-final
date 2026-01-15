@@ -16,13 +16,13 @@ module.exports = {
       const res = await fetch(`https://meme-api.com/gimme/${sub}`);
       
       if (!res.ok) {
-        return interaction.editReply({ content: "❌ Não consegui encontrar um meme. Tente novamente!" });
+        return interaction.editReply({ content: "❌ | Não consegui encontrar um meme. Tente novamente!" });
       }
       
       const data = await res.json();
 
       if (!data.url) {
-        return interaction.editReply({ content: "❌ Não consegui encontrar um meme. Tente novamente!" });
+        return interaction.editReply({ content: "❌ | Não consegui encontrar um meme. Tente novamente!" });
       }
 
       const embed = new EmbedBuilder()
@@ -35,7 +35,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao buscar meme:", err);
-      await interaction.editReply({ content: "❌ Erro ao buscar meme. Tente novamente!" });
+      await interaction.editReply({ content: "❌ | Erro ao buscar meme. Tente novamente!" });
     }
   }
 };

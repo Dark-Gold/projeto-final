@@ -39,7 +39,7 @@ module.exports = {
     const tamanho = interaction.options.getString("tamanho") || "curta";
 
     if (!tema) {
-      return interaction.reply({ content: "❌ Informe um tema. Uso: `d.historia <tema>`", ephemeral: true });
+      return interaction.reply({ content: "❌ | Informe um tema. Uso: `d.historia <tema>`", ephemeral: true });
     }
 
     await interaction.deferReply();
@@ -48,7 +48,7 @@ module.exports = {
 
     if (!result.success) {
       return interaction.editReply({
-        content: `❌ ${result.error}`,
+        content: `❌ | ${result.error}`,
         ephemeral: true
       });
     }

@@ -72,7 +72,7 @@ module.exports = {
     const city = interaction.options.getString("cidade");
     
     if (!city) {
-      return interaction.reply({ content: "❌ Informe a cidade. Uso: `d.clima <cidade>`", ephemeral: true });
+      return interaction.reply({ content: "❌ | Informe a cidade. Uso: `d.clima <cidade>`", ephemeral: true });
     }
 
     await interaction.deferReply();
@@ -81,13 +81,13 @@ module.exports = {
       const location = await getCoordinates(city);
       
       if (!location) {
-        return interaction.editReply({ content: "❌ Cidade não encontrada. Tente novamente com outro nome." });
+        return interaction.editReply({ content: "❌ | Cidade não encontrada. Tente novamente com outro nome." });
       }
 
       const weather = await getWeather(location.lat, location.lon);
       
       if (!weather.current) {
-        return interaction.editReply({ content: "❌ Não foi possível obter os dados do clima." });
+        return interaction.editReply({ content: "❌ | Não foi possível obter os dados do clima." });
       }
 
       const current = weather.current;
@@ -147,7 +147,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao buscar clima:", err);
-      await interaction.editReply({ content: "❌ Erro ao buscar dados do clima. Tente novamente." });
+      await interaction.editReply({ content: "❌ | Erro ao buscar dados do clima. Tente novamente." });
     }
   }
 };

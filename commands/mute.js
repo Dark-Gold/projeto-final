@@ -50,34 +50,34 @@ module.exports = {
     
     // Passou argumentos mas usuário inválido
     if (!target && rawArgs.length > 0) {
-      return interaction.reply({ content: "❌ **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.mute @usuario 30`", ephemeral: true });
+      return interaction.reply({ content: "❌ | **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.mute @usuario 30`", ephemeral: true });
     }
     
     // Passou usuário mas tempo inválido
     if (target && !minutes) {
-      return interaction.reply({ content: "❌ **Tempo inválido.** Informe um número de minutos válido.\nExemplo: `d.mute @usuario 30`", ephemeral: true });
+      return interaction.reply({ content: "❌ | **Tempo inválido.** Informe um número de minutos válido.\nExemplo: `d.mute @usuario 30`", ephemeral: true });
     }
 
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {
-      return interaction.reply({ content: "❌ Usuário não encontrado no servidor.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Usuário não encontrado no servidor.", ephemeral: true });
     }
 
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ Você não pode se silenciar.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Você não pode se silenciar.", ephemeral: true });
     }
 
     if (target.id === interaction.client.user.id) {
-      return interaction.reply({ content: "❌ Eu não posso me silenciar.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Eu não posso me silenciar.", ephemeral: true });
     }
 
     if (!member.moderatable) {
-      return interaction.reply({ content: "❌ Não tenho permissão para silenciar este usuário.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Não tenho permissão para silenciar este usuário.", ephemeral: true });
     }
 
     if (member.roles.highest.position >= interaction.member.roles.highest.position) {
-      return interaction.reply({ content: "❌ Você não pode silenciar alguém com cargo igual ou superior ao seu.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Você não pode silenciar alguém com cargo igual ou superior ao seu.", ephemeral: true });
     }
 
     try {
@@ -119,7 +119,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao silenciar:", err);
-      await interaction.reply({ content: "❌ Erro ao silenciar o usuário.", ephemeral: true });
+      await interaction.reply({ content: "❌ | Erro ao silenciar o usuário.", ephemeral: true });
     }
   }
 };

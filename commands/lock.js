@@ -33,7 +33,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao trancar canal:", err);
-      await interaction.reply({ content: "❌ Erro ao trancar o canal.", ephemeral: true });
+      await interaction.reply({ content: "❌ | Erro ao trancar o canal.", ephemeral: true });
     }
   }
 };

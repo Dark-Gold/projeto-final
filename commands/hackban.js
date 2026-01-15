@@ -43,7 +43,7 @@ module.exports = {
 
     if (!/^\d{17,20}$/.test(userId)) {
       return interaction.reply({
-        content: "❌ ID inválido.",
+        content: "❌ | ID inválido.",
         ephemeral: true
       });
     }
@@ -52,13 +52,13 @@ module.exports = {
       await interaction.guild.members.ban(userId, { reason });
 
       await interaction.reply({
-        content: `🔨 **Hackban aplicado com sucesso**\n🆔 ID: \`${userId}\`\n📄 Motivo: ${reason}`
+        content: `🔨 | **Hackban aplicado com sucesso**\n🆔 ID: \`${userId}\`\n📄 Motivo: ${reason}`
       });
 
     } catch (err) {
       console.error(err);
       interaction.reply({
-        content: "❌ Não foi possível aplicar o hackban.",
+        content: "❌ | Não foi possível aplicar o hackban.",
         ephemeral: true
       });
     }

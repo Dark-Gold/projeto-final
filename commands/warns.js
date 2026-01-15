@@ -64,7 +64,7 @@ module.exports = {
 
     if (action === "limpar") {
       if (userWarns.length === 0) {
-        return interaction.reply({ content: "❌ Este usuário não tem avisos.", ephemeral: true });
+        return interaction.reply({ content: "❌ | Este usuário não tem avisos.", ephemeral: true });
       }
 
       warns[guildId][userId] = [];

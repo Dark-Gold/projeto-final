@@ -370,7 +370,6 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
       logJoin, logDelete, logEdit, logChannelGeneral,
       immuneRole, modRole, ignoredChannel,
       autoRoleAtivo, autoRoleId,
-      economiaAtiva,
       xpAtivo, levelUpChannel, xpBase, xpMultiplier, levelNotify,
       levelUpMessage, ticketOpenMessage,
       starboardAtivo, starboardChannel, starboardEmoji, starboardMin,
@@ -434,8 +433,6 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     if (typeof autoRoleAtivo === 'boolean') config[guildId].autoRoleAtivo = autoRoleAtivo;
     if (typeof autoRoleId === 'string') config[guildId].autoRoleId = autoRoleId;
     
-    // Economia
-    if (typeof economiaAtiva === 'boolean') config[guildId].economiaAtiva = economiaAtiva;
     
     // XP e Níveis
     if (typeof xpAtivo === 'boolean') config[guildId].xpAtivo = xpAtivo;
@@ -2385,23 +2382,6 @@ function getDashboardHTML(user, token) {
                                 
                                 <div class="config-card">
                                     <div class="config-card-title">
-                                        <span class="config-card-icon">&#128176;</span>
-                                        Economia
-                                    </div>
-                                    <div class="config-row">
-                                        <div>
-                                            <div class="config-label">Ativar Economia</div>
-                                            <div class="config-hint">Sistema de Noxis</div>
-                                        </div>
-                                        <label class="toggle">
-                                            <input type="checkbox" id="economia-\${server.id}" \${cfg.economiaAtiva !== false ? 'checked' : ''}>
-                                            <span class="toggle-slider"></span>
-                                        </label>
-                                    </div>
-                                </div>
-                                
-                                <div class="config-card">
-                                    <div class="config-card-title">
                                         <span class="config-card-icon">&#11088;</span>
                                         XP e Níveis
                                     </div>
@@ -2682,7 +2662,6 @@ function getDashboardHTML(user, token) {
                     ignoredChannel: document.getElementById('ignoredchannel-' + guildId).value || '',
                     autoRoleAtivo: document.getElementById('autorole-' + guildId).checked,
                     autoRoleId: document.getElementById('autoroleid-' + guildId).value || '',
-                    economiaAtiva: document.getElementById('economia-' + guildId).checked,
                     xpAtivo: document.getElementById('xp-' + guildId).checked,
                     levelUpChannel: document.getElementById('levelchannel-' + guildId).value || '',
                     xpBase: parseInt(document.getElementById('xpbase-' + guildId).value) || 15,

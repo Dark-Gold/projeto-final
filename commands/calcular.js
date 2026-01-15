@@ -35,14 +35,14 @@ module.exports = {
     const expression = interaction.options.getString("expressao");
 
     if (!expression) {
-      return interaction.reply({ content: "❌ Informe a expressão. Uso: `d.calcular <expressao>`", ephemeral: true });
+      return interaction.reply({ content: "❌ | Informe a expressão. Uso: `d.calcular <expressao>`", ephemeral: true });
     }
 
     const result = safeEval(expression);
 
     if (result === null) {
       return interaction.reply({ 
-        content: "❌ Expressão inválida. Use apenas números e operadores (+, -, *, /, ^, %, parenteses).", 
+        content: "❌ | Expressão inválida. Use apenas números e operadores (+, -, *, /, ^, %, parenteses).", 
         ephemeral: true 
       });
     }

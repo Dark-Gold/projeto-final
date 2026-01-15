@@ -49,19 +49,19 @@ module.exports = {
     const gift = gifts.find(g => g.name === giftName);
 
     if (!target) {
-      return interaction.reply({ content: "❌ Mencione alguém para dar o presente. Uso: `d.presente @usuario <tipo>`", ephemeral: true });
+      return interaction.reply({ content: "❌ | Mencione alguém para dar o presente. Uso: `d.presente @usuario <tipo>`", ephemeral: true });
     }
 
     if (!gift) {
-      return interaction.reply({ content: "❌ Tipo de presente inválido.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Tipo de presente inválido.", ephemeral: true });
     }
 
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ Você não pode dar presentes para si mesmo!", ephemeral: true });
+      return interaction.reply({ content: "❌ | Você não pode dar presentes para si mesmo!", ephemeral: true });
     }
 
     if (target.bot) {
-      return interaction.reply({ content: "❌ Você não pode dar presentes para bots!", ephemeral: true });
+      return interaction.reply({ content: "❌ | Você não pode dar presentes para bots!", ephemeral: true });
     }
 
     const eco = loadEconomy();
@@ -71,7 +71,7 @@ module.exports = {
     
     if (eco[userId].money < gift.price) {
       return interaction.reply({ 
-        content: `❌ Você não tem Noxis suficiente. Precisa de **${gift.price}₦**, tem **${eco[userId].money}₦**`, 
+        content: `❌ | Você não tem Noxis suficiente. Precisa de **${gift.price}₦**, tem **${eco[userId].money}₦**`, 
         ephemeral: true 
       });
     }

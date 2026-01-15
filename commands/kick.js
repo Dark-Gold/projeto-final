@@ -41,29 +41,29 @@ module.exports = {
     
     // Passou argumentos mas usuário inválido
     if (!target && rawArgs.length > 0) {
-      return interaction.reply({ content: "❌ **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.kick @usuario`", ephemeral: true });
+      return interaction.reply({ content: "❌ | **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.kick @usuario`", ephemeral: true });
     }
 
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {
-      return interaction.reply({ content: "❌ Usuário não encontrado no servidor.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Usuário não encontrado no servidor.", ephemeral: true });
     }
 
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ Você não pode se expulsar.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Você não pode se expulsar.", ephemeral: true });
     }
 
     if (target.id === interaction.client.user.id) {
-      return interaction.reply({ content: "❌ Eu não posso me expulsar.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Eu não posso me expulsar.", ephemeral: true });
     }
 
     if (!member.kickable) {
-      return interaction.reply({ content: "❌ Não tenho permissão para expulsar este usuário.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Não tenho permissão para expulsar este usuário.", ephemeral: true });
     }
 
     if (member.roles.highest.position >= interaction.member.roles.highest.position) {
-      return interaction.reply({ content: "❌ Você não pode expulsar alguém com cargo igual ou superior ao seu.", ephemeral: true });
+      return interaction.reply({ content: "❌ | Você não pode expulsar alguém com cargo igual ou superior ao seu.", ephemeral: true });
     }
 
     try {
@@ -96,7 +96,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao expulsar:", err);
-      await interaction.reply({ content: "❌ Erro ao expulsar o usuário.", ephemeral: true });
+      await interaction.reply({ content: "❌ | Erro ao expulsar o usuário.", ephemeral: true });
     }
   }
 };
