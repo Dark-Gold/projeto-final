@@ -1,5 +1,5 @@
 entrypoint = "index.js"
-modules = ["nodejs-22"]
+modules = ["nodejs-22", "python-3.11", "postgresql-16"]
 hidden = [".config", "package-lock.json"]
 
 [gitHubImport]
@@ -7,7 +7,7 @@ requiredFiles = [".replit", "replit.nix", "package.json", "package-lock.json"]
 
 [nix]
 channel = "stable-24_11"
-packages = ["libuuid", "pkg-config", "cairo", "pango", "libpng", "libjpeg"]
+packages = ["cairo", "libjpeg", "libpng", "libuuid", "pango", "pkg-config"]
 
 [deployment]
 run = ["node", "index.js"]
@@ -16,6 +16,7 @@ ignorePorts = false
 
 [agent]
 expertMode = true
+integrations = ["stripe:2.0.0"]
 
 [[ports]]
 localPort = 3000

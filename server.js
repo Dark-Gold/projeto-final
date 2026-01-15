@@ -5,12 +5,93 @@ const fs = require("fs");
 const crypto = require("crypto");
 require("dotenv").config();
 
+const { PREMIUM_PRODUCTS, getAllProducts, getProductById } = require('./premiumProducts');
+const { getUserPremiumItems, addPremiumItem, hasPremiumItem, getBoostExpiration, getPurchaseHistory } = require('./premiumInventory');
+const { getUncachableStripeClient, getStripePublishableKey } = require('./stripeClient');
+const { addMoney } = require('./economy');
+
 const app = express();
 const PORT = 5000;
 
 const TOKENS_FILE = "./tokens.json";
 const CONFIG_FILE = "./config.json";
 const BOT_GUILDS_FILE = "./bot_guilds.json";
+
+// Stripe webhook MUST be before express.json()
+const processedWebhookEvents = new Set();
+
+app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
+  const signature = req.headers['stripe-signature'];
+  if (!signature) {
+    return res.status(400).json({ error: 'Missing signature' });
+  }
+
+  try {
+    const stripe = await getUncachableStripeClient();
+    const endpointSecret = process.env.STRIPE_WEBHOOK_SECRET;
+    
+    // Verificar assinatura obrigatoriamente
+    if (!endpointSecret) {
+      console.error('STRIPE_WEBHOOK_SECRET not configured');
+      return res.status(500).json({ error: 'Webhook not configured' });
+    }
+    
+    const event = stripe.webhooks.constructEvent(req.body, signature, endpointSecret);
+    
+    // Idempotência: evitar processar eventos duplicados
+    if (processedWebhookEvents.has(event.id)) {
+      return res.status(200).json({ received: true, duplicate: true });
+    }
+    processedWebhookEvents.add(event.id);
+    
+    // Limpar eventos antigos (manter apenas últimos 1000)
+    if (processedWebhookEvents.size > 1000) {
+      const arr = Array.from(processedWebhookEvents);
+      arr.slice(0, 500).forEach(id => processedWebhookEvents.delete(id));
+    }
+    
+    if (event.type === 'checkout.session.completed') {
+      const session = event.data.object;
+      const userId = session.metadata?.userId;
+      const productId = session.metadata?.productId;
+      const category = session.metadata?.category;
+      
+      if (userId && productId && category) {
+        // Validar produto existe no catálogo
+        const product = getProductById(productId);
+        if (!product) {
+          console.error(`Invalid product in webhook: ${productId}`);
+          return res.status(400).json({ error: 'Invalid product' });
+        }
+        
+        // Validar preço corresponde
+        if (session.amount_total !== product.price) {
+          console.error(`Price mismatch: expected ${product.price}, got ${session.amount_total}`);
+          return res.status(400).json({ error: 'Price mismatch' });
+        }
+        
+        let expiresAt = null;
+        if (category === 'boosts') {
+          expiresAt = getBoostExpiration(productId);
+        }
+        
+        await addPremiumItem(userId, productId, category, expiresAt, session.id, session.amount_total);
+        
+        // Se for pacote de Noxis, adicionar ao saldo
+        if (category === 'noxis' && product.amount) {
+          addMoney(userId, product.amount);
+        }
+        
+        console.log(`✅ Premium purchase: ${userId} bought ${productId}`);
+      }
+    }
+    
+    res.status(200).json({ received: true });
+  } catch (err) {
+    console.error('Webhook error:', err.message);
+    res.status(400).json({ error: 'Webhook error' });
+  }
+});
 
 app.use(express.json());
 
@@ -464,6 +545,91 @@ app.get("/api/balance", authMiddleware, (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ error: "Erro interno" });
+  }
+});
+
+// ================= LOJA PREMIUM =================
+app.get("/api/premium/products", (req, res) => {
+  res.json(PREMIUM_PRODUCTS);
+});
+
+app.get("/api/premium/inventory", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const items = await getUserPremiumItems(userId);
+    res.json(items);
+  } catch (err) {
+    res.status(500).json({ error: "Erro ao buscar inventário" });
+  }
+});
+
+app.get("/api/premium/history", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const history = await getPurchaseHistory(userId);
+    res.json(history);
+  } catch (err) {
+    res.status(500).json({ error: "Erro ao buscar histórico" });
+  }
+});
+
+app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const { productId } = req.body;
+    
+    const product = getProductById(productId);
+    if (!product) {
+      return res.status(400).json({ error: "Produto não encontrado" });
+    }
+    
+    // Verificar se já possui (para itens permanentes)
+    if (['badges', 'frames', 'banners', 'titles'].includes(product.category)) {
+      const hasItem = await hasPremiumItem(userId, productId);
+      if (hasItem) {
+        return res.status(400).json({ error: "Você já possui este item" });
+      }
+    }
+    
+    const stripe = await getUncachableStripeClient();
+    const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0] || req.get('host')}`;
+    
+    const session = await stripe.checkout.sessions.create({
+      payment_method_types: ['card'],
+      line_items: [{
+        price_data: {
+          currency: 'brl',
+          product_data: {
+            name: product.name,
+            description: product.description,
+          },
+          unit_amount: product.price,
+        },
+        quantity: 1,
+      }],
+      mode: 'payment',
+      success_url: `${baseUrl}/?token=${req.sessionToken}&purchase=success`,
+      cancel_url: `${baseUrl}/?token=${req.sessionToken}&purchase=cancelled`,
+      metadata: {
+        userId,
+        productId,
+        category: product.category
+      }
+    });
+    
+    res.json({ url: session.url });
+  } catch (err) {
+    console.error("Erro no checkout:", err);
+    res.status(500).json({ error: "Erro ao criar checkout" });
+  }
+});
+
+app.get("/api/premium/stripe-key", async (req, res) => {
+  try {
+    const key = await getStripePublishableKey();
+    res.json({ publishableKey: key });
+  } catch (err) {
+    res.status(500).json({ error: "Erro ao obter chave" });
   }
 });
 
@@ -1246,6 +1412,21 @@ function getDashboardHTML(user, token) {
             .shop-buy-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
             .shop-buy-btn.owned { background: #10b981; cursor: default; }
             
+            .premium-categories { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+            .premium-tab { padding: 0.75rem 1.25rem; background: rgba(30, 30, 60, 0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #8080a0; cursor: pointer; font-family: inherit; font-weight: 500; transition: all 0.3s; }
+            .premium-tab:hover { background: rgba(88, 101, 242, 0.2); color: white; }
+            .premium-tab.active { background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border-color: transparent; }
+            .premium-price { font-size: 1.25rem; font-weight: 700; color: #10b981; margin-bottom: 0.5rem; }
+            .premium-price-small { font-size: 0.8rem; color: #8080a0; }
+            .shop-item.premium-item { border: 1px solid rgba(88, 101, 242, 0.2); }
+            .shop-item.premium-item:hover { border-color: rgba(88, 101, 242, 0.5); }
+            .premium-buy-btn { width: 100%; padding: 0.75rem; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 10px; cursor: pointer; font-family: inherit; font-weight: 600; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+            .premium-buy-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4); }
+            .premium-buy-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+            .premium-buy-btn.owned { background: #6b7280; }
+            .premium-badge { position: absolute; top: 0.75rem; right: 0.75rem; background: linear-gradient(135deg, #f59e0b, #ef4444); padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.7rem; font-weight: 600; color: white; }
+            .shop-item { position: relative; }
+            
             @media (max-width: 768px) {
                 .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
                 .ranking-tabs { flex-wrap: wrap; }
@@ -1300,6 +1481,10 @@ function getDashboardHTML(user, token) {
                 <div class="nav-item" onclick="showPage('shop')">
                     <span class="nav-icon">&#128722;</span>
                     <span>Loja</span>
+                </div>
+                <div class="nav-item" onclick="showPage('premium')">
+                    <span class="nav-icon">&#128142;</span>
+                    <span>Loja Premium</span>
                 </div>
                 <div class="nav-item" onclick="showPage('profile')">
                     <span class="nav-icon">&#127912;</span>
@@ -1620,6 +1805,26 @@ function getDashboardHTML(user, token) {
                     </div>
                     <div id="shop-grid" class="shop-grid">
                         <div class="loading"><div class="loading-spinner"></div><p>Carregando loja...</p></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="page-premium" class="page">
+                <div class="top-bar">
+                    <h1>&#128142; Loja Premium</h1>
+                    <div class="top-bar-subtitle">Itens exclusivos com pagamento real</div>
+                </div>
+                <div class="content">
+                    <div class="premium-categories">
+                        <button class="premium-tab active" onclick="showPremiumCategory('badges', event)">&#127942; Badges</button>
+                        <button class="premium-tab" onclick="showPremiumCategory('frames', event)">&#128444; Molduras</button>
+                        <button class="premium-tab" onclick="showPremiumCategory('banners', event)">&#127912; Banners</button>
+                        <button class="premium-tab" onclick="showPremiumCategory('boosts', event)">&#9889; Boosts</button>
+                        <button class="premium-tab" onclick="showPremiumCategory('noxis', event)">&#128176; Noxis</button>
+                        <button class="premium-tab" onclick="showPremiumCategory('titles', event)">&#127775; Títulos</button>
+                    </div>
+                    <div id="premium-grid" class="shop-grid">
+                        <div class="loading"><div class="loading-spinner"></div><p>Carregando loja premium...</p></div>
                     </div>
                 </div>
             </div>
@@ -2896,6 +3101,89 @@ function getDashboardHTML(user, token) {
                 }
             }
             
+            let premiumProducts = null;
+            let premiumInventory = null;
+            let currentPremiumCategory = 'badges';
+            
+            async function loadPremiumProducts() {
+                try {
+                    const [productsRes, inventoryRes] = await Promise.all([
+                        fetch('/api/premium/products'),
+                        fetch('/api/premium/inventory?token=' + getToken())
+                    ]);
+                    premiumProducts = await productsRes.json();
+                    premiumInventory = await inventoryRes.json();
+                    renderPremiumGrid();
+                } catch (err) {
+                    document.getElementById('premium-grid').innerHTML = '<p style="color:#ef4444;text-align:center;padding:2rem;">Erro ao carregar loja premium</p>';
+                }
+            }
+            
+            function showPremiumCategory(category, evt) {
+                currentPremiumCategory = category;
+                document.querySelectorAll('.premium-tab').forEach(t => t.classList.remove('active'));
+                if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
+                renderPremiumGrid();
+            }
+            
+            function renderPremiumGrid() {
+                if (!premiumProducts) return;
+                
+                const items = premiumProducts[currentPremiumCategory] || [];
+                const ownedItems = premiumInventory[currentPremiumCategory] || [];
+                
+                const html = items.map(item => {
+                    const isOwned = Array.isArray(ownedItems) 
+                        ? ownedItems.includes(item.id) || ownedItems.some(o => o.productId === item.id)
+                        : false;
+                    const priceInReais = (item.price / 100).toFixed(2).replace('.', ',');
+                    
+                    return \`
+                        <div class="shop-item premium-item \${isOwned ? 'owned' : ''}">
+                            <div class="premium-badge">PREMIUM</div>
+                            <div class="shop-item-icon">\${item.emoji}</div>
+                            <div class="shop-item-name">\${item.name}</div>
+                            <div class="shop-item-desc">\${item.description}</div>
+                            <div class="premium-price">R$ \${priceInReais}</div>
+                            <button class="premium-buy-btn \${isOwned ? 'owned' : ''}" 
+                                onclick="buyPremiumItem('\${item.id}', event)" 
+                                \${isOwned ? 'disabled' : ''}>
+                                \${isOwned ? '&#9989; Adquirido' : '&#128176; Comprar'}
+                            </button>
+                        </div>
+                    \`;
+                }).join('');
+                
+                document.getElementById('premium-grid').innerHTML = html || '<p style="color:#8080a0;text-align:center;padding:2rem;">Nenhum item disponível nesta categoria</p>';
+            }
+            
+            async function buyPremiumItem(productId, evt) {
+                try {
+                    const btn = evt ? evt.currentTarget : document.activeElement;
+                    if (btn) {
+                        btn.disabled = true;
+                        btn.innerHTML = '&#8987; Processando...';
+                    }
+                    
+                    const res = await fetch('/api/premium/checkout?token=' + getToken(), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ productId })
+                    });
+                    const data = await res.json();
+                    
+                    if (data.url) {
+                        window.location.href = data.url;
+                    } else {
+                        alert(data.error || 'Erro ao processar compra');
+                        btn.disabled = false;
+                        btn.innerHTML = '&#128176; Comprar';
+                    }
+                } catch (err) {
+                    alert('Erro ao processar compra');
+                }
+            }
+            
             function showPage(pageName) {
                 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
                 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -2907,6 +3195,7 @@ function getDashboardHTML(user, token) {
                 if (pageName === 'ranking') loadRanking();
                 if (pageName === 'achievements') loadAchievements();
                 if (pageName === 'shop') loadShop();
+                if (pageName === 'premium') loadPremiumProducts();
             }
         </script>
     </body>

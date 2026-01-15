@@ -62,6 +62,7 @@ Preferred communication style: Simple, everyday language.
     - **Conquistas** - 9 achievements to unlock based on progress
   - **Extras:**
     - **Loja** - Buy items (titles, badges, boosts, frames) with Noxis currency
+    - **Loja Premium** - Buy exclusive items with real money (Stripe integration)
     - **Personalização** - Profile customization (color, bio, banner, avatar frame, privacy settings, notification settings)
     - **Comandos** - Bot commands reference
 - Per-server configuration categories:
@@ -85,17 +86,31 @@ Preferred communication style: Simple, everyday language.
 ### Economy & Leveling
 - Virtual currency (Noxis) system with commands: balance, work, pay, rob
 - **Daily rewards are claimed exclusively through the web dashboard** (not Discord commands)
-- Daily values are random between 300-700 Noxis (not configurable)
+- Daily values are random between 500-1000 Noxis (not configurable)
 - Dashboard shows wallet with current balance and daily claim button with cooldown timer
 - XP system with per-server tracking and title progression
 - Leaderboard and rank display commands
 - Titles unlock at level milestones (1, 20, 40, 70, 90, 110, 140, 200)
+
+### Premium Store (Stripe Integration)
+- Real-money purchases via Stripe Checkout
+- Secure webhook handling with signature verification and idempotency
+- Premium product categories:
+  - **Badges** (12 options): Verificado, VIP, Premium, Lendário, OG, Gamer, Músico, Artista, Programador, Estrela, Fogo, Coração (R$ 2,99 - R$ 14,99)
+  - **Molduras** (8 options): Diamante, Arco-íris, Neon, Galáxia, Sakura, Cyber, Real, Natureza (R$ 8,99 - R$ 19,99)
+  - **Banners** (8 options): Pôr do Sol, Oceano, Espacial, Floresta, Cidade, Aurora, Abstrato, Anime (R$ 5,99 - R$ 11,99)
+  - **Boosts** (5 options): XP 1h/24h/7d, Noxis 2x, Daily 2x (R$ 1,99 - R$ 14,99)
+  - **Pacotes Noxis** (4 options): 1k, 5k, 15k, 50k Noxis (R$ 1,99 - R$ 24,99)
+  - **Títulos** (6 options): Lendário, Campeão, Mestre, Elite, Guerreiro, Místico (R$ 4,99 - R$ 9,99)
+- Premium inventory stored in PostgreSQL (tables: premium_purchases, premium_inventory)
+- Automatic item delivery after successful payment
 
 ## External Dependencies
 
 ### APIs & Services
 - **Discord API** - Bot functionality and OAuth2 authentication
 - **OpenAI API** - GPT-4o-mini for AI-powered emotional support responses
+- **Stripe API** - Payment processing for premium store
 
 ### Environment Variables Required
 - `TOKEN` - Discord bot token
@@ -104,6 +119,8 @@ Preferred communication style: Simple, everyday language.
 - `REDIRECT_URI` - OAuth2 callback URL
 - `OPENAI_KEY` - OpenAI API key
 - `SESSION_SECRET` - Express session encryption key
+- `DATABASE_URL` - PostgreSQL connection string (for premium inventory)
+- `STRIPE_WEBHOOK_SECRET` - Stripe webhook signing secret (required for payment security)
 
 ### NPM Packages
 - `discord.js` - Discord bot framework
@@ -113,3 +130,6 @@ Preferred communication style: Simple, everyday language.
 - `node-fetch` - HTTP requests for OAuth2
 - `dotenv` - Environment variable loading
 - `canvas` - Image generation for profile cards
+- `stripe` - Stripe API client for payments
+- `stripe-replit-sync` - Stripe integration for Replit
+- `pg` - PostgreSQL client for premium inventory
