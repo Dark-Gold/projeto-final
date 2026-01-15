@@ -34,6 +34,7 @@ const { generateEmotionalSummary } = require("./utils/emotionalSummary");
 const { detectToxicity } = require("./utils/toxicityDetector");
 const { filterContent } = require("./utils/contentFilter");
 const { trackMessage, handleVoiceStateUpdate } = require("./utils/statsTracker");
+const { loadEmojis, getEmoji } = require("./utils/emojis");
 
 // ===============================
 // ⚙️ CONFIG (PAINEL)
@@ -1624,9 +1625,10 @@ function saveBotGuilds() {
   console.log(`📁 Lista de servidores salva (${guilds.length} servidores)`);
 }
 
-client.once("clientReady", () => {
+client.once("clientReady", async () => {
   console.log(`🤖 Bot online como ${client.user.tag}`);
   saveBotGuilds();
+  await loadEmojis(client);
 });
 
 client.on("guildCreate", () => saveBotGuilds());
