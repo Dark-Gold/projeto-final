@@ -1052,6 +1052,70 @@ client.on("interactionCreate", async (interaction) => {
 });
 
 // ===============================
+// 📋 LOGS (Delete/Edit)
+// ===============================
+async function sendGeneralLog(guild, embed) {
+  const guildConfig = getGuildConfig(guild.id);
+  const logChannelId = guildConfig.logChannel;
+  if (!logChannelId) return;
+  
+  const logChannel = guild.channels.cache.get(logChannelId);
+  if (logChannel) {
+    try {
+      await logChannel.send({ embeds: [embed] });
+    } catch (e) {
+      console.error('Erro ao enviar log:', e.message);
+    }
+  }
+}
+
+client.on("messageDelete", async (message) => {
+  if (!message.guild || message.author?.bot) return;
+  
+  const guildConfig = getGuildConfig(message.guild.id);
+  if (!guildConfig.logDelete) return;
+  
+  const { EmbedBuilder } = require("discord.js");
+  
+  const embed = new EmbedBuilder()
+    .setColor(0xFF6B6B)
+    .setTitle("🗑️ Mensagem Deletada")
+    .addFields(
+      { name: "Autor", value: message.author?.tag || "Desconhecido", inline: true },
+      { name: "Canal", value: `<#${message.channel.id}>`, inline: true },
+      { name: "Conteúdo", value: message.content?.substring(0, 1024) || "*Sem conteúdo de texto*" }
+    )
+    .setFooter({ text: `ID: ${message.author?.id || "N/A"}` })
+    .setTimestamp();
+  
+  await sendGeneralLog(message.guild, embed);
+});
+
+client.on("messageUpdate", async (oldMessage, newMessage) => {
+  if (!newMessage.guild || newMessage.author?.bot) return;
+  if (oldMessage.content === newMessage.content) return;
+  
+  const guildConfig = getGuildConfig(newMessage.guild.id);
+  if (!guildConfig.logEdit) return;
+  
+  const { EmbedBuilder } = require("discord.js");
+  
+  const embed = new EmbedBuilder()
+    .setColor(0xFFD93D)
+    .setTitle("✏️ Mensagem Editada")
+    .addFields(
+      { name: "Autor", value: newMessage.author?.tag || "Desconhecido", inline: true },
+      { name: "Canal", value: `<#${newMessage.channel.id}>`, inline: true },
+      { name: "Antes", value: oldMessage.content?.substring(0, 1024) || "*Sem conteúdo*" },
+      { name: "Depois", value: newMessage.content?.substring(0, 1024) || "*Sem conteúdo*" }
+    )
+    .setFooter({ text: `ID: ${newMessage.author?.id || "N/A"}` })
+    .setTimestamp();
+  
+  await sendGeneralLog(newMessage.guild, embed);
+});
+
+// ===============================
 // 🚀 READY
 // ===============================
 const BOT_GUILDS_FILE = "./bot_guilds.json";
