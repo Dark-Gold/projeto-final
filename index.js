@@ -875,6 +875,76 @@ client.on("messageCreate", async (message) => {
 });
 
 // ===============================
+// 🎉 SORTEIO - FINALIZAR
+// ===============================
+async function endGiveaway(giveawayId) {
+  try {
+    const sorteioCmd = require("./commands/sorteio");
+    const { loadGiveaways, saveGiveaways } = sorteioCmd;
+    
+    const giveaways = loadGiveaways();
+    const giveaway = giveaways[giveawayId];
+    
+    if (!giveaway || giveaway.ended) return;
+    
+    giveaway.ended = true;
+    saveGiveaways(giveaways);
+    
+    const guild = client.guilds.cache.get(giveaway.guildId);
+    if (!guild) return;
+    
+    const channel = guild.channels.cache.get(giveaway.channelId);
+    if (!channel) return;
+    
+    let message;
+    try {
+      message = await channel.messages.fetch(giveaway.messageId);
+    } catch (e) { return; }
+    
+    const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+    
+    if (giveaway.participantes.length === 0) {
+      const embed = new EmbedBuilder()
+        .setColor(0x808080)
+        .setTitle("🎉 SORTEIO ENCERRADO")
+        .setDescription(`**${giveaway.premio}**\n\n❌ Nenhum participante!`)
+        .setFooter({ text: "Sorteio sem vencedores" })
+        .setTimestamp();
+      
+      await message.edit({ embeds: [embed], components: [] });
+      return;
+    }
+    
+    const shuffled = [...giveaway.participantes].sort(() => Math.random() - 0.5);
+    const winners = shuffled.slice(0, Math.min(giveaway.vencedores, shuffled.length));
+    
+    const winnerMentions = winners.map(id => `<@${id}>`).join(", ");
+    
+    const embed = new EmbedBuilder()
+      .setColor(0xFFD700)
+      .setTitle("🎉 SORTEIO ENCERRADO")
+      .setDescription(`**${giveaway.premio}**\n\n🏆 **Vencedor${winners.length > 1 ? "es" : ""}:** ${winnerMentions}`)
+      .addFields(
+        { name: "🎫 Total de participantes", value: `${giveaway.participantes.length}`, inline: true }
+      )
+      .setFooter({ text: `Parabéns aos vencedores!` })
+      .setTimestamp();
+    
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder()
+        .setCustomId(`giveaway_reroll_${giveawayId}`)
+        .setLabel("🔄 Re-sortear")
+        .setStyle(ButtonStyle.Primary)
+    );
+    
+    await message.edit({ embeds: [embed], components: [row] });
+    await channel.send(`🎉 Parabéns ${winnerMentions}! Vocês ganharam **${giveaway.premio}**!`);
+  } catch (e) {
+    console.error("Erro ao finalizar sorteio:", e);
+  }
+}
+
+// ===============================
 // 📌 SLASH COMMANDS
 // ===============================
 client.commands = new Collection();
@@ -1062,6 +1132,339 @@ client.on("interactionCreate", async (interaction) => {
       if (rankCommand && rankCommand.handlePagination) {
         await rankCommand.handlePagination(interaction, newPage);
       }
+      return;
+    }
+
+    // SORTEIO - CONFIGURAÇÃO
+    if (interaction.isButton() && interaction.customId.startsWith("giveaway_")) {
+      const sorteioCmd = client.commands.get("sorteio");
+      if (!sorteioCmd) return;
+      
+      const { giveawayDrafts, loadGiveaways, saveGiveaways } = sorteioCmd;
+      const draft = giveawayDrafts.get(interaction.user.id);
+      const action = interaction.customId.replace("giveaway_", "");
+      
+      if (action === "premio") {
+        const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } = require("discord.js");
+        const modal = new ModalBuilder()
+          .setCustomId("giveaway_modal_premio")
+          .setTitle("🎁 Definir Prêmio");
+        
+        const input = new TextInputBuilder()
+          .setCustomId("premio_input")
+          .setLabel("Qual é o prêmio?")
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder("Ex: Nitro, VIP, Robux...")
+          .setRequired(true)
+          .setMaxLength(100);
+        
+        modal.addComponents(new ActionRowBuilder().addComponents(input));
+        await interaction.showModal(modal);
+        return;
+      }
+      
+      if (action === "duracao") {
+        const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } = require("discord.js");
+        const modal = new ModalBuilder()
+          .setCustomId("giveaway_modal_duracao")
+          .setTitle("⏱️ Definir Duração");
+        
+        const input = new TextInputBuilder()
+          .setCustomId("duracao_input")
+          .setLabel("Duração em minutos")
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder("Ex: 60 (1 hora), 1440 (1 dia)")
+          .setRequired(true)
+          .setMaxLength(10);
+        
+        modal.addComponents(new ActionRowBuilder().addComponents(input));
+        await interaction.showModal(modal);
+        return;
+      }
+      
+      if (action === "vencedores") {
+        const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } = require("discord.js");
+        const modal = new ModalBuilder()
+          .setCustomId("giveaway_modal_vencedores")
+          .setTitle("👥 Quantidade de Vencedores");
+        
+        const input = new TextInputBuilder()
+          .setCustomId("vencedores_input")
+          .setLabel("Quantos vencedores?")
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder("Ex: 1, 2, 3...")
+          .setRequired(true)
+          .setMaxLength(2);
+        
+        modal.addComponents(new ActionRowBuilder().addComponents(input));
+        await interaction.showModal(modal);
+        return;
+      }
+      
+      if (action === "requisito") {
+        const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } = require("discord.js");
+        const modal = new ModalBuilder()
+          .setCustomId("giveaway_modal_requisito")
+          .setTitle("📋 Requisito (Cargo)");
+        
+        const input = new TextInputBuilder()
+          .setCustomId("requisito_input")
+          .setLabel("ID do cargo necessário (ou deixe vazio)")
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder("Cole o ID do cargo ou deixe vazio")
+          .setRequired(false)
+          .setMaxLength(20);
+        
+        modal.addComponents(new ActionRowBuilder().addComponents(input));
+        await interaction.showModal(modal);
+        return;
+      }
+      
+      if (action === "cor") {
+        const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder } = require("discord.js");
+        const modal = new ModalBuilder()
+          .setCustomId("giveaway_modal_cor")
+          .setTitle("🎨 Cor do Embed");
+        
+        const input = new TextInputBuilder()
+          .setCustomId("cor_input")
+          .setLabel("Cor em HEX (ex: #FF5733)")
+          .setStyle(TextInputStyle.Short)
+          .setPlaceholder("#9B59B6")
+          .setRequired(true)
+          .setMaxLength(7);
+        
+        modal.addComponents(new ActionRowBuilder().addComponents(input));
+        await interaction.showModal(modal);
+        return;
+      }
+      
+      if (action === "cancelar") {
+        giveawayDrafts.delete(interaction.user.id);
+        await interaction.update({ content: "❌ Sorteio cancelado.", embeds: [], components: [] });
+        return;
+      }
+      
+      if (action === "iniciar") {
+        if (!draft) {
+          return interaction.reply({ content: "❌ Configuração expirada. Use /sorteio novamente.", ephemeral: true });
+        }
+        
+        const endTime = Date.now() + (draft.duracao * 60 * 1000);
+        const giveawayId = `${interaction.guild.id}_${Date.now()}`;
+        
+        const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+        const embed = new EmbedBuilder()
+          .setColor(draft.cor)
+          .setTitle("🎉 SORTEIO")
+          .setDescription(`**${draft.premio}**\n\nClique em 🎉 para participar!`)
+          .addFields(
+            { name: "⏰ Termina em", value: `<t:${Math.floor(endTime / 1000)}:R>`, inline: true },
+            { name: "👥 Vencedores", value: `${draft.vencedores}`, inline: true },
+            { name: "📋 Requisito", value: draft.requisito ? `<@&${draft.requisito}>` : "Nenhum", inline: true },
+            { name: "🎫 Participantes", value: "0", inline: true }
+          )
+          .setFooter({ text: `ID: ${giveawayId} | Criado por ${interaction.user.tag}` })
+          .setTimestamp();
+        
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setCustomId(`giveaway_enter_${giveawayId}`)
+            .setLabel("🎉 Participar")
+            .setStyle(ButtonStyle.Success),
+          new ButtonBuilder()
+            .setCustomId(`giveaway_list_${giveawayId}`)
+            .setLabel("👥 Ver Participantes")
+            .setStyle(ButtonStyle.Secondary)
+        );
+        
+        await interaction.update({ content: "✅ Sorteio iniciado!", embeds: [], components: [] });
+        
+        const msg = await interaction.channel.send({ embeds: [embed], components: [row] });
+        
+        const giveaways = loadGiveaways();
+        giveaways[giveawayId] = {
+          messageId: msg.id,
+          channelId: msg.channel.id,
+          guildId: interaction.guild.id,
+          premio: draft.premio,
+          vencedores: draft.vencedores,
+          requisito: draft.requisito,
+          cor: draft.cor,
+          endTime: endTime,
+          participantes: [],
+          ended: false,
+          hostId: interaction.user.id
+        };
+        saveGiveaways(giveaways);
+        
+        giveawayDrafts.delete(interaction.user.id);
+        
+        setTimeout(async () => {
+          await endGiveaway(giveawayId);
+        }, draft.duracao * 60 * 1000);
+        
+        return;
+      }
+      
+      if (action.startsWith("enter_")) {
+        const giveawayId = interaction.customId.replace("giveaway_enter_", "");
+        const giveaways = loadGiveaways();
+        const giveaway = giveaways[giveawayId];
+        
+        if (!giveaway || giveaway.ended) {
+          return interaction.reply({ content: "❌ Este sorteio já terminou!", ephemeral: true });
+        }
+        
+        if (giveaway.requisito) {
+          const hasRole = interaction.member.roles.cache.has(giveaway.requisito);
+          if (!hasRole) {
+            return interaction.reply({ content: `❌ Você precisa do cargo <@&${giveaway.requisito}> para participar!`, ephemeral: true });
+          }
+        }
+        
+        if (giveaway.participantes.includes(interaction.user.id)) {
+          return interaction.reply({ content: "❌ Você já está participando!", ephemeral: true });
+        }
+        
+        giveaway.participantes.push(interaction.user.id);
+        saveGiveaways(giveaways);
+        
+        const { EmbedBuilder } = require("discord.js");
+        const embed = EmbedBuilder.from(interaction.message.embeds[0])
+          .spliceFields(3, 1, { name: "🎫 Participantes", value: `${giveaway.participantes.length}`, inline: true });
+        
+        await interaction.update({ embeds: [embed] });
+        await interaction.followUp({ content: "✅ Você entrou no sorteio! Boa sorte! 🍀", ephemeral: true });
+        return;
+      }
+      
+      if (action.startsWith("list_")) {
+        const giveawayId = interaction.customId.replace("giveaway_list_", "");
+        const giveaways = loadGiveaways();
+        const giveaway = giveaways[giveawayId];
+        
+        if (!giveaway) {
+          return interaction.reply({ content: "❌ Sorteio não encontrado!", ephemeral: true });
+        }
+        
+        const count = giveaway.participantes.length;
+        let list = count === 0 ? "Nenhum participante ainda!" : 
+          giveaway.participantes.slice(0, 20).map(id => `<@${id}>`).join("\n");
+        
+        if (count > 20) list += `\n... e mais ${count - 20} participantes`;
+        
+        const { EmbedBuilder } = require("discord.js");
+        const embed = new EmbedBuilder()
+          .setColor(giveaway.cor)
+          .setTitle(`👥 Participantes (${count})`)
+          .setDescription(list);
+        
+        await interaction.reply({ embeds: [embed], ephemeral: true });
+        return;
+      }
+      
+      if (action.startsWith("reroll_")) {
+        const giveawayId = interaction.customId.replace("giveaway_reroll_", "");
+        const giveaways = loadGiveaways();
+        const giveaway = giveaways[giveawayId];
+        
+        if (!giveaway) {
+          return interaction.reply({ content: "❌ Sorteio não encontrado!", ephemeral: true });
+        }
+        
+        if (giveaway.hostId !== interaction.user.id && !interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
+          return interaction.reply({ content: "❌ Apenas o criador do sorteio ou um moderador pode re-sortear!", ephemeral: true });
+        }
+        
+        if (giveaway.participantes.length === 0) {
+          return interaction.reply({ content: "❌ Não há participantes para re-sortear!", ephemeral: true });
+        }
+        
+        const shuffled = [...giveaway.participantes].sort(() => Math.random() - 0.5);
+        const winners = shuffled.slice(0, Math.min(giveaway.vencedores, shuffled.length));
+        const winnerMentions = winners.map(id => `<@${id}>`).join(", ");
+        
+        const { EmbedBuilder } = require("discord.js");
+        const embed = EmbedBuilder.from(interaction.message.embeds[0])
+          .setDescription(`**${giveaway.premio}**\n\n🏆 **Novo${winners.length > 1 ? "s" : ""} Vencedor${winners.length > 1 ? "es" : ""}:** ${winnerMentions}`);
+        
+        await interaction.update({ embeds: [embed] });
+        await interaction.channel.send(`🔄 Novo sorteio! Parabéns ${winnerMentions}! Vocês ganharam **${giveaway.premio}**!`);
+        return;
+      }
+      
+      return;
+    }
+    
+    // SORTEIO - MODAIS
+    if (interaction.isModalSubmit() && interaction.customId.startsWith("giveaway_modal_")) {
+      const sorteioCmd = client.commands.get("sorteio");
+      if (!sorteioCmd) return;
+      
+      const { giveawayDrafts } = sorteioCmd;
+      const draft = giveawayDrafts.get(interaction.user.id);
+      
+      if (!draft) {
+        return interaction.reply({ content: "❌ Configuração expirada. Use /sorteio novamente.", ephemeral: true });
+      }
+      
+      const modalType = interaction.customId.replace("giveaway_modal_", "");
+      
+      if (modalType === "premio") {
+        draft.premio = interaction.fields.getTextInputValue("premio_input");
+      } else if (modalType === "duracao") {
+        const duracao = parseInt(interaction.fields.getTextInputValue("duracao_input"));
+        if (isNaN(duracao) || duracao < 1 || duracao > 43200) {
+          return interaction.reply({ content: "❌ Duração inválida! Use entre 1 e 43200 minutos.", ephemeral: true });
+        }
+        draft.duracao = duracao;
+      } else if (modalType === "vencedores") {
+        const vencedores = parseInt(interaction.fields.getTextInputValue("vencedores_input"));
+        if (isNaN(vencedores) || vencedores < 1 || vencedores > 20) {
+          return interaction.reply({ content: "❌ Número inválido! Use entre 1 e 20.", ephemeral: true });
+        }
+        draft.vencedores = vencedores;
+      } else if (modalType === "requisito") {
+        const req = interaction.fields.getTextInputValue("requisito_input").trim();
+        draft.requisito = req || null;
+      } else if (modalType === "cor") {
+        let cor = interaction.fields.getTextInputValue("cor_input").trim();
+        if (!cor.startsWith("#")) cor = "#" + cor;
+        const hex = parseInt(cor.replace("#", ""), 16);
+        if (isNaN(hex)) {
+          return interaction.reply({ content: "❌ Cor inválida! Use formato HEX como #FF5733", ephemeral: true });
+        }
+        draft.cor = hex;
+      }
+      
+      const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+      const embed = new EmbedBuilder()
+        .setColor(draft.cor)
+        .setTitle("🎉 Configurar Sorteio")
+        .setDescription("Use os botões abaixo para personalizar seu sorteio!")
+        .addFields(
+          { name: "🎁 Prêmio", value: draft.premio, inline: true },
+          { name: "⏱️ Duração", value: `${draft.duracao} minutos`, inline: true },
+          { name: "👥 Vencedores", value: `${draft.vencedores}`, inline: true },
+          { name: "📋 Requisito", value: draft.requisito ? `<@&${draft.requisito}>` : "Nenhum", inline: true }
+        )
+        .setFooter({ text: "Clique em Iniciar quando estiver pronto!" });
+      
+      const row1 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("giveaway_premio").setLabel("🎁 Prêmio").setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId("giveaway_duracao").setLabel("⏱️ Duração").setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId("giveaway_vencedores").setLabel("👥 Vencedores").setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId("giveaway_requisito").setLabel("📋 Requisito").setStyle(ButtonStyle.Secondary)
+      );
+      
+      const row2 = new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("giveaway_cor").setLabel("🎨 Cor").setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId("giveaway_iniciar").setLabel("✅ Iniciar Sorteio").setStyle(ButtonStyle.Success),
+        new ButtonBuilder().setCustomId("giveaway_cancelar").setLabel("❌ Cancelar").setStyle(ButtonStyle.Danger)
+      );
+      
+      await interaction.update({ embeds: [embed], components: [row1, row2] });
       return;
     }
 
