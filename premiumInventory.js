@@ -109,6 +109,19 @@ async function getPurchaseHistory(userId) {
   }
 }
 
+async function checkPurchaseByPaymentId(paymentId) {
+  try {
+    const result = await pool.query(
+      `SELECT 1 FROM premium_purchases WHERE stripe_session_id = $1 LIMIT 1`,
+      [paymentId]
+    );
+    return result.rows.length > 0;
+  } catch (e) {
+    console.error('Erro ao verificar pagamento:', e);
+    return false;
+  }
+}
+
 module.exports = {
   getUserPremiumItems,
   addPremiumItem,
@@ -116,5 +129,6 @@ module.exports = {
   getBoostExpiration,
   getActiveBoosts,
   getPurchaseHistory,
+  checkPurchaseByPaymentId,
   pool
 };

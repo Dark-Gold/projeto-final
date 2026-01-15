@@ -6,7 +6,7 @@ const crypto = require("crypto");
 require("dotenv").config();
 
 const { PREMIUM_PRODUCTS, getAllProducts, getProductById } = require('./premiumProducts');
-const { getUserPremiumItems, addPremiumItem, hasPremiumItem, getBoostExpiration, getPurchaseHistory } = require('./premiumInventory');
+const { getUserPremiumItems, addPremiumItem, hasPremiumItem, getBoostExpiration, getPurchaseHistory, checkPurchaseByPaymentId } = require('./premiumInventory');
 const { getPaymentClient, getPreferenceClient } = require('./mercadopagoClient');
 const { addMoney } = require('./economy');
 
@@ -18,8 +18,6 @@ const CONFIG_FILE = "./config.json";
 const BOT_GUILDS_FILE = "./bot_guilds.json";
 
 // MercadoPago webhook
-const processedWebhookEvents = new Set();
-
 app.post('/api/mercadopago/webhook', express.json(), async (req, res) => {
   try {
     const { type, data } = req.body;
@@ -34,19 +32,7 @@ app.post('/api/mercadopago/webhook', express.json(), async (req, res) => {
       return res.status(400).json({ error: 'Missing payment ID' });
     }
     
-    // Idempotência: evitar processar eventos duplicados
-    if (processedWebhookEvents.has(paymentId)) {
-      return res.status(200).json({ received: true, duplicate: true });
-    }
-    processedWebhookEvents.add(paymentId);
-    
-    // Limpar eventos antigos (manter apenas últimos 1000)
-    if (processedWebhookEvents.size > 1000) {
-      const arr = Array.from(processedWebhookEvents);
-      arr.slice(0, 500).forEach(id => processedWebhookEvents.delete(id));
-    }
-    
-    // Buscar detalhes do pagamento
+    // Buscar detalhes do pagamento (valida que o pagamento existe no MercadoPago)
     const payment = getPaymentClient();
     const paymentDetails = await payment.get({ id: paymentId });
     
@@ -64,12 +50,21 @@ app.post('/api/mercadopago/webhook', express.json(), async (req, res) => {
           return res.status(400).json({ error: 'Invalid product' });
         }
         
+        // Verificar se pagamento já foi processado (idempotência persistente)
+        const existingPurchase = await checkPurchaseByPaymentId(paymentId.toString());
+        if (existingPurchase) {
+          console.log(`Payment ${paymentId} already processed, skipping`);
+          return res.status(200).json({ received: true, duplicate: true });
+        }
+        
         let expiresAt = null;
         if (category === 'boosts') {
           expiresAt = getBoostExpiration(productId);
         }
         
-        await addPremiumItem(userId, productId, category, expiresAt, paymentId.toString(), paymentDetails.transaction_amount * 100);
+        // transaction_amount já está em reais (BRL), converter para centavos
+        const amountInCents = Math.round(paymentDetails.transaction_amount * 100);
+        await addPremiumItem(userId, productId, category, expiresAt, paymentId.toString(), amountInCents);
         
         // Se for pacote de Noxis, adicionar ao saldo
         if (category === 'noxis' && product.amount) {
@@ -611,8 +606,10 @@ app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
       },
       payment_methods: {
         excluded_payment_types: [],
-        installments: 1
-      }
+        installments: 1,
+        default_payment_method_id: null
+      },
+      statement_descriptor: 'DENOXIS'
     };
     
     const result = await preference.create({ body: preferenceData });
