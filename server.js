@@ -377,7 +377,6 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
       suggestAtivo, suggestChannel, suggestVote,
       countingAtivo, countingChannel, countingReset,
       afkAtivo, afkNick,
-      giveawayAtivo, giveawayRole, giveawayEmoji,
       embedColor, embedFooter, embedTimestamp
     } = req.body;
     
@@ -466,10 +465,6 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     if (typeof afkAtivo === 'boolean') config[guildId].afkAtivo = afkAtivo;
     if (typeof afkNick === 'boolean') config[guildId].afkNick = afkNick;
     
-    // Sorteios
-    if (typeof giveawayAtivo === 'boolean') config[guildId].giveawayAtivo = giveawayAtivo;
-    if (typeof giveawayRole === 'string') config[guildId].giveawayRole = giveawayRole;
-    if (typeof giveawayEmoji === 'string') config[guildId].giveawayEmoji = giveawayEmoji;
     
     // Embed Padrão
     if (typeof embedColor === 'string') config[guildId].embedColor = embedColor;
@@ -2588,37 +2583,6 @@ function getDashboardHTML(user, token) {
                                 
                                 <div class="config-card">
                                     <div class="config-card-title">
-                                        <span class="config-card-icon">&#127918;</span>
-                                        Sorteios
-                                    </div>
-                                    <div class="config-row">
-                                        <div>
-                                            <div class="config-label">Ativar Sorteios</div>
-                                            <div class="config-hint">Comandos de giveaway</div>
-                                        </div>
-                                        <label class="toggle">
-                                            <input type="checkbox" id="giveaway-\${server.id}" \${cfg.giveawayAtivo !== false ? 'checked' : ''}>
-                                            <span class="toggle-slider"></span>
-                                        </label>
-                                    </div>
-                                    <div class="config-row">
-                                        <div>
-                                            <div class="config-label">Cargo para Criar</div>
-                                            <div class="config-hint">Quem pode criar sorteios</div>
-                                        </div>
-                                        <input type="text" class="input-field wide" id="giveawayrole-\${server.id}" value="\${cfg.giveawayRole || ''}" placeholder="ID do cargo">
-                                    </div>
-                                    <div class="config-row">
-                                        <div>
-                                            <div class="config-label">Emoji do Sorteio</div>
-                                            <div class="config-hint">Emoji para participar</div>
-                                        </div>
-                                        <input type="text" class="input-field" id="giveawayemoji-\${server.id}" value="\${cfg.giveawayEmoji || '🎉'}" placeholder="🎉">
-                                    </div>
-                                </div>
-                                
-                                <div class="config-card">
-                                    <div class="config-card-title">
                                         <span class="config-card-icon">&#127912;</span>
                                         Embed Padrão
                                     </div>
@@ -2738,9 +2702,6 @@ function getDashboardHTML(user, token) {
                     countingReset: document.getElementById('countingreset-' + guildId).checked,
                     afkAtivo: document.getElementById('afk-' + guildId).checked,
                     afkNick: document.getElementById('afknick-' + guildId).checked,
-                    giveawayAtivo: document.getElementById('giveaway-' + guildId).checked,
-                    giveawayRole: document.getElementById('giveawayrole-' + guildId).value || '',
-                    giveawayEmoji: document.getElementById('giveawayemoji-' + guildId).value || '🎉',
                     embedColor: document.getElementById('embedcolor-' + guildId).value || '#5865f2',
                     embedFooter: document.getElementById('embedfooter-' + guildId).value || '',
                     embedTimestamp: document.getElementById('embedtimestamp-' + guildId).checked
