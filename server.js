@@ -595,7 +595,7 @@ app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
     const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0] || req.get('host')}`;
     
     const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
+      payment_method_types: ['card', 'pix'],
       line_items: [{
         price_data: {
           currency: 'brl',
@@ -1478,13 +1478,9 @@ function getDashboardHTML(user, token) {
                 </div>
                 
                 <div class="nav-section">Extras</div>
-                <div class="nav-item" onclick="showPage('shop')">
-                    <span class="nav-icon">&#128722;</span>
-                    <span>Loja</span>
-                </div>
                 <div class="nav-item" onclick="showPage('premium')">
                     <span class="nav-icon">&#128142;</span>
-                    <span>Loja Premium</span>
+                    <span>Loja</span>
                 </div>
                 <div class="nav-item" onclick="showPage('profile')">
                     <span class="nav-icon">&#127912;</span>
@@ -1790,29 +1786,10 @@ function getDashboardHTML(user, token) {
                 </div>
             </div>
             
-            <div id="page-shop" class="page">
-                <div class="top-bar">
-                    <h1>Loja</h1>
-                    <div class="top-bar-subtitle">Gaste seus Noxis em itens exclusivos</div>
-                </div>
-                <div class="content">
-                    <div class="shop-header">
-                        <div class="shop-balance">
-                            <span class="balance-icon">&#128176;</span>
-                            <span class="balance-value" id="shop-balance">0</span>
-                            <span class="balance-label">Noxis</span>
-                        </div>
-                    </div>
-                    <div id="shop-grid" class="shop-grid">
-                        <div class="loading"><div class="loading-spinner"></div><p>Carregando loja...</p></div>
-                    </div>
-                </div>
-            </div>
-            
             <div id="page-premium" class="page">
                 <div class="top-bar">
-                    <h1>&#128142; Loja Premium</h1>
-                    <div class="top-bar-subtitle">Itens exclusivos com pagamento real</div>
+                    <h1>&#128142; Loja</h1>
+                    <div class="top-bar-subtitle">Itens exclusivos com pagamento via Pix ou Cartão</div>
                 </div>
                 <div class="content">
                     <div class="premium-categories">
@@ -3054,53 +3031,6 @@ function getDashboardHTML(user, token) {
                 }
             }
             
-            async function loadShop() {
-                try {
-                    const res = await fetch('/api/shop?token=' + getToken());
-                    const data = await res.json();
-                    
-                    document.getElementById('shop-balance').textContent = data.balance.toLocaleString();
-                    
-                    const html = data.items.map(item => \`
-                        <div class="shop-item \${item.owned ? 'owned' : ''}">
-                            <div class="shop-item-icon">\${item.icon}</div>
-                            <div class="shop-item-name">\${item.name}</div>
-                            <div class="shop-item-desc">\${item.desc}</div>
-                            <div class="shop-item-price">\${item.price} Noxis</div>
-                            <button class="shop-buy-btn \${item.owned ? 'owned' : ''}" 
-                                onclick="buyItem('\${item.id}')" 
-                                \${!item.canBuy ? 'disabled' : ''}>
-                                \${item.owned ? '&#9989; Adquirido' : 'Comprar'}
-                            </button>
-                        </div>
-                    \`).join('');
-                    
-                    document.getElementById('shop-grid').innerHTML = html;
-                } catch (err) {
-                    document.getElementById('shop-grid').innerHTML = '<p style="color:#ef4444;text-align:center;padding:2rem;">Erro ao carregar loja</p>';
-                }
-            }
-            
-            async function buyItem(itemId) {
-                try {
-                    const res = await fetch('/api/shop/buy?token=' + getToken(), {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ itemId })
-                    });
-                    const data = await res.json();
-                    
-                    if (data.success) {
-                        alert('Compra realizada! Você adquiriu: ' + data.item);
-                        loadShop();
-                    } else {
-                        alert(data.error || 'Erro ao comprar item');
-                    }
-                } catch (err) {
-                    alert('Erro ao processar compra');
-                }
-            }
-            
             let premiumProducts = null;
             let premiumInventory = null;
             let currentPremiumCategory = 'badges';
@@ -3194,7 +3124,6 @@ function getDashboardHTML(user, token) {
                 if (pageName === 'stats') loadStats();
                 if (pageName === 'ranking') loadRanking();
                 if (pageName === 'achievements') loadAchievements();
-                if (pageName === 'shop') loadShop();
                 if (pageName === 'premium') loadPremiumProducts();
             }
         </script>
