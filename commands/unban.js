@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -31,7 +32,7 @@ module.exports = {
     }
 
     if (!/^\d{17,20}$/.test(userId)) {
-      return interaction.reply({ content: "❌ | ID inválido. Deve conter 17-20 dígitos.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | ID inválido. Deve conter 17-20 dígitos.`, ephemeral: true });
     }
 
     try {
@@ -39,14 +40,14 @@ module.exports = {
       const bannedUser = bans.get(userId);
 
       if (!bannedUser) {
-        return interaction.reply({ content: "❌ | Este usuário não está banido.", ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")} | Este usuário não está banido.`, ephemeral: true });
       }
 
       await interaction.guild.members.unban(userId, `Desbanido por: ${interaction.user.tag}`);
 
       const embed = new EmbedBuilder()
         .setColor(0x57F287)
-        .setTitle("✅ Usuário Desbanido")
+        .setTitle(`${getEmoji("success")} | Usuário Desbanido`)
         .setThumbnail(bannedUser.user.displayAvatarURL())
         .addFields(
           { name: "Usuário", value: `${bannedUser.user.tag} (${bannedUser.user.id})`, inline: true },
@@ -58,7 +59,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao desbanir:", err);
-      await interaction.reply({ content: "❌ | Erro ao desbanir. Verifique se o ID está correto.", ephemeral: true });
+      await interaction.reply({ content: `${getEmoji("error")} | Erro ao desbanir. Verifique se o ID está correto.`, ephemeral: true });
     }
   }
 };

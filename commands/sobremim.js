@@ -1,4 +1,5 @@
 const { SlashCommandBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 const PROFILES_FILE = "./data/profiles.json";
@@ -30,7 +31,7 @@ module.exports = {
     const texto = interaction.options.getString("texto");
 
     if (!texto) {
-      return interaction.reply({ content: "❌ | Forneça um texto. Uso: `d.sobremim <texto>`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Forneça um texto. Uso: \`d.sobremim <texto>\``, ephemeral: true });
     }
 
     const profiles = loadProfiles();
@@ -43,7 +44,7 @@ module.exports = {
     saveProfiles(profiles);
     
     await interaction.reply({
-      content: `<:emoji_37:1455384578196766760> | Seu "Sobre Mim" foi atualizado!\n\n**Novo texto:** ${texto}`,
+      content: `${getEmoji("success")} | Seu "Sobre Mim" foi atualizado!\n\n**Novo texto:** ${texto}`,
       ephemeral: true
     });
   }

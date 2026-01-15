@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -41,7 +42,7 @@ module.exports = {
     const opcao2 = interaction.options.getString("opcao2");
 
     if (!question || !opcao1 || !opcao2) {
-      return interaction.reply({ content: "❌ | Uso: `d.enquete <pergunta> <opcao1> <opcao2>`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Uso: \`d.enquete <pergunta> <opcao1> <opcao2>\``, ephemeral: true });
     }
 
     const options = [
@@ -61,7 +62,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)
-      .setTitle(`📊 ${question}`)
+      .setTitle(`${getEmoji("enquete")} | ${question}`)
       .setDescription(description)
       .setFooter({ text: `Enquete criada por ${interaction.user.username}` })
       .setTimestamp();

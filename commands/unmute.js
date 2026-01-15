@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -33,15 +34,15 @@ module.exports = {
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {
-      return interaction.reply({ content: "❌ | Usuário não encontrado no servidor.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Usuário não encontrado no servidor.`, ephemeral: true });
     }
 
     if (!member.isCommunicationDisabled()) {
-      return interaction.reply({ content: "❌ | Este usuário não está silenciado.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Este usuário não está silenciado.`, ephemeral: true });
     }
 
     if (!member.moderatable) {
-      return interaction.reply({ content: "❌ | Não tenho permissão para desmutar este usuário.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Não tenho permissão para desmutar este usuário.`, ephemeral: true });
     }
 
     try {
@@ -51,7 +52,7 @@ module.exports = {
         await target.send({
           embeds: [new EmbedBuilder()
             .setColor(0x57F287)
-            .setTitle("🔊 Você foi desmutado!")
+            .setTitle(`${getEmoji("unmute")} | Você foi desmutado!`)
             .setDescription(`Seu silenciamento em **${interaction.guild.name}** foi removido.`)
             .setTimestamp()
           ]
@@ -60,7 +61,7 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor(0x57F287)
-        .setTitle("🔊 Silenciamento Removido")
+        .setTitle(`${getEmoji("unmute")} | Silenciamento Removido`)
         .setThumbnail(target.displayAvatarURL())
         .addFields(
           { name: "Usuário", value: `${target.tag} (${target.id})`, inline: true },
@@ -72,7 +73,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao desmutar:", err);
-      await interaction.reply({ content: "❌ | Erro ao desmutar o usuário.", ephemeral: true });
+      await interaction.reply({ content: `${getEmoji("error")} | Erro ao desmutar o usuário.`, ephemeral: true });
     }
   }
 };

@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -15,7 +16,7 @@ module.exports = {
       const input = interaction.options.getString("emoji");
 
       if (!input) {
-        return interaction.reply({ content: "❌ | Forneça um emoji. Uso: `d.emoji :emoji:`", ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")} | Forneça um emoji. Uso: \`d.emoji :emoji:\``, ephemeral: true });
       }
 
       const customEmojiMatch = input.match(/<(a)?:(\w+):(\d+)>/);
@@ -37,13 +38,13 @@ module.exports = {
       }
 
       await interaction.reply({ 
-        content: "❌ | Use um emoji customizado do servidor (ex: :emoji:). Emojis padrão não são suportados.", 
+        content: `${getEmoji("error")} | Use um emoji customizado do servidor (ex: :emoji:). Emojis padrão não são suportados.`, 
         flags: 64 
       });
     } catch (error) {
       console.error("Erro emoji:", error);
       if (!interaction.replied) {
-        await interaction.reply({ content: "❌ | Erro ao processar o emoji.", flags: 64 });
+        await interaction.reply({ content: `${getEmoji("error")} | Erro ao processar o emoji.`, flags: 64 });
       }
     }
   }

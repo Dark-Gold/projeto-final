@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 const gifs = [
   "https://media.tenor.com/DJIVdRNMXd8AAAAC/anime-kiss.gif",
@@ -22,18 +23,18 @@ module.exports = {
     const target = interaction.options.getUser("usuario");
     
     if (!target) {
-      return interaction.reply({ content: "❌ | Mencione alguém para beijar. Uso: `d.beijar @usuario`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Mencione alguém para beijar. Uso: \`d.beijar @usuario\``, ephemeral: true });
     }
 
     const gif = gifs[Math.floor(Math.random() * gifs.length)];
 
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ | Você não pode se beijar!", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode se beijar!`, ephemeral: true });
     }
 
     const embed = new EmbedBuilder()
       .setColor(0xFF69B4)
-      .setDescription(`**${interaction.user.username}** beijou **${target.username}**! 💋`)
+      .setDescription(`${getEmoji("kiss")} | **${interaction.user.username}** beijou **${target.username}**!`)
       .setImage(gif);
 
     await interaction.reply({ embeds: [embed] });

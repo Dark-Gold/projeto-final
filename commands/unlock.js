@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -14,7 +15,7 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor(0x57F287)
-        .setTitle("🔓 Canal Destrancado")
+        .setTitle(`${getEmoji("unlock")} | Canal Destrancado`)
         .setDescription("Este canal foi destrancado por um moderador.")
         .addFields({ name: "Moderador", value: interaction.user.tag })
         .setTimestamp();
@@ -23,7 +24,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao destrancar canal:", err);
-      await interaction.reply({ content: "❌ | Erro ao destrancar o canal.", ephemeral: true });
+      await interaction.reply({ content: `${getEmoji("error")} | Erro ao destrancar o canal.`, ephemeral: true });
     }
   }
 };

@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -38,7 +39,7 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor(0x5865F2)
-        .setTitle("⏱️ Modo Lento")
+        .setTitle(`${getEmoji("slowmode")} | Modo Lento`)
         .addFields(
           { name: "Canal", value: `<#${interaction.channel.id}>`, inline: true },
           { name: "Intervalo", value: seconds === 0 ? "Desativado" : `${seconds} segundos`, inline: true },
@@ -50,7 +51,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao definir slowmode:", err);
-      await interaction.reply({ content: "❌ | Erro ao definir modo lento.", ephemeral: true });
+      await interaction.reply({ content: `${getEmoji("error")} | Erro ao definir modo lento.`, ephemeral: true });
     }
   }
 };

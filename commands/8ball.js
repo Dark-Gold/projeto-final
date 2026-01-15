@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 const responses = [
   { text: "Sim, com certeza!", type: "positive" },
@@ -37,7 +38,7 @@ module.exports = {
     const question = interaction.options.getString("pergunta");
 
     if (!question) {
-      return interaction.reply({ content: "❌ | Faça uma pergunta. Uso: `d.8ball <pergunta>`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji('error')} | Faça uma pergunta. Uso: \`d.8ball <pergunta>\``, ephemeral: true });
     }
 
     const response = responses[Math.floor(Math.random() * responses.length)];

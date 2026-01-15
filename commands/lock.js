@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -21,7 +22,7 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor(0xED4245)
-        .setTitle("🔒 Canal Trancado")
+        .setTitle(`${getEmoji("lock")} | Canal Trancado`)
         .setDescription("Este canal foi trancado por um moderador.")
         .addFields(
           { name: "Moderador", value: interaction.user.tag, inline: true },
@@ -33,7 +34,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao trancar canal:", err);
-      await interaction.reply({ content: "❌ | Erro ao trancar o canal.", ephemeral: true });
+      await interaction.reply({ content: `${getEmoji("error")} | Erro ao trancar o canal.`, ephemeral: true });
     }
   }
 };

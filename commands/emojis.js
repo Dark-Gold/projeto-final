@@ -1,5 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require("discord.js");
-const { getAllEmojis } = require("../utils/emojis");
+const { getAllEmojis, getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -13,7 +13,7 @@ module.exports = {
     
     if (emojiList.length === 0) {
       return interaction.reply({
-        content: "❌ | Nenhum emoji carregado. Reinicie o bot para carregar os emojis.",
+        content: `${getEmoji("error")} | Nenhum emoji carregado. Reinicie o bot para carregar os emojis.`,
         ephemeral: true
       });
     }
@@ -33,7 +33,7 @@ module.exports = {
     if (currentChunk) chunks.push(currentChunk);
     
     const embed = new EmbedBuilder()
-      .setTitle("🎨 Emojis Carregados")
+      .setTitle(`${getEmoji("sparkle")} | Emojis Carregados`)
       .setColor(0x00CED1)
       .setDescription(chunks[0] || "Nenhum emoji")
       .setFooter({ text: `Total: ${emojiList.length} emojis` });

@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 const gifs = [
   "https://media.tenor.com/OXCV_qL-V60AAAAC/mochi-peachcat-mochi.gif",
@@ -22,16 +23,16 @@ module.exports = {
     const target = interaction.options.getUser("usuario");
     
     if (!target) {
-      return interaction.reply({ content: "❌ | Mencione alguém para abraçar. Uso: `d.abraco @usuario`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji('error')} | Mencione alguém para abraçar. Uso: \`d.abraco @usuario\``, ephemeral: true });
     }
 
     const gif = gifs[Math.floor(Math.random() * gifs.length)];
 
     let description;
     if (target.id === interaction.user.id) {
-      description = `**${interaction.user.username}** deu um abraço em si mesmo... 🥺`;
+      description = `${getEmoji('hug')} | **${interaction.user.username}** deu um abraço em si mesmo...`;
     } else {
-      description = `**${interaction.user.username}** deu um abraço em **${target.username}**! 🤗`;
+      description = `${getEmoji('hug')} | **${interaction.user.username}** deu um abraço em **${target.username}**!`;
     }
 
     const embed = new EmbedBuilder()

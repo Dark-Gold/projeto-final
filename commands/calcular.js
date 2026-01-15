@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 function safeEval(expression) {
   const sanitized = expression.replace(/[^0-9+\-*/().%\s^]/g, "");
@@ -35,14 +36,14 @@ module.exports = {
     const expression = interaction.options.getString("expressao");
 
     if (!expression) {
-      return interaction.reply({ content: "❌ | Informe a expressão. Uso: `d.calcular <expressao>`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Informe a expressão. Uso: \`d.calcular <expressao>\``, ephemeral: true });
     }
 
     const result = safeEval(expression);
 
     if (result === null) {
       return interaction.reply({ 
-        content: "❌ | Expressão inválida. Use apenas números e operadores (+, -, *, /, ^, %, parenteses).", 
+        content: `${getEmoji("error")} | Expressão inválida. Use apenas números e operadores (+, -, *, /, ^, %, parenteses).`, 
         ephemeral: true 
       });
     }
@@ -51,7 +52,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)
-      .setTitle("🔢 Calculadora")
+      .setTitle(`${getEmoji("thinking")} | Calculadora`)
       .addFields(
         { name: "Expressão", value: `\`${expression}\``, inline: true },
         { name: "Resultado", value: `\`${formattedResult}\``, inline: true }

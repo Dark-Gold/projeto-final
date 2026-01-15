@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -22,7 +23,6 @@ module.exports = {
 
     const rawArgs = interaction._rawArgs || [];
     
-    // Sem argumentos = mostra ajuda
     if (rawArgs.length === 0 && !target) {
       const helpEmbed = new EmbedBuilder()
         .setColor(0xFFA500)
@@ -39,31 +39,30 @@ module.exports = {
       return interaction.reply({ embeds: [helpEmbed] });
     }
     
-    // Passou argumentos mas usuário inválido
     if (!target && rawArgs.length > 0) {
-      return interaction.reply({ content: "❌ | **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.kick @usuario`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | **Usuário inválido.** Mencione um usuário válido.`, ephemeral: true });
     }
 
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {
-      return interaction.reply({ content: "❌ | Usuário não encontrado no servidor.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Usuário não encontrado no servidor.`, ephemeral: true });
     }
 
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ | Você não pode se expulsar.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode se expulsar.`, ephemeral: true });
     }
 
     if (target.id === interaction.client.user.id) {
-      return interaction.reply({ content: "❌ | Eu não posso me expulsar.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Eu não posso me expulsar.`, ephemeral: true });
     }
 
     if (!member.kickable) {
-      return interaction.reply({ content: "❌ | Não tenho permissão para expulsar este usuário.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Não tenho permissão para expulsar este usuário.`, ephemeral: true });
     }
 
     if (member.roles.highest.position >= interaction.member.roles.highest.position) {
-      return interaction.reply({ content: "❌ | Você não pode expulsar alguém com cargo igual ou superior ao seu.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode expulsar alguém com cargo igual ou superior ao seu.`, ephemeral: true });
     }
 
     try {
@@ -71,7 +70,7 @@ module.exports = {
         await target.send({
           embeds: [new EmbedBuilder()
             .setColor(0xFFA500)
-            .setTitle("👢 Você foi expulso!")
+            .setTitle(`${getEmoji("kick")} | Você foi expulso!`)
             .setDescription(`Você foi expulso de **${interaction.guild.name}**`)
             .addFields({ name: "Motivo", value: reason })
             .setTimestamp()
@@ -83,7 +82,7 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor(0xFFA500)
-        .setTitle("👢 Usuário Expulso")
+        .setTitle(`${getEmoji("kick")} | Usuário Expulso`)
         .setThumbnail(target.displayAvatarURL())
         .addFields(
           { name: "Usuário", value: `${target.tag} (${target.id})`, inline: true },
@@ -96,7 +95,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao expulsar:", err);
-      await interaction.reply({ content: "❌ | Erro ao expulsar o usuário.", ephemeral: true });
+      await interaction.reply({ content: `${getEmoji("error")} | Erro ao expulsar o usuário.`, ephemeral: true });
     }
   }
 };

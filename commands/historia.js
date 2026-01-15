@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 const { generateStory, getGenres, GENRES } = require("../utils/storyGenerator");
 
 module.exports = {
@@ -39,7 +40,7 @@ module.exports = {
     const tamanho = interaction.options.getString("tamanho") || "curta";
 
     if (!tema) {
-      return interaction.reply({ content: "❌ | Informe um tema. Uso: `d.historia <tema>`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Informe um tema. Uso: \`d.historia <tema>\``, ephemeral: true });
     }
 
     await interaction.deferReply();
@@ -48,7 +49,7 @@ module.exports = {
 
     if (!result.success) {
       return interaction.editReply({
-        content: `❌ | ${result.error}`,
+        content: `${getEmoji("error")} | ${result.error}`,
         ephemeral: true
       });
     }

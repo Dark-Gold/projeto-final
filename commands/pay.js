@@ -1,5 +1,6 @@
-const { SlashCommandBuilder } = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 const { getUser, addMoney, removeMoney } = require("../economy");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 const CONFIG_FILE = "./config.json";
@@ -42,10 +43,8 @@ module.exports = {
     const target = interaction.options.getUser("user");
     const amount = Number(interaction.options.getInteger("quantia"));
 
-    const { EmbedBuilder } = require("discord.js");
     const rawArgs = interaction._rawArgs || [];
     
-    // Se não passou nenhum argumento, mostra ajuda
     if (rawArgs.length === 0 && !target && !amount) {
       const helpEmbed = new EmbedBuilder()
         .setColor(0x57F287)
@@ -53,47 +52,39 @@ module.exports = {
         .setDescription("Transfira Noxis para outro usuário.")
         .addFields(
           { name: "📝 Como usar", value: "`d.pay @usuario <quantia>`" },
-          { name: "📋 Exemplos", value: "`d.pay @usuario 500`\n`d.pay @usuario 1000`" },
-          { name: "💡 Sinônimos", value: "`d.pagar`, `d.enviar`", inline: true },
-          { name: "📁 Categoria", value: "Economia", inline: true }
+          { name: "📋 Exemplos", value: "`d.pay @usuario 500`" },
+          { name: "💡 Sinônimos", value: "`d.pagar`, `d.enviar`", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
       return interaction.reply({ embeds: [helpEmbed] });
     }
     
-    // Se passou argumentos mas usuário é inválido
     if (!target && rawArgs.length > 0) {
-      return interaction.reply({ content: "❌ | **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.pay @usuario 500`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | **Usuário inválido.** Mencione um usuário válido.`, ephemeral: true });
     }
     
-    // Se passou argumentos mas quantia é inválida
     if (!amount || isNaN(amount)) {
-      return interaction.reply({ content: "❌ | **Quantia inválida.** Informe um número válido.\nExemplo: `d.pay @usuario 500`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | **Quantia inválida.** Informe um número válido.`, ephemeral: true });
     }
 
     if (amount <= 0) {
-      return interaction.reply({ content: "❌ | Você não pode enviar valores menores ou iguais a 0.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode enviar valores menores ou iguais a 0.`, ephemeral: true });
     }
 
     if (target.id === senderId) {
-      return interaction.reply({ content: "❌ | Você não pode enviar dinheiro para si mesmo.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode enviar dinheiro para si mesmo.`, ephemeral: true });
     }
 
     const sender = getUser(senderId);
-    const receiver = getUser(target.id);
 
-    // Verifica saldo
     if (sender.money < amount) {
-      return interaction.reply({ content: "❌ | Você **não tem dinheiro suficiente** para fazer essa transferência.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você **não tem dinheiro suficiente** para fazer essa transferência.`, ephemeral: true });
     }
 
-    // Realiza a transferência
     removeMoney(senderId, amount);
     addMoney(target.id, amount);
 
-    return interaction.reply(
-      `<:emoji_90:1460437482796613715> | Pagamento enviado! Você enviou **${amount} Noxis** para **${target.username}**.`
-    );
+    return interaction.reply(`${getEmoji("pay")} | Pagamento enviado! Você enviou **${amount} Noxis** para **${target.username}**.`);
   }
 };

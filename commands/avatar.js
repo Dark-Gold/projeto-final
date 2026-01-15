@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -15,7 +16,7 @@ module.exports = {
     
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)
-      .setTitle(`Avatar de ${target.username}`)
+      .setTitle(`${getEmoji('profile')} | Avatar de ${target.username}`)
       .setImage(target.displayAvatarURL({ size: 1024, dynamic: true }))
       .setFooter({ text: `Pedido por ${interaction.user.username}` });
 

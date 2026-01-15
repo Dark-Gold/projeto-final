@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 const ECONOMY_FILE = "./economy.json";
@@ -33,11 +34,11 @@ module.exports = {
     const bet = interaction.options.getInteger("aposta");
     
     if (!bet) {
-      return interaction.reply({ content: "❌ | Informe o valor da aposta. Uso: `d.loteria <valor>`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Informe o valor da aposta. Uso: \`d.loteria <valor>\``, ephemeral: true });
     }
 
     if (bet < 100) {
-      return interaction.reply({ content: "❌ | A aposta mínima é 100₦.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | A aposta mínima é 100₦.`, ephemeral: true });
     }
 
     const eco = loadEconomy();
@@ -47,7 +48,7 @@ module.exports = {
     
     if (eco[userId].money < bet) {
       return interaction.reply({ 
-        content: `❌ | Você não tem Noxis suficiente. Saldo: **${eco[userId].money}₦**`, 
+        content: `${getEmoji("error")} | Você não tem Noxis suficiente. Saldo: **${eco[userId].money}₦**`, 
         ephemeral: true 
       });
     }
@@ -63,17 +64,17 @@ module.exports = {
     if (numbers[0] === numbers[1] && numbers[1] === numbers[2]) {
       if (numbers[0] === 7) {
         multiplier = 10;
-        result = "🎉 JACKPOT! Três 7s!";
+        result = `${getEmoji("success")} | JACKPOT! Três 7s!`;
       } else {
         multiplier = 5;
-        result = "🎊 Incrível! Três números iguais!";
+        result = `${getEmoji("success")} | Incrível! Três números iguais!`;
       }
     } else if (numbers[0] === numbers[1] || numbers[1] === numbers[2] || numbers[0] === numbers[2]) {
       multiplier = 2;
-      result = "✨ Dois números iguais!";
+      result = `${getEmoji("noxis")} | Dois números iguais!`;
     } else {
       multiplier = 0;
-      result = "😔 Nenhuma combinação...";
+      result = `${getEmoji("error")} | Nenhuma combinação...`;
     }
 
     const winnings = bet * multiplier;
@@ -86,7 +87,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(color)
-      .setTitle("🎰 Loteria")
+      .setTitle(`${getEmoji("loteria")} | Loteria`)
       .setDescription(`**${slotDisplay}**`)
       .addFields(
         { name: "Resultado", value: result },

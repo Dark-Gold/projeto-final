@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 const reminders = new Map();
 
@@ -33,21 +34,21 @@ module.exports = {
     const message = interaction.options.getString("mensagem");
 
     if (!timeStr || !message) {
-      return interaction.reply({ content: "❌ | Uso: `d.lembrete <tempo> <mensagem>`\nExemplo: `d.lembrete 10m Tomar água`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Uso: \`d.lembrete <tempo> <mensagem>\``, ephemeral: true });
     }
     
     const ms = parseTime(timeStr);
     
     if (!ms) {
       return interaction.reply({ 
-        content: "❌ | Formato de tempo inválido. Use: `10s`, `5m`, `1h`, `2d`", 
+        content: `${getEmoji("error")} | Formato de tempo inválido. Use: \`10s\`, \`5m\`, \`1h\`, \`2d\``, 
         ephemeral: true 
       });
     }
 
     if (ms > 7 * 24 * 60 * 60 * 1000) {
       return interaction.reply({ 
-        content: "❌ | O tempo máximo é 7 dias.", 
+        content: `${getEmoji("error")} | O tempo máximo é 7 dias.`, 
         ephemeral: true 
       });
     }
@@ -59,7 +60,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(0x57F287)
-      .setTitle("⏰ Lembrete Definido!")
+      .setTitle(`${getEmoji("success")} | Lembrete Definido!`)
       .setDescription(`Vou te lembrar em **${timeStr}**`)
       .addFields(
         { name: "📝 Mensagem", value: message },
@@ -72,7 +73,7 @@ module.exports = {
     setTimeout(async () => {
       const reminderEmbed = new EmbedBuilder()
         .setColor(0xFEE75C)
-        .setTitle("⏰ Lembrete!")
+        .setTitle(`${getEmoji("cooldown")} | Lembrete!`)
         .setDescription(message)
         .setFooter({ text: "Lembrete que você pediu" })
         .setTimestamp();

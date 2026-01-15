@@ -1,4 +1,5 @@
-const { SlashCommandBuilder, PermissionFlagsBits } = require("discord.js");
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -20,11 +21,9 @@ module.exports = {
 
   async execute(interaction) {
     const userId = interaction.options.getString("id");
-    const reason =
-      interaction.options.getString("motivo") || "Hackban aplicado";
+    const reason = interaction.options.getString("motivo") || "Hackban aplicado";
 
     if (!userId) {
-      const { EmbedBuilder } = require("discord.js");
       const helpEmbed = new EmbedBuilder()
         .setColor(0xED4245)
         .setAuthor({ name: "Comando: hackban", iconURL: interaction.client.user.displayAvatarURL() })
@@ -43,7 +42,7 @@ module.exports = {
 
     if (!/^\d{17,20}$/.test(userId)) {
       return interaction.reply({
-        content: "❌ | ID inválido.",
+        content: `${getEmoji("error")} | ID inválido.`,
         ephemeral: true
       });
     }
@@ -52,13 +51,13 @@ module.exports = {
       await interaction.guild.members.ban(userId, { reason });
 
       await interaction.reply({
-        content: `🔨 | **Hackban aplicado com sucesso**\n🆔 ID: \`${userId}\`\n📄 Motivo: ${reason}`
+        content: `${getEmoji("ban")} | **Hackban aplicado com sucesso**\n🆔 ID: \`${userId}\`\n📄 Motivo: ${reason}`
       });
 
     } catch (err) {
       console.error(err);
       interaction.reply({
-        content: "❌ | Não foi possível aplicar o hackban.",
+        content: `${getEmoji("error")} | Não foi possível aplicar o hackban.`,
         ephemeral: true
       });
     }

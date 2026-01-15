@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 const WARNS_FILE = "./warns.json";
@@ -38,7 +39,6 @@ module.exports = {
 
     const rawArgs = interaction._rawArgs || [];
     
-    // Sem argumentos = mostra ajuda
     if (rawArgs.length === 0 && !target && !reason) {
       const helpEmbed = new EmbedBuilder()
         .setColor(0xFEE75C)
@@ -47,41 +47,37 @@ module.exports = {
         .addFields(
           { name: "📝 Como usar", value: "`d.warn @usuario <motivo>`" },
           { name: "📋 Exemplos", value: "`d.warn @usuario Linguagem inadequada`" },
-          { name: "💡 Dica", value: "Use `d.warns @usuario` para ver os avisos", inline: true },
-          { name: "🔒 Permissão", value: "Moderar Membros", inline: true },
-          { name: "📁 Categoria", value: "Moderação", inline: true }
+          { name: "💡 Dica", value: "Use `d.warns @usuario` para ver os avisos", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
       return interaction.reply({ embeds: [helpEmbed] });
     }
     
-    // Passou argumentos mas usuário inválido
     if (!target && rawArgs.length > 0) {
-      return interaction.reply({ content: "❌ | **Usuário inválido.** Mencione um usuário válido.\nExemplo: `d.warn @usuario Motivo`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | **Usuário inválido.** Mencione um usuário válido.`, ephemeral: true });
     }
     
-    // Passou usuário mas sem motivo
     if (target && !reason) {
-      return interaction.reply({ content: "❌ | **Motivo obrigatório.** Informe o motivo do aviso.\nExemplo: `d.warn @usuario Motivo aqui`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | **Motivo obrigatório.** Informe o motivo do aviso.`, ephemeral: true });
     }
 
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {
-      return interaction.reply({ content: "❌ | Usuário não encontrado no servidor.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Usuário não encontrado no servidor.`, ephemeral: true });
     }
 
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ | Você não pode se avisar.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode se avisar.`, ephemeral: true });
     }
 
     if (target.bot) {
-      return interaction.reply({ content: "❌ | Você não pode avisar um bot.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode avisar um bot.`, ephemeral: true });
     }
 
     if (member.roles.highest.position >= interaction.member.roles.highest.position) {
-      return interaction.reply({ content: "❌ | Você não pode avisar alguém com cargo igual ou superior ao seu.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode avisar alguém com cargo igual ou superior ao seu.`, ephemeral: true });
     }
 
     const warns = loadWarns();
@@ -108,7 +104,7 @@ module.exports = {
       await target.send({
         embeds: [new EmbedBuilder()
           .setColor(0xFEE75C)
-          .setTitle("⚠️ Você recebeu um aviso!")
+          .setTitle(`${getEmoji("warn")} | Você recebeu um aviso!`)
           .setDescription(`Você recebeu um aviso em **${interaction.guild.name}**`)
           .addFields(
             { name: "Motivo", value: reason },
@@ -121,7 +117,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(0xFEE75C)
-      .setTitle("<:emoji_80:1460441919216947251> Usuário Avisado")
+      .setTitle(`${getEmoji("warn")} | Usuário Avisado`)
       .setThumbnail(target.displayAvatarURL())
       .addFields(
         { name: "Usuário", value: `${target.tag} (${target.id})`, inline: true },

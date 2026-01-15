@@ -51,19 +51,19 @@ module.exports = {
       const target = interaction.options.getUser("usuario");
 
       if (target.id === interaction.user.id) {
-        return interaction.reply({ content: "❌ | Você não pode casar consigo mesmo!", ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")}} | Você não pode casar consigo mesmo!`, ephemeral: true });
       }
 
       if (target.bot) {
-        return interaction.reply({ content: "❌ | Você não pode casar com bots!", ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")}} | Você não pode casar com bots!`, ephemeral: true });
       }
 
       if (isMarried(interaction.user.id)) {
-        return interaction.reply({ content: "❌ | Você já está casado(a)! Divorcie-se primeiro.", ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")}} | Você já está casado(a)! Divorcie-se primeiro.`, ephemeral: true });
       }
 
       if (isMarried(target.id)) {
-        return interaction.reply({ content: "❌ | Essa pessoa já está casada!", ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")}} | Essa pessoa já está casada!`, ephemeral: true });
       }
 
       const row = new ActionRowBuilder().addComponents(
@@ -89,7 +89,7 @@ module.exports = {
       const marriage = isMarried(interaction.user.id);
 
       if (!marriage) {
-        return interaction.reply({ content: "❌ | Você não está casado(a)!", ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")}} | Você não está casado(a)!`, ephemeral: true });
       }
 
       const marriages = loadMarriages();

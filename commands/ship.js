@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -20,7 +21,7 @@ module.exports = {
     const user2 = interaction.options.getUser("pessoa2");
 
     if (!user1 || !user2) {
-      return interaction.reply({ content: "❌ | Mencione duas pessoas. Uso: `d.ship @pessoa1 @pessoa2`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Mencione duas pessoas. Uso: \`d.ship @pessoa1 @pessoa2\``, ephemeral: true });
     }
 
     const seed = (parseInt(user1.id) + parseInt(user2.id)) % 101;
@@ -49,7 +50,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(color)
-      .setTitle(`${emoji} Ship: ${shipName}`)
+      .setTitle(`${getEmoji("ship")} | Ship: ${shipName}`)
       .setDescription(`**${user1.username}** + **${user2.username}**`)
       .addFields(
         { name: "Compatibilidade", value: `${bar} **${compatibility}%**` },

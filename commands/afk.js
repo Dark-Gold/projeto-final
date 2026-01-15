@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 const fs = require("fs");
+const { getEmoji } = require("../utils/emojis");
 
 const AFK_FILE = "./afk.json";
 
@@ -36,7 +37,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)
-      .setDescription(`💤 **${interaction.user.username}** está agora AFK: ${motivo}`)
+      .setDescription(`${getEmoji('afk')} | **${interaction.user.username}** está agora AFK: ${motivo}`)
       .setTimestamp();
 
     await interaction.reply({ embeds: [embed] });

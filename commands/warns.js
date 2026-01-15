@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 const WARNS_FILE = "./warns.json";
@@ -64,7 +65,7 @@ module.exports = {
 
     if (action === "limpar") {
       if (userWarns.length === 0) {
-        return interaction.reply({ content: "❌ | Este usuário não tem avisos.", ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")} | Este usuário não tem avisos.`, ephemeral: true });
       }
 
       warns[guildId][userId] = [];
@@ -72,7 +73,7 @@ module.exports = {
 
       const embed = new EmbedBuilder()
         .setColor(0x57F287)
-        .setTitle("🗑️ Avisos Limpos")
+        .setTitle(`${getEmoji("success")} | Avisos Limpos`)
         .setDescription(`Todos os avisos de **${target.tag}** foram removidos.`)
         .addFields({ name: "Moderador", value: interaction.user.tag })
         .setTimestamp();
@@ -81,7 +82,7 @@ module.exports = {
     }
 
     if (userWarns.length === 0) {
-      return interaction.reply({ content: `✅ **${target.tag}** não tem nenhum aviso.`, ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("success")} | **${target.tag}** não tem nenhum aviso.`, ephemeral: true });
     }
 
     const warnList = userWarns.slice(-10).map((w, i) => {
@@ -91,7 +92,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(0xFEE75C)
-      .setTitle(`⚠️ Avisos de ${target.tag}`)
+      .setTitle(`${getEmoji("warn")} | Avisos de ${target.tag}`)
       .setThumbnail(target.displayAvatarURL())
       .setDescription(warnList)
       .setFooter({ text: `Total: ${userWarns.length} aviso(s)` })

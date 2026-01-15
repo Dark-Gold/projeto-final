@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 const ECONOMY_FILE = "./economy.json";
@@ -49,19 +50,19 @@ module.exports = {
     const gift = gifts.find(g => g.name === giftName);
 
     if (!target) {
-      return interaction.reply({ content: "❌ | Mencione alguém para dar o presente. Uso: `d.presente @usuario <tipo>`", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Mencione alguém para dar o presente. Uso: \`d.presente @usuario <tipo>\``, ephemeral: true });
     }
 
     if (!gift) {
-      return interaction.reply({ content: "❌ | Tipo de presente inválido.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Tipo de presente inválido.`, ephemeral: true });
     }
 
     if (target.id === interaction.user.id) {
-      return interaction.reply({ content: "❌ | Você não pode dar presentes para si mesmo!", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode dar presentes para si mesmo!`, ephemeral: true });
     }
 
     if (target.bot) {
-      return interaction.reply({ content: "❌ | Você não pode dar presentes para bots!", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode dar presentes para bots!`, ephemeral: true });
     }
 
     const eco = loadEconomy();
@@ -71,7 +72,7 @@ module.exports = {
     
     if (eco[userId].money < gift.price) {
       return interaction.reply({ 
-        content: `❌ | Você não tem Noxis suficiente. Precisa de **${gift.price}₦**, tem **${eco[userId].money}₦**`, 
+        content: `${getEmoji("error")} | Você não tem Noxis suficiente. Precisa de **${gift.price}₦**, tem **${eco[userId].money}₦**`, 
         ephemeral: true 
       });
     }
@@ -81,7 +82,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(0xFF69B4)
-      .setTitle(`${gift.emoji} Presente Enviado!`)
+      .setTitle(`${getEmoji("presente")} | Presente Enviado!`)
       .setDescription(`**${interaction.user.username}** enviou um(a) **${gift.name}** ${gift.emoji} para **${target.username}**!`)
       .addFields(
         { name: "Valor", value: `${gift.price}₦`, inline: true },
