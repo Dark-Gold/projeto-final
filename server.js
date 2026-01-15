@@ -410,9 +410,9 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     if (typeof toxicityDetector === 'boolean') config[guildId].toxicityDetector = toxicityDetector;
     if (typeof contentFilter === 'boolean') config[guildId].contentFilter = contentFilter;
     
-    // Diversão com IA
-    const { rpgAtivo } = req.body;
-    if (typeof rpgAtivo === 'boolean') config[guildId].rpgAtivo = rpgAtivo;
+    // Logs da Moderação com IA
+    const { aiLogChannel } = req.body;
+    if (typeof aiLogChannel === 'string') config[guildId].aiLogChannel = aiLogChannel;
     
     // Punições automáticas
     if (typeof modAction === 'string') config[guildId].modAction = modAction;
@@ -2243,22 +2243,12 @@ function getDashboardHTML(user, token) {
                                             <span class="toggle-slider"></span>
                                         </label>
                                     </div>
-                                </div>
-                                
-                                <div class="config-card">
-                                    <div class="config-card-title">
-                                        <span class="config-card-icon">&#127918;</span>
-                                        Diversão com IA
-                                    </div>
                                     <div class="config-row">
                                         <div>
-                                            <div class="config-label">Sistema de RPG</div>
-                                            <div class="config-hint">Aventuras interativas narradas por IA</div>
+                                            <div class="config-label">Canal de Logs IA</div>
+                                            <div class="config-hint">Canal para logs de moderação IA</div>
                                         </div>
-                                        <label class="toggle">
-                                            <input type="checkbox" id="rpg-\${server.id}" \${cfg.rpgAtivo !== false ? 'checked' : ''}>
-                                            <span class="toggle-slider"></span>
-                                        </label>
+                                        \${createChannelSelect('ailogchannel-' + server.id, cfg.aiLogChannel, channels)}
                                     </div>
                                 </div>
                                 
@@ -2714,7 +2704,7 @@ function getDashboardHTML(user, token) {
                     modLogChannel: document.getElementById('modlog-' + guildId).value || '',
                     toxicityDetector: document.getElementById('toxicity-' + guildId).checked,
                     contentFilter: document.getElementById('contentfilter-' + guildId).checked,
-                    rpgAtivo: document.getElementById('rpg-' + guildId).checked,
+                    aiLogChannel: document.getElementById('ailogchannel-' + guildId).value || '',
                     modAction: document.getElementById('modaction-' + guildId).value || 'warn',
                     warnLimit: parseInt(document.getElementById('warnlimit-' + guildId).value) || 3,
                     muteTime: parseInt(document.getElementById('mutetime-' + guildId).value) || 10,

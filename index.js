@@ -100,6 +100,18 @@ async function sendModLog(guild, guildConfig, message) {
   }
 }
 
+async function sendAILog(guild, guildConfig, embed) {
+  const logChannelId = guildConfig.aiLogChannel;
+  if (!logChannelId) return;
+  
+  const logChannel = guild.channels.cache.get(logChannelId);
+  if (logChannel) {
+    try {
+      await logChannel.send({ embeds: [embed] });
+    } catch (e) {}
+  }
+}
+
 client.on("messageCreate", async (message) => {
   if (message.author.bot || !message.guild) return;
   
@@ -213,11 +225,23 @@ client.on("messageCreate", async (message) => {
           );
           setTimeout(() => warn.delete().catch(() => {}), 5000);
           
-          await sendModLog(message.guild, guildConfig,
-            `🧠 **Toxicidade IA** | ${message.author.tag} (Score: ${result.score}%)\n` +
-            `📁 Categorias: ${result.categories.join(", ") || "N/A"}\n` +
-            `💬 Canal: <#${message.channel.id}>`
-          );
+          const { EmbedBuilder } = require("discord.js");
+          const embed = new EmbedBuilder()
+            .setColor(result.score >= 80 ? 0xFF0000 : 0xFFA500)
+            .setTitle("🧠 Toxicidade Detectada")
+            .setThumbnail(message.author.displayAvatarURL({ dynamic: true }))
+            .addFields(
+              { name: "Usuário", value: message.author.tag, inline: true },
+              { name: "Score", value: `${result.score}%`, inline: true },
+              { name: "Severidade", value: severity, inline: true },
+              { name: "Canal", value: `<#${message.channel.id}>`, inline: true },
+              { name: "Categorias", value: result.categories.join(", ") || "N/A" },
+              { name: "Mensagem", value: message.content.substring(0, 1024) || "*Vazia*" }
+            )
+            .setFooter({ text: `ID: ${message.author.id}` })
+            .setTimestamp();
+          
+          await sendAILog(message.guild, guildConfig, embed);
           return;
         }
       } catch (e) {
@@ -245,12 +269,22 @@ client.on("messageCreate", async (message) => {
             .filter(([_, v]) => v)
             .map(([k, _]) => k);
           
-          await sendModLog(message.guild, guildConfig,
-            `🔞 **Filtro de Conteúdo IA** | ${message.author.tag}\n` +
-            `📁 Categorias: ${flaggedCategories.join(", ")}\n` +
-            `⚠️ Severidade: ${result.severity}\n` +
-            `💬 Canal: <#${message.channel.id}>`
-          );
+          const { EmbedBuilder } = require("discord.js");
+          const embed = new EmbedBuilder()
+            .setColor(result.severity === "alta" ? 0xFF0000 : 0xFFA500)
+            .setTitle("🔞 Conteúdo Inapropriado")
+            .setThumbnail(message.author.displayAvatarURL({ dynamic: true }))
+            .addFields(
+              { name: "Usuário", value: message.author.tag, inline: true },
+              { name: "Severidade", value: result.severity, inline: true },
+              { name: "Canal", value: `<#${message.channel.id}>`, inline: true },
+              { name: "Categorias", value: flaggedCategories.join(", ") || "N/A" },
+              { name: "Mensagem", value: message.content.substring(0, 1024) || "*Vazia*" }
+            )
+            .setFooter({ text: `ID: ${message.author.id}` })
+            .setTimestamp();
+          
+          await sendAILog(message.guild, guildConfig, embed);
           return;
         }
       } catch (e) {
