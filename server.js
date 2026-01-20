@@ -793,6 +793,61 @@ app.get("/api/guilds/:guildId/vip/token-status", authMiddleware, async (req, res
   }
 });
 
+// ================= API: VIP - SALVAR CHAVE PIX =================
+app.put("/api/guilds/:guildId/vip/pixkey", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const { pix_key } = req.body;
+    
+    if (!pix_key) {
+      return res.status(400).json({ error: "Chave Pix obrigatória" });
+    }
+    
+    const existing = await vipPool.query(
+      "SELECT id FROM server_vip_config WHERE guild_id = $1 LIMIT 1",
+      [req.params.guildId]
+    );
+    
+    if (existing.rows.length > 0) {
+      await vipPool.query(
+        "UPDATE server_vip_config SET pix_key = $1 WHERE guild_id = $2",
+        [pix_key, req.params.guildId]
+      );
+    } else {
+      await vipPool.query(
+        "INSERT INTO server_vip_config (guild_id, plan_name, pix_key) VALUES ($1, '__config__', $2)",
+        [req.params.guildId, pix_key]
+      );
+    }
+    
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Erro ao salvar chave Pix:", err);
+    res.status(500).json({ error: "Erro ao salvar chave Pix" });
+  }
+});
+
+// ================= API: VIP - VERIFICAR CHAVE PIX =================
+app.get("/api/guilds/:guildId/vip/pixkey-status", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const result = await vipPool.query(
+      "SELECT pix_key FROM server_vip_config WHERE guild_id = $1 AND pix_key IS NOT NULL LIMIT 1",
+      [req.params.guildId]
+    );
+    if (result.rows.length > 0 && result.rows[0].pix_key) {
+      const key = result.rows[0].pix_key;
+      res.json({ hasPixKey: true, pixKeyPreview: key.substring(0, 10) });
+    } else {
+      res.json({ hasPixKey: false });
+    }
+  } catch (err) {
+    res.json({ hasPixKey: false });
+  }
+});
+
 // ================= API: PEGAR DAILY =================
 const ECONOMY_FILE = "./economy.json";
 
@@ -2345,6 +2400,7 @@ function getDashboardHTML(user, token) {
                 
                 loadVipPlans(server.id);
                 checkMpTokenStatus(server.id);
+                checkPixKeyStatus(server.id);
             }
             
             async function checkMpTokenStatus(guildId) {
@@ -2951,8 +3007,20 @@ function getDashboardHTML(user, token) {
                                     </div>
                                     <div class="config-row">
                                         <div>
-                                            <div class="config-label">Token Mercado Pago</div>
-                                            <div class="config-hint">Access Token para receber pagamentos</div>
+                                            <div class="config-label">Chave Pix (Manual)</div>
+                                            <div class="config-hint">CPF, email, telefone ou chave aleatória - você confirma pagamentos manualmente</div>
+                                        </div>
+                                        <div style="display: flex; gap: 8px; align-items: center;">
+                                            <input type="text" class="input-field wide" id="pixkey-\${server.id}" placeholder="email@exemplo.com ou CPF" style="width: 200px;">
+                                            <button class="save-btn" style="padding: 8px 12px; font-size: 12px;" onclick="savePixKey('\${server.id}')">Salvar</button>
+                                            <span id="pixkey-status-\${server.id}" style="font-size: 12px;"></span>
+                                        </div>
+                                    </div>
+                                    <div style="text-align: center; color: #888; font-size: 12px; margin: 8px 0;">— ou —</div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Token Mercado Pago (Automático)</div>
+                                            <div class="config-hint">Access Token para pagamentos automáticos com QR code</div>
                                         </div>
                                         <div style="display: flex; gap: 8px; align-items: center;">
                                             <input type="password" class="input-field wide" id="mptoken-\${server.id}" placeholder="APP_USR-..." style="width: 200px;">
@@ -3101,6 +3169,50 @@ function getDashboardHTML(user, token) {
                     status.textContent = 'Erro';
                 }
                 setTimeout(() => { status.textContent = ''; }, 3000);
+            }
+            
+            async function savePixKey(guildId) {
+                const input = document.getElementById('pixkey-' + guildId);
+                const status = document.getElementById('pixkey-status-' + guildId);
+                const pixKey = input.value.trim();
+                
+                if (!pixKey) {
+                    status.style.color = '#ef4444';
+                    status.textContent = 'Digite a chave';
+                    return;
+                }
+                
+                try {
+                    const res = await fetch('/api/guilds/' + guildId + '/vip/pixkey?token=' + getToken(), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ pix_key: pixKey })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        status.style.color = '#10b981';
+                        status.textContent = 'Salvo!';
+                        input.placeholder = pixKey.substring(0, 10) + '... (configurado)';
+                        input.value = '';
+                    } else {
+                        throw new Error(data.error);
+                    }
+                } catch (err) {
+                    status.style.color = '#ef4444';
+                    status.textContent = 'Erro';
+                }
+                setTimeout(() => { status.textContent = ''; }, 3000);
+            }
+            
+            async function checkPixKeyStatus(guildId) {
+                try {
+                    const res = await fetch('/api/guilds/' + guildId + '/vip/pixkey-status?token=' + getToken());
+                    const data = await res.json();
+                    if (data.hasPixKey && data.pixKeyPreview) {
+                        const input = document.getElementById('pixkey-' + guildId);
+                        if (input) input.placeholder = data.pixKeyPreview + '... (configurado)';
+                    }
+                } catch (err) {}
             }
             
             async function loadVipPlans(guildId) {

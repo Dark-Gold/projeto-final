@@ -11,8 +11,16 @@ async function getMpClient(guildId) {
     [guildId]
   );
   const token = result.rows[0]?.mp_access_token || process.env.MERCADOPAGO_ACCESS_TOKEN;
-  if (!token) throw new Error("Token Mercado Pago não configurado");
+  if (!token) return null;
   return new MercadoPagoConfig({ accessToken: token });
+}
+
+async function getPixKey(guildId) {
+  const result = await pool.query(
+    "SELECT pix_key FROM server_vip_config WHERE guild_id = $1 AND pix_key IS NOT NULL LIMIT 1",
+    [guildId]
+  );
+  return result.rows[0]?.pix_key || null;
 }
 
 module.exports = {
@@ -24,7 +32,17 @@ module.exports = {
         .setDescription("Ver planos VIP disponíveis"))
     .addSubcommand(sub =>
       sub.setName("status")
-        .setDescription("Ver seu status VIP atual")),
+        .setDescription("Ver seu status VIP atual"))
+    .addSubcommand(sub =>
+      sub.setName("pendentes")
+        .setDescription("[Admin] Ver compras pendentes de confirmação"))
+    .addSubcommand(sub =>
+      sub.setName("confirmar")
+        .setDescription("[Admin] Confirmar pagamento manual")
+        .addIntegerOption(opt =>
+          opt.setName("id")
+            .setDescription("ID da compra pendente")
+            .setRequired(true))),
 
   async execute(interaction) {
     const subcommand = interaction.options.getSubcommand();
@@ -163,6 +181,119 @@ module.exports = {
         } catch (e) {}
       }
     }
+
+    else if (subcommand === "pendentes") {
+      if (!interaction.member.permissions.has("ManageGuild")) {
+        return interaction.reply({ content: `${getEmoji("error")} | Você precisa da permissão **Gerenciar Servidor** para usar isso.`, flags: 64 });
+      }
+
+      try {
+        await interaction.deferReply({ flags: 64 });
+        
+        const result = await pool.query(
+          `SELECT * FROM vip_pending_purchases
+           WHERE guild_id = $1 AND status = 'pending'
+           ORDER BY created_at DESC LIMIT 20`,
+          [guildId]
+        );
+
+        if (result.rows.length === 0) {
+          return interaction.editReply({
+            content: `${getEmoji("info")} | Não há compras pendentes de confirmação.`
+          });
+        }
+
+        const embed = new EmbedBuilder()
+          .setColor(0xFFD700)
+          .setTitle(`${getEmoji("vip")} | Compras VIP Pendentes`)
+          .setDescription("Use `/vip confirmar id:<número>` para confirmar um pagamento.")
+          .setFooter({ text: `${result.rows.length} compra(s) pendente(s)` });
+
+        for (const p of result.rows) {
+          const priceFormatted = (p.price_cents / 100).toFixed(2).replace(".", ",");
+          const createdAt = new Date(p.created_at).toLocaleString("pt-BR");
+          embed.addFields({
+            name: `#${p.id} - ${p.plan_name}`,
+            value: `👤 <@${p.user_id}>\n💰 R$ ${priceFormatted}\n📅 ${createdAt}`,
+            inline: true
+          });
+        }
+
+        await interaction.editReply({ embeds: [embed] });
+      } catch (err) {
+        console.error("Erro ao listar pendentes:", err);
+        try {
+          await interaction.editReply({ content: `${getEmoji("error")} | Erro ao carregar pendentes.` });
+        } catch (e) {}
+      }
+    }
+
+    else if (subcommand === "confirmar") {
+      if (!interaction.member.permissions.has("ManageGuild")) {
+        return interaction.reply({ content: `${getEmoji("error")} | Você precisa da permissão **Gerenciar Servidor** para usar isso.`, flags: 64 });
+      }
+
+      try {
+        await interaction.deferReply({ flags: 64 });
+        
+        const purchaseId = interaction.options.getInteger("id");
+        
+        const result = await pool.query(
+          `SELECT p.*, c.role_id, c.duration_days FROM vip_pending_purchases p
+           JOIN server_vip_config c ON p.plan_id = c.id
+           WHERE p.id = $1 AND p.guild_id = $2 AND p.status = 'pending'`,
+          [purchaseId, guildId]
+        );
+
+        if (result.rows.length === 0) {
+          return interaction.editReply({
+            content: `${getEmoji("error")} | Compra #${purchaseId} não encontrada ou já confirmada.`
+          });
+        }
+
+        const purchase = result.rows[0];
+        const expiresAt = new Date();
+        expiresAt.setDate(expiresAt.getDate() + purchase.duration_days);
+
+        await pool.query(
+          `UPDATE vip_pending_purchases SET status = 'confirmed', confirmed_at = NOW(), confirmed_by = $1 WHERE id = $2`,
+          [userId, purchaseId]
+        );
+
+        await pool.query(
+          `INSERT INTO server_vip_purchases (guild_id, user_id, plan_id, payment_status, price_cents, expires_at)
+           VALUES ($1, $2, $3, 'approved', $4, $5)`,
+          [guildId, purchase.user_id, purchase.plan_id, purchase.price_cents, expiresAt]
+        );
+
+        if (purchase.role_id) {
+          try {
+            const member = await interaction.guild.members.fetch(purchase.user_id).catch(() => null);
+            if (member) {
+              await member.roles.add(purchase.role_id, `VIP ${purchase.plan_name} - pagamento confirmado`);
+            }
+          } catch (e) {
+            console.error("Erro ao adicionar cargo VIP:", e.message);
+          }
+        }
+
+        try {
+          const buyer = await interaction.client.users.fetch(purchase.user_id);
+          await buyer.send({
+            content: `${getEmoji("vip")} | Seu pagamento do VIP **${purchase.plan_name}** em **${interaction.guild.name}** foi confirmado! O VIP expira em ${purchase.duration_days} dias.`
+          }).catch(() => {});
+        } catch (e) {}
+
+        await interaction.editReply({
+          content: `${getEmoji("success")} | Compra #${purchaseId} confirmada! VIP ativado para <@${purchase.user_id}>.`
+        });
+      } catch (err) {
+        console.error("Erro ao confirmar compra:", err);
+        try {
+          await interaction.editReply({ content: `${getEmoji("error")} | Erro ao confirmar compra.` });
+        } catch (e) {}
+      }
+    }
   },
 
   async handleButton(interaction) {
@@ -188,72 +319,103 @@ module.exports = {
 
       const plan = planResult.rows[0];
       const priceFormatted = (plan.price_cents / 100).toFixed(2).replace(".", ",");
-      const externalReference = `vip_${guildId}_${userId}_${plan.id}_${Date.now()}`;
 
       const mpClient = await getMpClient(guildId);
-      const payment = new Payment(mpClient);
-      
-      const paymentData = await payment.create({
-        body: {
-          transaction_amount: plan.price_cents / 100,
-          description: `VIP ${plan.plan_name} - ${interaction.guild.name}`,
-          payment_method_id: "pix",
-          external_reference: externalReference,
-          notification_url: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/api/vip-webhook`,
-          payer: {
-            email: "comprador@email.com"
-          }
-        }
-      });
+      const pixKey = await getPixKey(guildId);
 
-      const pixData = paymentData.point_of_interaction?.transaction_data;
-      
-      if (!pixData || !pixData.qr_code) {
+      if (mpClient) {
+        const externalReference = `vip_${guildId}_${userId}_${plan.id}_${Date.now()}`;
+        const payment = new Payment(mpClient);
+        
+        const paymentData = await payment.create({
+          body: {
+            transaction_amount: plan.price_cents / 100,
+            description: `VIP ${plan.plan_name} - ${interaction.guild.name}`,
+            payment_method_id: "pix",
+            external_reference: externalReference,
+            notification_url: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/api/vip-webhook`,
+            payer: {
+              email: "comprador@email.com"
+            }
+          }
+        });
+
+        const pixData = paymentData.point_of_interaction?.transaction_data;
+        
+        if (!pixData || !pixData.qr_code) {
+          return interaction.editReply({
+            content: `${getEmoji("error")} | Erro ao gerar código Pix. Tente novamente.`
+          });
+        }
+
+        await pool.query(
+          `INSERT INTO server_vip_purchases (guild_id, user_id, plan_id, payment_id, mp_payment_id, payment_status, price_cents)
+           VALUES ($1, $2, $3, $4, $5, 'pending', $6)`,
+          [guildId, userId, plan.id, externalReference, paymentData.id, plan.price_cents]
+        );
+
+        const qrCodeBuffer = Buffer.from(pixData.qr_code_base64, "base64");
+        const qrAttachment = new AttachmentBuilder(qrCodeBuffer, { name: "pix_qrcode.png" });
+
+        const embed = new EmbedBuilder()
+          .setColor(0x00D9FF)
+          .setTitle(`${getEmoji("vip")} | Pagamento Pix - ${plan.plan_name}`)
+          .setDescription(`Escaneie o QR Code ou copie o código abaixo para pagar!`)
+          .addFields(
+            { name: "💰 Valor", value: `R$ ${priceFormatted}`, inline: true },
+            { name: "⏱️ Duração", value: `${plan.duration_days} dias`, inline: true },
+            { name: "⏳ Validade", value: "30 minutos", inline: true },
+            { name: "📋 Pix Copia e Cola", value: `\`\`\`${pixData.qr_code}\`\`\`` }
+          )
+          .setImage("attachment://pix_qrcode.png")
+          .setFooter({ text: "O VIP será ativado automaticamente após o pagamento" });
+
+        const row = new ActionRowBuilder().addComponents(
+          new ButtonBuilder()
+            .setCustomId(`vip_copy_${paymentData.id}`)
+            .setLabel("Copiar Código Pix")
+            .setStyle(ButtonStyle.Secondary)
+            .setEmoji("📋")
+        );
+
+        await interaction.editReply({ embeds: [embed], components: [row], files: [qrAttachment] });
+        return true;
+
+      } else if (pixKey) {
+        const insertResult = await pool.query(
+          `INSERT INTO vip_pending_purchases (guild_id, user_id, plan_id, plan_name, price_cents)
+           VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+          [guildId, userId, plan.id, plan.plan_name, plan.price_cents]
+        );
+        const purchaseId = insertResult.rows[0].id;
+
+        const embed = new EmbedBuilder()
+          .setColor(0x00D9FF)
+          .setTitle(`${getEmoji("vip")} | Pagamento Pix Manual - ${plan.plan_name}`)
+          .setDescription(`Faça um Pix para a chave abaixo e aguarde a confirmação de um admin!`)
+          .addFields(
+            { name: "🔢 ID do Pedido", value: `#${purchaseId}`, inline: true },
+            { name: "💰 Valor", value: `R$ ${priceFormatted}`, inline: true },
+            { name: "⏱️ Duração", value: `${plan.duration_days} dias`, inline: true },
+            { name: "📋 Chave Pix", value: `\`\`\`${pixKey}\`\`\`` },
+            { name: "⚠️ Importante", value: `Após fazer o Pix, avise um admin para confirmar com \`/vip confirmar id:${purchaseId}\`` }
+          )
+          .setFooter({ text: "O VIP será ativado após confirmação manual do admin" });
+
+        await interaction.editReply({ embeds: [embed] });
+        return true;
+
+      } else {
         return interaction.editReply({
-          content: `${getEmoji("error")} | Erro ao gerar código Pix. Tente novamente.`
+          content: `${getEmoji("error")} | Sistema de pagamento não configurado neste servidor.`
         });
       }
-
-      await pool.query(
-        `INSERT INTO server_vip_purchases (guild_id, user_id, plan_id, payment_id, mp_payment_id, payment_status, price_cents)
-         VALUES ($1, $2, $3, $4, $5, 'pending', $6)`,
-        [guildId, userId, plan.id, externalReference, paymentData.id, plan.price_cents]
-      );
-
-      const qrCodeBuffer = Buffer.from(pixData.qr_code_base64, "base64");
-      const qrAttachment = new AttachmentBuilder(qrCodeBuffer, { name: "pix_qrcode.png" });
-
-      const embed = new EmbedBuilder()
-        .setColor(0x00D9FF)
-        .setTitle(`${getEmoji("vip")} | Pagamento Pix - ${plan.plan_name}`)
-        .setDescription(`Escaneie o QR Code ou copie o código abaixo para pagar!`)
-        .addFields(
-          { name: "💰 Valor", value: `R$ ${priceFormatted}`, inline: true },
-          { name: "⏱️ Duração", value: `${plan.duration_days} dias`, inline: true },
-          { name: "⏳ Validade", value: "30 minutos", inline: true },
-          { name: "📋 Pix Copia e Cola", value: `\`\`\`${pixData.qr_code}\`\`\`` }
-        )
-        .setImage("attachment://pix_qrcode.png")
-        .setFooter({ text: "O VIP será ativado automaticamente após o pagamento" });
-
-      const row = new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId(`vip_copy_${paymentData.id}`)
-          .setLabel("Copiar Código Pix")
-          .setStyle(ButtonStyle.Secondary)
-          .setEmoji("📋")
-      );
-
-      await interaction.editReply({ embeds: [embed], components: [row], files: [qrAttachment] });
-      return true;
 
     } catch (err) {
       console.error("Erro ao processar compra VIP:", err.message || err);
       
       let errorMsg = "Erro ao processar compra. Tente novamente.";
-      if (err.message?.includes("accessToken")) {
-        errorMsg = "Sistema de pagamento não configurado.";
-      } else if (err.message?.includes("payer.email")) {
+      if (err.message?.includes("payer.email")) {
         errorMsg = "Erro de configuração do pagamento.";
       }
       
