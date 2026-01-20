@@ -79,22 +79,21 @@ module.exports = {
       const planName = interaction.options.getString("plano");
 
       try {
+        await interaction.deferReply({ flags: 64 });
+        
         const planResult = await pool.query(
           "SELECT * FROM server_vip_config WHERE guild_id = $1 AND plan_name = $2 AND active = true",
           [guildId, planName]
         );
 
         if (planResult.rows.length === 0) {
-          return interaction.reply({
-            content: `${getEmoji("error")} | Plano VIP **${planName}** não encontrado.\nUse \`/vip loja\` para ver os planos disponíveis.`,
-            ephemeral: true
+          return interaction.editReply({
+            content: `${getEmoji("error")} | Plano VIP **${planName}** não encontrado.\nUse \`/vip loja\` para ver os planos disponíveis.`
           });
         }
 
         const plan = planResult.rows[0];
         const priceFormatted = (plan.price_cents / 100).toFixed(2).replace(".", ",");
-
-        await interaction.deferReply({ ephemeral: true });
 
         const preference = new Preference(mpClient);
         
@@ -163,15 +162,12 @@ module.exports = {
           ? "Token de pagamento não configurado." 
           : "Erro ao processar compra. Tente novamente.";
         
-        if (interaction.deferred) {
+        try {
           await interaction.editReply({
             content: `${getEmoji("error")} | ${errorMsg}`
           });
-        } else {
-          await interaction.reply({
-            content: `${getEmoji("error")} | ${errorMsg}`,
-            flags: 64
-          });
+        } catch (e) {
+          console.error("Failed to send error reply:", e.message);
         }
       }
     }
