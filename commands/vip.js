@@ -202,11 +202,7 @@ module.exports = {
           payment_methods: {
             excluded_payment_types: [],
             installments: 1
-          },
-          auto_return: "approved",
-          expires: true,
-          expiration_date_from: new Date().toISOString(),
-          expiration_date_to: new Date(Date.now() + 30 * 60 * 1000).toISOString()
+          }
         }
       });
 
