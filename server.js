@@ -608,6 +608,191 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
   }
 });
 
+// Helper para verificar acesso ao servidor (verifica bot E permissões do usuário)
+async function checkGuildAccessAsync(req, res) {
+  const botGuilds = loadBotGuilds();
+  const botGuildIds = new Set(botGuilds.map(g => g.id));
+  
+  if (!botGuildIds.has(req.params.guildId)) {
+    res.status(403).json({ error: "Bot não está neste servidor" });
+    return false;
+  }
+  
+  try {
+    const accessToken = req.userSession.accessToken;
+    const guildsRes = await fetch("https://discord.com/api/users/@me/guilds", {
+      headers: { Authorization: "Bearer " + accessToken }
+    });
+    const userGuilds = await guildsRes.json();
+    
+    if (!Array.isArray(userGuilds)) {
+      res.status(401).json({ error: "Erro ao verificar permissões" });
+      return false;
+    }
+    
+    const targetGuild = userGuilds.find(g => g.id === req.params.guildId);
+    if (!targetGuild) {
+      res.status(403).json({ error: "Você não está neste servidor" });
+      return false;
+    }
+    
+    const permissions = BigInt(targetGuild.permissions);
+    const MANAGE_GUILD = BigInt(0x20);
+    if ((permissions & MANAGE_GUILD) !== MANAGE_GUILD) {
+      res.status(403).json({ error: "Você não tem permissão para gerenciar este servidor" });
+      return false;
+    }
+    
+    return true;
+  } catch (err) {
+    res.status(500).json({ error: "Erro ao verificar permissões" });
+    return false;
+  }
+}
+
+// ================= API: VIP - LISTAR PLANOS =================
+app.get("/api/guilds/:guildId/vip/plans", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const result = await vipPool.query(
+      "SELECT id, plan_name, plan_description, price_cents, duration_days, role_id, active FROM server_vip_config WHERE guild_id = $1 AND plan_name != '__config__' ORDER BY price_cents",
+      [req.params.guildId]
+    );
+    res.json(result.rows);
+  } catch (err) {
+    console.error("Erro ao listar planos VIP:", err);
+    res.status(500).json({ error: "Erro ao listar planos" });
+  }
+});
+
+// ================= API: VIP - CRIAR PLANO =================
+app.post("/api/guilds/:guildId/vip/plans", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const { plan_name, plan_description, price_cents, duration_days, role_id } = req.body;
+    
+    if (!plan_name || !price_cents || !duration_days) {
+      return res.status(400).json({ error: "Campos obrigatórios: plan_name, price_cents, duration_days" });
+    }
+    
+    const result = await vipPool.query(
+      `INSERT INTO server_vip_config (guild_id, plan_name, plan_description, price_cents, duration_days, role_id, active)
+       VALUES ($1, $2, $3, $4, $5, $6, true) RETURNING id`,
+      [req.params.guildId, plan_name, plan_description || '', price_cents, duration_days, role_id || null]
+    );
+    
+    res.json({ success: true, id: result.rows[0].id });
+  } catch (err) {
+    console.error("Erro ao criar plano VIP:", err);
+    res.status(500).json({ error: "Erro ao criar plano" });
+  }
+});
+
+// ================= API: VIP - EDITAR PLANO =================
+app.put("/api/guilds/:guildId/vip/plans/:planId", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const { plan_name, plan_description, price_cents, duration_days, role_id, active } = req.body;
+    
+    const updates = [];
+    const values = [];
+    let idx = 1;
+    
+    if (plan_name) { updates.push(`plan_name = $${idx++}`); values.push(plan_name); }
+    if (plan_description !== undefined) { updates.push(`plan_description = $${idx++}`); values.push(plan_description); }
+    if (price_cents) { updates.push(`price_cents = $${idx++}`); values.push(price_cents); }
+    if (duration_days) { updates.push(`duration_days = $${idx++}`); values.push(duration_days); }
+    if (role_id !== undefined) { updates.push(`role_id = $${idx++}`); values.push(role_id || null); }
+    if (typeof active === 'boolean') { updates.push(`active = $${idx++}`); values.push(active); }
+    
+    if (updates.length === 0) {
+      return res.status(400).json({ error: "Nenhum campo para atualizar" });
+    }
+    
+    values.push(req.params.planId, req.params.guildId);
+    
+    await vipPool.query(
+      `UPDATE server_vip_config SET ${updates.join(", ")} WHERE id = $${idx++} AND guild_id = $${idx}`,
+      values
+    );
+    
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Erro ao editar plano VIP:", err);
+    res.status(500).json({ error: "Erro ao editar plano" });
+  }
+});
+
+// ================= API: VIP - REMOVER PLANO =================
+app.delete("/api/guilds/:guildId/vip/plans/:planId", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    await vipPool.query(
+      "DELETE FROM server_vip_config WHERE id = $1 AND guild_id = $2",
+      [req.params.planId, req.params.guildId]
+    );
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Erro ao remover plano VIP:", err);
+    res.status(500).json({ error: "Erro ao remover plano" });
+  }
+});
+
+// ================= API: VIP - SALVAR TOKEN MP =================
+app.put("/api/guilds/:guildId/vip/token", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const { mp_access_token } = req.body;
+    
+    if (!mp_access_token) {
+      return res.status(400).json({ error: "Token obrigatório" });
+    }
+    
+    const existing = await vipPool.query(
+      "SELECT id FROM server_vip_config WHERE guild_id = $1 LIMIT 1",
+      [req.params.guildId]
+    );
+    
+    if (existing.rows.length === 0) {
+      await vipPool.query(
+        `INSERT INTO server_vip_config (guild_id, plan_name, price_cents, duration_days, active, mp_access_token)
+         VALUES ($1, '__config__', 0, 0, false, $2)`,
+        [req.params.guildId, mp_access_token]
+      );
+    } else {
+      await vipPool.query(
+        "UPDATE server_vip_config SET mp_access_token = $1 WHERE guild_id = $2",
+        [mp_access_token, req.params.guildId]
+      );
+    }
+    
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Erro ao salvar token MP:", err);
+    res.status(500).json({ error: "Erro ao salvar token" });
+  }
+});
+
+// ================= API: VIP - VERIFICAR TOKEN =================
+app.get("/api/guilds/:guildId/vip/token-status", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const result = await vipPool.query(
+      "SELECT mp_access_token FROM server_vip_config WHERE guild_id = $1 AND mp_access_token IS NOT NULL LIMIT 1",
+      [req.params.guildId]
+    );
+    res.json({ hasToken: result.rows.length > 0 && result.rows[0].mp_access_token });
+  } catch (err) {
+    res.json({ hasToken: false });
+  }
+});
+
 // ================= API: PEGAR DAILY =================
 const ECONOMY_FILE = "./economy.json";
 
@@ -2157,6 +2342,20 @@ function getDashboardHTML(user, token) {
                 panel.classList.add('active');
                 
                 panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                
+                loadVipPlans(server.id);
+                checkMpTokenStatus(server.id);
+            }
+            
+            async function checkMpTokenStatus(guildId) {
+                try {
+                    const res = await fetch('/api/guilds/' + guildId + '/vip/token-status?token=' + getToken());
+                    const data = await res.json();
+                    const input = document.getElementById('mptoken-' + guildId);
+                    if (input && data.hasToken) {
+                        input.placeholder = '••••••••• (configurado)';
+                    }
+                } catch (err) {}
             }
             
             function createChannelSelect(id, selectedId, channels) {
@@ -2744,6 +2943,33 @@ function getDashboardHTML(user, token) {
                                         </div>
                                     </div>
                                 </div>
+                                
+                                <div class="config-card config-card-wide">
+                                    <div class="config-card-title">
+                                        <span class="config-card-icon">&#128081;</span>
+                                        Sistema VIP
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Token Mercado Pago</div>
+                                            <div class="config-hint">Access Token para receber pagamentos</div>
+                                        </div>
+                                        <div style="display: flex; gap: 8px; align-items: center;">
+                                            <input type="password" class="input-field wide" id="mptoken-\${server.id}" placeholder="APP_USR-..." style="width: 200px;">
+                                            <button class="save-btn" style="padding: 8px 12px; font-size: 12px;" onclick="saveMpToken('\${server.id}')">Salvar</button>
+                                            <span id="mptoken-status-\${server.id}" style="font-size: 12px;"></span>
+                                        </div>
+                                    </div>
+                                    <div style="margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                            <div class="config-label" style="margin: 0;">Planos VIP</div>
+                                            <button class="save-btn" style="padding: 8px 16px; font-size: 12px; background: #10b981;" onclick="showAddVipPlan('\${server.id}')">+ Adicionar Plano</button>
+                                        </div>
+                                        <div id="vip-plans-\${server.id}" style="display: flex; flex-direction: column; gap: 8px;">
+                                            <div style="color: #888; font-size: 14px;">Carregando planos...</div>
+                                        </div>
+                                    </div>
+                                </div>
                     </div>
                     
                     <div class="save-section">
@@ -2842,6 +3068,136 @@ function getDashboardHTML(user, token) {
                 btn.textContent = 'Salvar Alterações';
                 
                 setTimeout(() => { statusEl.textContent = ''; }, 4000);
+            }
+            
+            async function saveMpToken(guildId) {
+                const input = document.getElementById('mptoken-' + guildId);
+                const status = document.getElementById('mptoken-status-' + guildId);
+                const token = input.value.trim();
+                
+                if (!token) {
+                    status.style.color = '#ef4444';
+                    status.textContent = 'Digite o token';
+                    return;
+                }
+                
+                try {
+                    const res = await fetch('/api/guilds/' + guildId + '/vip/token?token=' + getToken(), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ mp_access_token: token })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        status.style.color = '#10b981';
+                        status.textContent = 'Salvo!';
+                        input.value = '';
+                        input.placeholder = '••••••••• (configurado)';
+                    } else {
+                        throw new Error(data.error);
+                    }
+                } catch (err) {
+                    status.style.color = '#ef4444';
+                    status.textContent = 'Erro';
+                }
+                setTimeout(() => { status.textContent = ''; }, 3000);
+            }
+            
+            async function loadVipPlans(guildId) {
+                const container = document.getElementById('vip-plans-' + guildId);
+                if (!container) return;
+                
+                try {
+                    const res = await fetch('/api/guilds/' + guildId + '/vip/plans?token=' + getToken());
+                    const plans = await res.json();
+                    
+                    if (plans.length === 0) {
+                        container.innerHTML = '<div style="color: #888; font-size: 14px;">Nenhum plano VIP criado</div>';
+                        return;
+                    }
+                    
+                    container.innerHTML = plans.map(plan => {
+                        const price = (plan.price_cents / 100).toFixed(2).replace('.', ',');
+                        const statusBadge = plan.active 
+                            ? '<span style="color: #10b981; font-size: 11px;">&#9679; Ativo</span>'
+                            : '<span style="color: #888; font-size: 11px;">&#9679; Inativo</span>';
+                        return \`
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px; background: rgba(0,0,0,0.2); border-radius: 8px;">
+                                <div>
+                                    <div style="font-weight: 600;">\${plan.plan_name} \${statusBadge}</div>
+                                    <div style="color: #888; font-size: 12px;">R$ \${price} - \${plan.duration_days} dias</div>
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <button onclick="toggleVipPlan('\${guildId}', \${plan.id}, \${!plan.active})" style="padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; background: \${plan.active ? '#f59e0b' : '#10b981'}; color: white; font-size: 11px;">
+                                        \${plan.active ? 'Desativar' : 'Ativar'}
+                                    </button>
+                                    <button onclick="deleteVipPlan('\${guildId}', \${plan.id})" style="padding: 6px 12px; border: none; border-radius: 4px; cursor: pointer; background: #ef4444; color: white; font-size: 11px;">
+                                        Excluir
+                                    </button>
+                                </div>
+                            </div>
+                        \`;
+                    }).join('');
+                } catch (err) {
+                    container.innerHTML = '<div style="color: #ef4444; font-size: 14px;">Erro ao carregar planos</div>';
+                }
+            }
+            
+            function showAddVipPlan(guildId) {
+                const name = prompt('Nome do plano VIP:');
+                if (!name) return;
+                
+                const price = prompt('Preço em reais (ex: 10):');
+                if (!price || isNaN(price)) { alert('Preço inválido'); return; }
+                
+                const days = prompt('Duração em dias:');
+                if (!days || isNaN(days)) { alert('Duração inválida'); return; }
+                
+                createVipPlan(guildId, name, parseInt(price) * 100, parseInt(days));
+            }
+            
+            async function createVipPlan(guildId, name, priceCents, days) {
+                try {
+                    const res = await fetch('/api/guilds/' + guildId + '/vip/plans?token=' + getToken(), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ plan_name: name, price_cents: priceCents, duration_days: days })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        loadVipPlans(guildId);
+                    } else {
+                        alert('Erro: ' + data.error);
+                    }
+                } catch (err) {
+                    alert('Erro ao criar plano');
+                }
+            }
+            
+            async function toggleVipPlan(guildId, planId, active) {
+                try {
+                    await fetch('/api/guilds/' + guildId + '/vip/plans/' + planId + '?token=' + getToken(), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ active: active })
+                    });
+                    loadVipPlans(guildId);
+                } catch (err) {
+                    alert('Erro ao atualizar plano');
+                }
+            }
+            
+            async function deleteVipPlan(guildId, planId) {
+                if (!confirm('Tem certeza que deseja excluir este plano?')) return;
+                
+                try {
+                    await fetch('/api/guilds/' + guildId + '/vip/plans/' + planId + '?token=' + getToken(), {
+                        method: 'DELETE'
+                    });
+                    loadVipPlans(guildId);
+                } catch (err) {
+                    alert('Erro ao excluir plano');
+                }
             }
             
             async function claimDaily() {

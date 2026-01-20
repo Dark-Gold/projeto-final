@@ -5,9 +5,15 @@ const { MercadoPagoConfig, Payment } = require("mercadopago");
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
-const mpClient = new MercadoPagoConfig({
-  accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN
-});
+async function getMpClient(guildId) {
+  const result = await pool.query(
+    "SELECT mp_access_token FROM server_vip_config WHERE guild_id = $1 AND mp_access_token IS NOT NULL LIMIT 1",
+    [guildId]
+  );
+  const token = result.rows[0]?.mp_access_token || process.env.MERCADOPAGO_ACCESS_TOKEN;
+  if (!token) throw new Error("Token Mercado Pago não configurado");
+  return new MercadoPagoConfig({ accessToken: token });
+}
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -184,6 +190,7 @@ module.exports = {
       const priceFormatted = (plan.price_cents / 100).toFixed(2).replace(".", ",");
       const externalReference = `vip_${guildId}_${userId}_${plan.id}_${Date.now()}`;
 
+      const mpClient = await getMpClient(guildId);
       const payment = new Payment(mpClient);
       
       const paymentData = await payment.create({
