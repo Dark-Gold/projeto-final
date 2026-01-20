@@ -1,7 +1,7 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require("discord.js");
 const { getEmoji } = require("../utils/emojis");
 const { Pool } = require("pg");
-const { MercadoPagoConfig, Preference } = require("mercadopago");
+const { MercadoPagoConfig, Payment } = require("mercadopago");
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
@@ -182,68 +182,73 @@ module.exports = {
 
       const plan = planResult.rows[0];
       const priceFormatted = (plan.price_cents / 100).toFixed(2).replace(".", ",");
-
-      const preference = new Preference(mpClient);
-      
       const externalReference = `vip_${guildId}_${userId}_${plan.id}_${Date.now()}`;
+
+      const payment = new Payment(mpClient);
       
-      const preferenceData = await preference.create({
+      const paymentData = await payment.create({
         body: {
-          items: [
-            {
-              id: `vip_${plan.id}`,
-              title: plan.plan_name,
-              description: plan.plan_description || `VIP - ${interaction.guild.name}`,
-              quantity: 1,
-              currency_id: "BRL",
-              unit_price: plan.price_cents / 100
-            }
-          ],
+          transaction_amount: plan.price_cents / 100,
+          description: `VIP ${plan.plan_name} - ${interaction.guild.name}`,
+          payment_method_id: "pix",
           external_reference: externalReference,
-          back_urls: {
-            success: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/vip-success`,
-            failure: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/vip-failure`,
-            pending: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/vip-pending`
-          },
-          auto_return: "approved",
-          notification_url: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/api/vip-webhook`
+          notification_url: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/api/vip-webhook`,
+          payer: {
+            email: "comprador@email.com"
+          }
         }
       });
 
+      const pixData = paymentData.point_of_interaction?.transaction_data;
+      
+      if (!pixData || !pixData.qr_code) {
+        return interaction.editReply({
+          content: `${getEmoji("error")} | Erro ao gerar código Pix. Tente novamente.`
+        });
+      }
+
       await pool.query(
-        `INSERT INTO server_vip_purchases (guild_id, user_id, plan_id, payment_id, payment_status, price_cents)
-         VALUES ($1, $2, $3, $4, 'pending', $5)`,
-        [guildId, userId, plan.id, externalReference, plan.price_cents]
+        `INSERT INTO server_vip_purchases (guild_id, user_id, plan_id, payment_id, mp_payment_id, payment_status, price_cents)
+         VALUES ($1, $2, $3, $4, $5, 'pending', $6)`,
+        [guildId, userId, plan.id, externalReference, paymentData.id, plan.price_cents]
       );
+
+      const qrCodeBuffer = Buffer.from(pixData.qr_code_base64, "base64");
+      const qrAttachment = new AttachmentBuilder(qrCodeBuffer, { name: "pix_qrcode.png" });
 
       const embed = new EmbedBuilder()
         .setColor(0x00D9FF)
-        .setTitle(`${getEmoji("vip")} | Pagamento VIP`)
-        .setDescription(`Você está comprando o plano **${plan.plan_name}**!`)
+        .setTitle(`${getEmoji("vip")} | Pagamento Pix - ${plan.plan_name}`)
+        .setDescription(`Escaneie o QR Code ou copie o código abaixo para pagar!`)
         .addFields(
           { name: "💰 Valor", value: `R$ ${priceFormatted}`, inline: true },
           { name: "⏱️ Duração", value: `${plan.duration_days} dias`, inline: true },
-          { name: "🔗 Pagamento", value: "Clique no botão abaixo para pagar via Pix\n*(Funciona com qualquer banco)*" }
+          { name: "⏳ Validade", value: "30 minutos", inline: true },
+          { name: "📋 Pix Copia e Cola", value: `\`\`\`${pixData.qr_code}\`\`\`` }
         )
-        .setFooter({ text: "⚡ O VIP será ativado automaticamente após o pagamento" });
+        .setImage("attachment://pix_qrcode.png")
+        .setFooter({ text: "O VIP será ativado automaticamente após o pagamento" });
 
       const row = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
-          .setLabel("Pagar com Pix")
-          .setStyle(ButtonStyle.Link)
-          .setEmoji("💳")
-          .setURL(preferenceData.init_point)
+          .setCustomId(`vip_copy_${paymentData.id}`)
+          .setLabel("Copiar Código Pix")
+          .setStyle(ButtonStyle.Secondary)
+          .setEmoji("📋")
       );
 
-      await interaction.editReply({ embeds: [embed], components: [row] });
+      await interaction.editReply({ embeds: [embed], components: [row], files: [qrAttachment] });
       return true;
 
     } catch (err) {
       console.error("Erro ao processar compra VIP:", err.message || err);
       
-      const errorMsg = err.message?.includes("accessToken") 
-        ? "Sistema de pagamento não configurado." 
-        : "Erro ao processar compra. Tente novamente.";
+      let errorMsg = "Erro ao processar compra. Tente novamente.";
+      if (err.message?.includes("accessToken")) {
+        errorMsg = "Sistema de pagamento não configurado.";
+      } else if (err.message?.includes("payer.email")) {
+        errorMsg = "Erro de configuração do pagamento.";
+      }
       
       try {
         await interaction.editReply({
