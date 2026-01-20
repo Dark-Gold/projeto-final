@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder } = require("discord.js");
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, AttachmentBuilder, ChannelType, PermissionFlagsBits } = require("discord.js");
 const { getEmoji } = require("../utils/emojis");
 const { Pool } = require("pg");
 const { MercadoPagoConfig, Payment } = require("mercadopago");
@@ -318,10 +318,48 @@ module.exports = {
       }
 
       const plan = planResult.rows[0];
-      const priceFormatted = (plan.price_cents / 100).toFixed(2).replace(".", ",");
 
+      const existingChannel = interaction.guild.channels.cache.find(
+        c => c.name === `vip-compra-${interaction.user.id}`
+      );
+      if (existingChannel) {
+        return interaction.editReply({
+          content: `${getEmoji("info")} | Você já tem um ticket de compra aberto: ${existingChannel}`
+        });
+      }
+
+      const botMember = interaction.guild.members.cache.get(interaction.client.user.id);
+      if (!botMember || !botMember.permissions.has(PermissionFlagsBits.ManageChannels)) {
+        return interaction.editReply({
+          content: `${getEmoji("error")} | Não tenho permissão para criar canais. Peça a um admin para me dar a permissão "Gerenciar Canais".`
+        });
+      }
+
+      const channel = await interaction.guild.channels.create({
+        name: `vip-compra-${interaction.user.id}`,
+        type: ChannelType.GuildText,
+        permissionOverwrites: [
+          { id: interaction.guild.roles.everyone, deny: [PermissionFlagsBits.ViewChannel] },
+          { id: interaction.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages] },
+          { id: interaction.client.user.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ManageChannels] }
+        ]
+      });
+
+      await interaction.editReply({
+        content: `${getEmoji("success")} | Ticket de compra criado: ${channel}\nAcesse o canal para ver os dados de pagamento!`
+      });
+
+      const priceFormatted = (plan.price_cents / 100).toFixed(2).replace(".", ",");
       const mpClient = await getMpClient(guildId);
       const pixKey = await getPixKey(guildId);
+
+      const closeRow = new ActionRowBuilder().addComponents(
+        new ButtonBuilder()
+          .setCustomId(`vip_close_ticket_${userId}`)
+          .setLabel("Fechar Ticket")
+          .setStyle(ButtonStyle.Danger)
+          .setEmoji("🔒")
+      );
 
       if (mpClient) {
         const externalReference = `vip_${guildId}_${userId}_${plan.id}_${Date.now()}`;
@@ -343,9 +381,11 @@ module.exports = {
         const pixData = paymentData.point_of_interaction?.transaction_data;
         
         if (!pixData || !pixData.qr_code) {
-          return interaction.editReply({
-            content: `${getEmoji("error")} | Erro ao gerar código Pix. Tente novamente.`
+          await channel.send({
+            content: `${getEmoji("error")} | Erro ao gerar código Pix. Feche este ticket e tente novamente.`,
+            components: [closeRow]
           });
+          return true;
         }
 
         await pool.query(
@@ -360,7 +400,7 @@ module.exports = {
         const embed = new EmbedBuilder()
           .setColor(0x00D9FF)
           .setTitle(`${getEmoji("vip")} | Pagamento Pix - ${plan.plan_name}`)
-          .setDescription(`Escaneie o QR Code ou copie o código abaixo para pagar!`)
+          .setDescription(`Olá ${interaction.user}! Escaneie o QR Code ou copie o código abaixo para pagar!`)
           .addFields(
             { name: "💰 Valor", value: `R$ ${priceFormatted}`, inline: true },
             { name: "⏱️ Duração", value: `${plan.duration_days} dias`, inline: true },
@@ -370,15 +410,7 @@ module.exports = {
           .setImage("attachment://pix_qrcode.png")
           .setFooter({ text: "O VIP será ativado automaticamente após o pagamento" });
 
-        const row = new ActionRowBuilder().addComponents(
-          new ButtonBuilder()
-            .setCustomId(`vip_copy_${paymentData.id}`)
-            .setLabel("Copiar Código Pix")
-            .setStyle(ButtonStyle.Secondary)
-            .setEmoji("📋")
-        );
-
-        await interaction.editReply({ embeds: [embed], components: [row], files: [qrAttachment] });
+        await channel.send({ content: `${interaction.user}`, embeds: [embed], components: [closeRow], files: [qrAttachment] });
         return true;
 
       } else if (pixKey) {
@@ -392,7 +424,7 @@ module.exports = {
         const embed = new EmbedBuilder()
           .setColor(0x00D9FF)
           .setTitle(`${getEmoji("vip")} | Pagamento Pix Manual - ${plan.plan_name}`)
-          .setDescription(`Faça um Pix para a chave abaixo e aguarde a confirmação de um admin!`)
+          .setDescription(`Olá ${interaction.user}! Faça um Pix para a chave abaixo e aguarde a confirmação de um admin!`)
           .addFields(
             { name: "🔢 ID do Pedido", value: `#${purchaseId}`, inline: true },
             { name: "💰 Valor", value: `R$ ${priceFormatted}`, inline: true },
@@ -402,13 +434,15 @@ module.exports = {
           )
           .setFooter({ text: "O VIP será ativado após confirmação manual do admin" });
 
-        await interaction.editReply({ embeds: [embed] });
+        await channel.send({ content: `${interaction.user}`, embeds: [embed], components: [closeRow] });
         return true;
 
       } else {
-        return interaction.editReply({
-          content: `${getEmoji("error")} | Sistema de pagamento não configurado neste servidor.`
+        await channel.send({
+          content: `${getEmoji("error")} | Sistema de pagamento não configurado neste servidor. Contate um admin.`,
+          components: [closeRow]
         });
+        return true;
       }
 
     } catch (err) {
@@ -428,5 +462,40 @@ module.exports = {
       }
       return true;
     }
+  },
+
+  async handleCloseTicket(interaction) {
+    if (!interaction.customId.startsWith("vip_close_ticket_")) return false;
+    
+    if (!interaction.channel.name.startsWith("vip-compra-")) return false;
+    
+    const ownerId = interaction.customId.replace("vip_close_ticket_", "");
+    
+    if (interaction.user.id !== ownerId) {
+      const member = interaction.guild.members.cache.get(interaction.user.id);
+      const canManage = member && (
+        member.permissions.has(PermissionFlagsBits.ManageChannels) ||
+        member.permissions.has(PermissionFlagsBits.ManageGuild)
+      );
+      
+      if (!canManage) {
+        return interaction.reply({ 
+          content: `${getEmoji("error")} | Apenas o dono do ticket ou um admin pode fechá-lo.`,
+          ephemeral: true 
+        });
+      }
+    }
+    
+    await interaction.reply({ content: "🔒 Fechando ticket de compra...", ephemeral: true });
+    
+    setTimeout(async () => {
+      try {
+        await interaction.channel.delete();
+      } catch (e) {
+        console.error("Erro ao fechar ticket VIP:", e.message);
+      }
+    }, 2000);
+    
+    return true;
   }
 };

@@ -3303,12 +3303,17 @@ function getDashboardHTML(user, token) {
                 if (!confirm('Tem certeza que deseja excluir este plano?')) return;
                 
                 try {
-                    await fetch('/api/guilds/' + guildId + '/vip/plans/' + planId + '?token=' + getToken(), {
+                    const res = await fetch('/api/guilds/' + guildId + '/vip/plans/' + planId + '?token=' + getToken(), {
                         method: 'DELETE'
                     });
-                    loadVipPlans(guildId);
+                    const data = await res.json();
+                    if (data.success) {
+                        loadVipPlans(guildId);
+                    } else {
+                        alert('Erro: ' + (data.error || 'Não foi possível excluir'));
+                    }
                 } catch (err) {
-                    alert('Erro ao excluir plano');
+                    alert('Erro ao excluir plano: ' + err.message);
                 }
             }
             

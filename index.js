@@ -1122,6 +1122,15 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
 
+    // FECHAR TICKET VIP
+    if (interaction.isButton() && interaction.customId.startsWith("vip_close_ticket_")) {
+      const vipCommand = client.commands.get("vip");
+      if (vipCommand && vipCommand.handleCloseTicket) {
+        await vipCommand.handleCloseTicket(interaction);
+      }
+      return;
+    }
+
     // SELECT MENUS DO RPG
     if (interaction.isStringSelectMenu() && interaction.customId.startsWith("rpg_")) {
       const rpgCommand = client.commands.get("rpg");
