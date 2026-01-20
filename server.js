@@ -1139,9 +1139,9 @@ app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
     }
     
     await vipPool.query(
-      `INSERT INTO premium_purchases (user_id, product_id, product_name, category, price_cents, payment_id, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'pending')`,
-      [userId, productId, product.name, product.category, product.price, paymentData.id.toString()]
+      `INSERT INTO premium_purchases (user_id, product_id, category, amount_paid, stripe_session_id)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [userId, productId, product.category, product.price, paymentData.id.toString()]
     );
     
     res.json({ 
