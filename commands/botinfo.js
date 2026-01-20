@@ -5,12 +5,12 @@ const {
   ButtonBuilder,
   ButtonStyle
 } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 const DASHBOARD_URL = process.env.REPLIT_DEV_DOMAIN
   ? `https://${process.env.REPLIT_DEV_DOMAIN}`
   : (process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app");
 
-/* ================= UPTIME ================= */
 function formatUptime(ms) {
   const totalSeconds = Math.floor(ms / 1000);
   const days = Math.floor(totalSeconds / 86400);
@@ -22,7 +22,7 @@ function formatUptime(ms) {
   if (hours) parts.push(`${hours}h`);
   if (minutes) parts.push(`${minutes}m`);
 
-  return parts.join(" ") || "menos de 1 minuto";
+  return parts.join(" ") || "< 1m";
 }
 
 module.exports = {
@@ -45,45 +45,48 @@ module.exports = {
     try {
       const app = await client.application.fetch();
       if (app.owner) {
-        developerName =
-          app.owner.username ||
-          app.owner.name ||
-          developerName;
+        developerName = app.owner.username || app.owner.name || developerName;
       }
     } catch {}
 
     const embed = new EmbedBuilder()
-      .setColor(0x00CED1)
+      .setColor(0x00D9B8)
       .setAuthor({
-        name: client.user.username,
+        name: "Denoxis",
         iconURL: client.user.displayAvatarURL()
       })
       .setThumbnail(client.user.displayAvatarURL({ size: 512 }))
       .setDescription(
-`<:emoji_36:1455384544072040488> Olá! Eu sou o **Denoxis**, um bot completo para o seu servidor, Fui desenvolvido por **${developerName}**, estou online há **${uptime}**, presente em **${totalServers} servidores**, atendendo **${totalUsers.toLocaleString()} usuários** e oferecendo **${totalCommands} comandos**.
+`${getEmoji("denoxis")} **Denoxis**
+Olá! Eu sou o **Denoxis**, um bot completo para o seu servidor.
 
-**<:emoji_50:1461215957170262057> Abaixo estão meus principais sistemas:**
-
-**<:emoji_60:1460435316287475824> Acolhimento**
+${getEmoji("acolhimento")} **Acolhimento**
 Conversas com IA para suporte emocional e tickets privados para atendimentos confidenciais.
 
-**<:emoji_90:1460437482796613715> Economia**
-Moeda global (Noxis), recompensas diárias, loja de itens e transferências entre usuários.
+${getEmoji("economia")} **Economia**
+Moeda global (Noxis), recompensas diárias, loja de itens, transferências entre usuários.
 
-**<:emoji_70:1460435805062561823> Progressão**
+${getEmoji("progressao")} **Progressão**
 Sistema de XP por servidor, níveis, títulos desbloqueáveis e rankings globais.
 
-**<:emoji_58:1461375383609020656> Social**
+${getEmoji("social")} **Social**
 Casamento, perfis personalizados, abraços, beijos e outras interações.
 
-**<:emoji_80:1460441919216947251> Moderação**
-Warns, bans, kicks, anti-spam, anti-link, logs e moderação com IA.`
-      )
+${getEmoji("moderacao")} **Moderação**
+Warns, bans, kicks, anti-spam, anti-link, logs e moderação com IA.
+
+${getEmoji("diversao")} **Diversão**
+Histórias geradas por IA, avatar, banner, emoji ampliado e muito mais.
+
+${getEmoji("stats")} **Estatísticas**
+${totalServers} servidores · ${totalUsers.toLocaleString()} usuários · ${totalCommands} comandos
+
+${getEmoji("dev")} **Desenvolvedor**
+${developerName} · Hospedado na Replit`)
       .setFooter({
-        text: "Denoxis",
+        text: `Denoxis | Hoje às ${new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`,
         iconURL: client.user.displayAvatarURL()
-      })
-      .setTimestamp();
+      });
 
     const row = new ActionRowBuilder().addComponents(
       new ButtonBuilder()

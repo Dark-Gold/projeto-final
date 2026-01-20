@@ -82,6 +82,138 @@ app.post('/api/mercadopago/webhook', express.json(), async (req, res) => {
   }
 });
 
+// VIP por servidor webhook
+const { Pool } = require("pg");
+const vipPool = new Pool({ connectionString: process.env.DATABASE_URL });
+const { getClient: getDiscordClient } = require("./utils/discordClient");
+
+app.post('/api/vip-webhook', express.json(), async (req, res) => {
+  try {
+    const { type, data } = req.body;
+    
+    if (type !== 'payment') {
+      return res.status(200).json({ received: true });
+    }
+    
+    const paymentId = data?.id;
+    if (!paymentId) {
+      return res.status(400).json({ error: 'Missing payment ID' });
+    }
+    
+    const payment = getPaymentClient();
+    const paymentDetails = await payment.get({ id: paymentId });
+    
+    if (paymentDetails.status === 'approved') {
+      const externalRef = paymentDetails.external_reference;
+      
+      if (externalRef && externalRef.startsWith('vip_')) {
+        const parts = externalRef.split('_');
+        if (parts.length >= 4) {
+          const guildId = parts[1];
+          const userId = parts[2];
+          const planId = parts[3];
+          
+          const existingByMpId = await vipPool.query(
+            "SELECT id FROM server_vip_purchases WHERE mp_payment_id = $1",
+            [paymentId.toString()]
+          );
+          
+          if (existingByMpId.rows.length > 0) {
+            console.log(`VIP MP payment ${paymentId} already processed, skipping`);
+            return res.status(200).json({ received: true, duplicate: true });
+          }
+          
+          const purchaseResult = await vipPool.query(
+            "SELECT * FROM server_vip_purchases WHERE payment_id = $1 AND guild_id = $2 AND user_id = $3 AND mp_payment_id IS NULL",
+            [externalRef, guildId, userId]
+          );
+          
+          if (purchaseResult.rows.length === 0) {
+            console.log(`VIP purchase not found or already processed for ${externalRef}`);
+            return res.status(400).json({ error: 'Purchase not found or already processed' });
+          }
+          
+          const purchase = purchaseResult.rows[0];
+          
+          if (purchase.payment_id !== externalRef) {
+            console.log(`VIP external_reference mismatch: expected ${purchase.payment_id}, got ${externalRef}`);
+            return res.status(400).json({ error: 'External reference mismatch' });
+          }
+          
+          if (purchase.plan_id.toString() !== planId) {
+            console.log(`VIP plan mismatch: expected ${planId}, got ${purchase.plan_id}`);
+            return res.status(400).json({ error: 'Plan mismatch' });
+          }
+          
+          if (purchase.mp_payment_id !== null) {
+            console.log(`VIP purchase already has MP payment ID: ${purchase.mp_payment_id}`);
+            return res.status(200).json({ received: true, already_processed: true });
+          }
+          
+          const planResult = await vipPool.query(
+            "SELECT * FROM server_vip_config WHERE id = $1 AND guild_id = $2",
+            [planId, guildId]
+          );
+          
+          if (planResult.rows.length === 0) {
+            console.log(`VIP plan not found for ${planId}`);
+            return res.status(400).json({ error: 'Plan not found' });
+          }
+          
+          const plan = planResult.rows[0];
+          
+          const paidAmount = Math.round(paymentDetails.transaction_amount * 100);
+          if (paidAmount !== plan.price_cents) {
+            console.log(`VIP payment amount mismatch: paid ${paidAmount}, expected ${plan.price_cents}`);
+            return res.status(400).json({ error: 'Payment amount mismatch' });
+          }
+          
+          const expiresAt = new Date();
+          expiresAt.setDate(expiresAt.getDate() + plan.duration_days);
+          
+          const updateResult = await vipPool.query(
+            `UPDATE server_vip_purchases 
+             SET payment_status = 'approved', expires_at = $1, mp_payment_id = $2
+             WHERE payment_id = $3 AND mp_payment_id IS NULL AND payment_status = 'pending'
+             RETURNING id`,
+            [expiresAt, paymentId.toString(), externalRef]
+          );
+          
+          if (updateResult.rowCount === 0) {
+            console.log(`VIP purchase already processed or invalid for ${externalRef}`);
+            return res.status(200).json({ received: true, already_processed: true });
+          }
+          
+          console.log(`✅ VIP activated: User ${userId} in guild ${guildId} - Plan ${plan.plan_name}`);
+          
+          if (plan.role_id) {
+            try {
+              const discordClient = getDiscordClient();
+              if (discordClient) {
+                const guild = await discordClient.guilds.fetch(guildId);
+                if (guild) {
+                  const member = await guild.members.fetch(userId);
+                  if (member && !member.roles.cache.has(plan.role_id)) {
+                    await member.roles.add(plan.role_id, `VIP ${plan.plan_name} ativado via pagamento`);
+                    console.log(`👑 VIP role ${plan.role_id} assigned to user ${userId}`);
+                  }
+                }
+              }
+            } catch (roleErr) {
+              console.error(`Failed to assign VIP role: ${roleErr.message}`);
+            }
+          }
+        }
+      }
+    }
+    
+    res.status(200).json({ received: true });
+  } catch (err) {
+    console.error('VIP Webhook error:', err.message);
+    res.status(400).json({ error: 'Webhook error' });
+  }
+});
+
 app.use(express.json());
 
 function loadTokens() {

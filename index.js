@@ -35,6 +35,7 @@ const { detectToxicity } = require("./utils/toxicityDetector");
 const { filterContent } = require("./utils/contentFilter");
 const { trackMessage, handleVoiceStateUpdate } = require("./utils/statsTracker");
 const { loadEmojis, getEmoji } = require("./utils/emojis");
+const { setClient } = require("./utils/discordClient");
 
 // ===============================
 // ⚙️ CONFIG (PAINEL)
@@ -1627,6 +1628,7 @@ function saveBotGuilds() {
 
 client.once("clientReady", async () => {
   console.log(`🤖 Bot online como ${client.user.tag}`);
+  setClient(client);
   saveBotGuilds();
   await loadEmojis(client);
 });
