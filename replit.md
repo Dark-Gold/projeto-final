@@ -104,6 +104,10 @@ Preferred communication style: Simple, everyday language.
 - **Two payment modes:**
   - **Automático (MercadoPago)**: QR code and Copia e Cola generated automatically, VIP activated upon payment
   - **Manual (Chave Pix)**: Shows Pix key to user, admin confirms payment manually with `/vip confirmar`
+- **Private ticket system for purchases**: When user clicks to buy VIP, a private channel (vip-compra-{userId}) is created for the transaction
+  - Only the buyer and bot can see the channel
+  - Payment details are displayed privately
+  - Ticket can be closed by owner or admins with ManageChannels/ManageGuild permissions
 - Automatic role assignment when VIP is purchased/confirmed
 - Database tables:
   - `server_vip_config` - Stores VIP plan configuration per server (name, price, duration, role, mp_access_token, pix_key)
