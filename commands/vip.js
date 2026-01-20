@@ -7,20 +7,19 @@ const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 async function getPaymentConfig(guildId) {
   const result = await pool.query(
-    "SELECT payment_mode, mp_access_token, pix_key, payment_url FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
+    "SELECT payment_mode, mp_access_token, pix_key FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
     [guildId]
   );
   return {
     mode: result.rows[0]?.payment_mode || 'auto',
     mpToken: result.rows[0]?.mp_access_token || null,
-    pixKey: result.rows[0]?.pix_key || null,
-    paymentUrl: result.rows[0]?.payment_url || null
+    pixKey: result.rows[0]?.pix_key || null
   };
 }
 
 async function getMpClient(guildId) {
   const config = await getPaymentConfig(guildId);
-  if (config.mode === 'pix_manual' || config.mode === 'payment_url') return null;
+  if (config.mode === 'pix_manual') return null;
   if (config.mode === 'mercadopago' && !config.mpToken) return null;
   
   if (!config.mpToken) return null;
@@ -29,17 +28,9 @@ async function getMpClient(guildId) {
 
 async function getPixKey(guildId) {
   const config = await getPaymentConfig(guildId);
-  if (config.mode === 'mercadopago' || config.mode === 'payment_url') return null;
+  if (config.mode === 'mercadopago') return null;
   
   return config.pixKey || null;
-}
-
-async function getPaymentUrl(guildId) {
-  const config = await getPaymentConfig(guildId);
-  if (config.mode !== 'payment_url' && config.mode !== 'auto') return null;
-  if (config.mode === 'auto' && (config.mpToken || config.pixKey)) return null;
-  
-  return config.paymentUrl || null;
 }
 
 module.exports = {
@@ -380,7 +371,6 @@ module.exports = {
       const priceFormatted = (plan.price_cents / 100).toFixed(2).replace(".", ",");
       const mpClient = await getMpClient(guildId);
       const pixKey = await getPixKey(guildId);
-      const paymentUrl = await getPaymentUrl(guildId);
 
       const closeRow = new ActionRowBuilder().addComponents(
         new ButtonBuilder()
@@ -440,38 +430,6 @@ module.exports = {
           .setFooter({ text: "O VIP será ativado automaticamente após o pagamento" });
 
         await channel.send({ content: `${interaction.user}`, embeds: [embed], components: [closeRow], files: [qrAttachment] });
-        return true;
-
-      } else if (paymentUrl) {
-        const insertResult = await pool.query(
-          `INSERT INTO vip_pending_purchases (guild_id, user_id, plan_id, plan_name, price_cents)
-           VALUES ($1, $2, $3, $4, $5) RETURNING id`,
-          [guildId, userId, plan.id, plan.plan_name, plan.price_cents]
-        );
-        const purchaseId = insertResult.rows[0].id;
-
-        const payRow = new ActionRowBuilder().addComponents(
-          new ButtonBuilder()
-            .setLabel("Pagar Agora")
-            .setStyle(ButtonStyle.Link)
-            .setURL(paymentUrl)
-            .setEmoji("💳")
-        );
-
-        const embed = new EmbedBuilder()
-          .setColor(0x00D9FF)
-          .setTitle(`${getEmoji("vip")} | Pagamento - ${plan.plan_name}`)
-          .setDescription(`Olá ${interaction.user}! Clique no botão abaixo para pagar e aguarde a confirmação de um admin!`)
-          .addFields(
-            { name: "🔢 ID do Pedido", value: `#${purchaseId}`, inline: true },
-            { name: "💰 Valor", value: `R$ ${priceFormatted}`, inline: true },
-            { name: "⏱️ Duração", value: `${plan.duration_days} dias`, inline: true },
-            { name: "🔗 Link de Pagamento", value: `[Clique aqui para pagar](${paymentUrl})` },
-            { name: "⚠️ Importante", value: `Após pagar, avise um admin para confirmar com \`/vip confirmar id:${purchaseId}\`` }
-          )
-          .setFooter({ text: "O VIP será ativado após confirmação manual do admin" });
-
-        await channel.send({ content: `${interaction.user}`, embeds: [embed], components: [payRow, closeRow] });
         return true;
 
       } else if (pixKey) {
