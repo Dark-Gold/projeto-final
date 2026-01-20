@@ -95,17 +95,23 @@ Preferred communication style: Simple, everyday language.
 ### Server VIP System
 - **Per-server VIP plans** allow server admins to create and sell VIP subscriptions
 - Each server can configure multiple VIP plans with custom names, prices, and durations
+- **VIP configuration is done exclusively via web dashboard** (not Discord commands)
+- Dashboard VIP settings include:
+  - MercadoPago access token input (per-server, masked for security)
+  - Plan management: create, edit, activate/deactivate, delete plans
+  - Plan fields: name, description, price (R$), duration (days), role to assign
 - Payment via MercadoPago Pix (instant Brazilian payment method)
 - Automatic role assignment when VIP is purchased
 - Database tables:
-  - `server_vip_config` - Stores VIP plan configuration per server (name, price, duration, role)
+  - `server_vip_config` - Stores VIP plan configuration per server (name, price, duration, role, mp_access_token)
   - `server_vip_purchases` - Tracks purchases with payment status and expiration
-- Commands:
-  - `/vipconfig` - Admin command to create, edit, list, or remove VIP plans
+- Discord Commands:
   - `/vip loja` - Show available VIP plans for purchase
-  - `/vip comprar` - Generate Pix payment for VIP plan
+  - `/vip comprar` - Generate Pix payment for VIP plan (QR code + Copia e Cola displayed in Discord)
   - `/vip status` - Check current VIP status and expiration
 - Security features:
+  - `checkGuildAccessAsync()` validates user has MANAGE_GUILD permission for API endpoints
+  - Per-server MP tokens (servers configure their own MercadoPago accounts)
   - Atomic idempotency with unique mp_payment_id index
   - External reference validation
   - Payment amount verification
