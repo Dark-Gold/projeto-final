@@ -3451,9 +3451,10 @@ function getDashboardHTML(user, token) {
                 
                 try {
                     const res = await fetch('/api/guilds/' + guildId + '/vip/plans?token=' + getToken());
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
                     const plans = await res.json();
                     
-                    if (plans.length === 0) {
+                    if (!Array.isArray(plans) || plans.length === 0) {
                         container.innerHTML = '<div style="color: #888; font-size: 14px;">Nenhum plano VIP criado</div>';
                         return;
                     }
