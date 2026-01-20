@@ -650,6 +650,33 @@ async function checkGuildAccessAsync(req, res) {
   }
 }
 
+// ================= API: LISTAR CARGOS DO SERVIDOR =================
+app.get("/api/guilds/:guildId/roles", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const discordClient = getDiscordClient();
+    if (!discordClient) {
+      return res.status(503).json({ error: "Bot não está conectado" });
+    }
+    
+    const guild = await discordClient.guilds.fetch(req.params.guildId).catch(() => null);
+    if (!guild) {
+      return res.status(404).json({ error: "Servidor não encontrado" });
+    }
+    
+    const roles = guild.roles.cache
+      .filter(r => r.id !== guild.id && !r.managed)
+      .sort((a, b) => b.position - a.position)
+      .map(r => ({ id: r.id, name: r.name, color: r.hexColor }));
+    
+    res.json(roles);
+  } catch (err) {
+    console.error("Erro ao listar cargos:", err);
+    res.status(500).json({ error: "Erro ao listar cargos" });
+  }
+});
+
 // ================= API: VIP - LISTAR PLANOS =================
 app.get("/api/guilds/:guildId/vip/plans", authMiddleware, async (req, res) => {
   if (!await checkGuildAccessAsync(req, res)) return;
@@ -3454,28 +3481,83 @@ function getDashboardHTML(user, token) {
                 }
             }
             
-            function showAddVipPlan(guildId) {
-                const name = prompt('Nome do plano VIP:');
-                if (!name) return;
+            async function showAddVipPlan(guildId) {
+                let rolesHtml = '<option value="">Nenhum cargo</option>';
+                try {
+                    const rolesRes = await fetch('/api/guilds/' + guildId + '/roles?token=' + getToken());
+                    const roles = await rolesRes.json();
+                    if (Array.isArray(roles)) {
+                        rolesHtml += roles.map(r => '<option value="' + r.id + '" style="color:' + r.color + '">' + r.name + '</option>').join('');
+                    }
+                } catch (e) {}
                 
-                const price = prompt('Preço em reais (ex: 10):');
-                if (!price || isNaN(price)) { alert('Preço inválido'); return; }
-                
-                const days = prompt('Duração em dias:');
-                if (!days || isNaN(days)) { alert('Duração inválida'); return; }
-                
-                createVipPlan(guildId, name, parseInt(price) * 100, parseInt(days));
+                const modal = document.createElement('div');
+                modal.id = 'vip-plan-modal';
+                modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;z-index:9999;';
+                modal.innerHTML = \`
+                    <div style="background:#1a1a2e;border-radius:12px;padding:24px;width:400px;max-width:90vw;">
+                        <h3 style="margin:0 0 16px;color:#fff;">Criar Plano VIP</h3>
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <div>
+                                <label style="color:#888;font-size:12px;">Nome do Plano *</label>
+                                <input type="text" id="vip-modal-name" class="input-field" placeholder="Ex: VIP Bronze" style="width:100%;">
+                            </div>
+                            <div>
+                                <label style="color:#888;font-size:12px;">Descrição</label>
+                                <input type="text" id="vip-modal-desc" class="input-field" placeholder="Benefícios do plano" style="width:100%;">
+                            </div>
+                            <div style="display:flex;gap:12px;">
+                                <div style="flex:1;">
+                                    <label style="color:#888;font-size:12px;">Preço (R$) *</label>
+                                    <input type="number" id="vip-modal-price" class="input-field" placeholder="10" min="1" style="width:100%;">
+                                </div>
+                                <div style="flex:1;">
+                                    <label style="color:#888;font-size:12px;">Duração (dias) *</label>
+                                    <input type="number" id="vip-modal-days" class="input-field" placeholder="30" min="1" style="width:100%;">
+                                </div>
+                            </div>
+                            <div>
+                                <label style="color:#888;font-size:12px;">Cargo VIP (opcional)</label>
+                                <select id="vip-modal-role" class="select-field" style="width:100%;">
+                                    \${rolesHtml}
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:12px;margin-top:20px;justify-content:flex-end;">
+                            <button onclick="document.getElementById('vip-plan-modal').remove()" style="padding:10px 20px;border:none;border-radius:8px;cursor:pointer;background:#333;color:#fff;">Cancelar</button>
+                            <button onclick="submitVipPlan('\${guildId}')" style="padding:10px 20px;border:none;border-radius:8px;cursor:pointer;background:#10b981;color:#fff;">Criar Plano</button>
+                        </div>
+                    </div>
+                \`;
+                document.body.appendChild(modal);
             }
             
-            async function createVipPlan(guildId, name, priceCents, days) {
+            async function submitVipPlan(guildId) {
+                const name = document.getElementById('vip-modal-name').value.trim();
+                const desc = document.getElementById('vip-modal-desc').value.trim();
+                const price = document.getElementById('vip-modal-price').value;
+                const days = document.getElementById('vip-modal-days').value;
+                const roleId = document.getElementById('vip-modal-role').value;
+                
+                if (!name) { alert('Nome é obrigatório'); return; }
+                if (!price || isNaN(price) || price <= 0) { alert('Preço inválido'); return; }
+                if (!days || isNaN(days) || days <= 0) { alert('Duração inválida'); return; }
+                
                 try {
                     const res = await fetch('/api/guilds/' + guildId + '/vip/plans?token=' + getToken(), {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ plan_name: name, price_cents: priceCents, duration_days: days })
+                        body: JSON.stringify({ 
+                            plan_name: name, 
+                            plan_description: desc,
+                            price_cents: parseInt(price) * 100, 
+                            duration_days: parseInt(days),
+                            role_id: roleId || null
+                        })
                     });
                     const data = await res.json();
                     if (data.success) {
+                        document.getElementById('vip-plan-modal').remove();
                         loadVipPlans(guildId);
                     } else {
                         alert('Erro: ' + data.error);

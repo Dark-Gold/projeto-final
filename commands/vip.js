@@ -21,9 +21,8 @@ async function getMpClient(guildId) {
   const config = await getPaymentConfig(guildId);
   if (config.mode === 'pix_manual') return null;
   
-  const token = config.mpToken || process.env.MERCADOPAGO_ACCESS_TOKEN;
-  if (!token) return null;
-  return new MercadoPagoConfig({ accessToken: token });
+  if (!config.mpToken) return null;
+  return new MercadoPagoConfig({ accessToken: config.mpToken });
 }
 
 async function getPixKey(guildId) {
