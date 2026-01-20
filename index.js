@@ -1113,6 +1113,15 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
 
+    // BOTÕES DO VIP
+    if (interaction.isButton() && interaction.customId.startsWith("vip_buy_")) {
+      const vipCommand = client.commands.get("vip");
+      if (vipCommand && vipCommand.handleButton) {
+        await vipCommand.handleButton(interaction);
+      }
+      return;
+    }
+
     // SELECT MENUS DO RPG
     if (interaction.isStringSelectMenu() && interaction.customId.startsWith("rpg_")) {
       const rpgCommand = client.commands.get("rpg");
