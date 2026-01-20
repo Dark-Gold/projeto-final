@@ -27,15 +27,16 @@ module.exports = {
 
     if (subcommand === "loja") {
       try {
+        await interaction.deferReply();
+        
         const result = await pool.query(
           "SELECT * FROM server_vip_config WHERE guild_id = $1 AND active = true ORDER BY price_cents",
           [guildId]
         );
 
         if (result.rows.length === 0) {
-          return interaction.reply({
-            content: `${getEmoji("info")} | Este servidor não tem planos VIP configurados.`,
-            flags: 64
+          return interaction.editReply({
+            content: `${getEmoji("info")} | Este servidor não tem planos VIP configurados.`
           });
         }
 
@@ -80,19 +81,22 @@ module.exports = {
           rows.push(currentRow);
         }
 
-        await interaction.reply({ embeds: [embed], components: rows });
+        await interaction.editReply({ embeds: [embed], components: rows });
 
       } catch (err) {
         console.error("Erro ao listar loja VIP:", err);
-        await interaction.reply({
-          content: `${getEmoji("error")} | Erro ao carregar loja VIP.`,
-          flags: 64
-        });
+        try {
+          await interaction.editReply({
+            content: `${getEmoji("error")} | Erro ao carregar loja VIP.`
+          });
+        } catch (e) {}
       }
     }
 
     else if (subcommand === "status") {
       try {
+        await interaction.deferReply({ flags: 64 });
+        
         const result = await pool.query(
           `SELECT p.*, c.plan_name, c.role_id 
            FROM server_vip_purchases p
@@ -111,7 +115,7 @@ module.exports = {
             .addFields({ name: "💡 Dica", value: "Use `/vip loja` para ver os planos disponíveis!" })
             .setFooter({ text: interaction.user.username, iconURL: interaction.user.displayAvatarURL() });
 
-          return interaction.reply({ embeds: [embed], flags: 64 });
+          return interaction.editReply({ embeds: [embed] });
         }
 
         const vip = result.rows[0];
@@ -142,14 +146,15 @@ module.exports = {
           .setThumbnail(interaction.user.displayAvatarURL({ size: 256 }))
           .setFooter({ text: "Obrigado por apoiar o servidor!" });
 
-        await interaction.reply({ embeds: [embed], flags: 64 });
+        await interaction.editReply({ embeds: [embed] });
 
       } catch (err) {
         console.error("Erro ao verificar status VIP:", err);
-        await interaction.reply({
-          content: `${getEmoji("error")} | Erro ao verificar status VIP.`,
-          flags: 64
-        });
+        try {
+          await interaction.editReply({
+            content: `${getEmoji("error")} | Erro ao verificar status VIP.`
+          });
+        } catch (e) {}
       }
     }
   },
