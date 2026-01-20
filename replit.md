@@ -92,6 +92,25 @@ Preferred communication style: Simple, everyday language.
 - Leaderboard and rank display commands
 - Titles unlock at level milestones (1, 20, 40, 70, 90, 110, 140, 200)
 
+### Server VIP System
+- **Per-server VIP plans** allow server admins to create and sell VIP subscriptions
+- Each server can configure multiple VIP plans with custom names, prices, and durations
+- Payment via MercadoPago Pix (instant Brazilian payment method)
+- Automatic role assignment when VIP is purchased
+- Database tables:
+  - `server_vip_config` - Stores VIP plan configuration per server (name, price, duration, role)
+  - `server_vip_purchases` - Tracks purchases with payment status and expiration
+- Commands:
+  - `/vipconfig` - Admin command to create, edit, list, or remove VIP plans
+  - `/vip loja` - Show available VIP plans for purchase
+  - `/vip comprar` - Generate Pix payment for VIP plan
+  - `/vip status` - Check current VIP status and expiration
+- Security features:
+  - Atomic idempotency with unique mp_payment_id index
+  - External reference validation
+  - Payment amount verification
+  - Role assignment fallback in status check
+
 ### Premium Store (MercadoPago Integration)
 - Real-money purchases via MercadoPago Checkout
 - Payment methods: Pix, Cartão de Crédito/Débito, Boleto
