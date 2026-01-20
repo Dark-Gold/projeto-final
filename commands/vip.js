@@ -192,22 +192,21 @@ module.exports = {
           items: [
             {
               id: `vip_${plan.id}`,
-              title: `VIP ${plan.plan_name} - ${interaction.guild.name}`,
-              description: plan.plan_description,
+              title: plan.plan_name,
+              description: plan.plan_description || `VIP - ${interaction.guild.name}`,
               quantity: 1,
               currency_id: "BRL",
               unit_price: plan.price_cents / 100
             }
           ],
-          payer: {
-            email: `${userId}@discord.user`
-          },
           external_reference: externalReference,
-          notification_url: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/api/vip-webhook`,
-          payment_methods: {
-            excluded_payment_types: [],
-            installments: 1
-          }
+          back_urls: {
+            success: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/vip-success`,
+            failure: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/vip-failure`,
+            pending: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/vip-pending`
+          },
+          auto_return: "approved",
+          notification_url: `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : process.env.REPLIT_DEPLOYMENT_URL || "https://denoxisbot.replit.app"}/api/vip-webhook`
         }
       });
 
