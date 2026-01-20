@@ -754,7 +754,7 @@ app.put("/api/guilds/:guildId/vip/token", authMiddleware, async (req, res) => {
     }
     
     const existing = await vipPool.query(
-      "SELECT id FROM server_vip_config WHERE guild_id = $1 LIMIT 1",
+      "SELECT id FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
       [req.params.guildId]
     );
     
@@ -766,7 +766,7 @@ app.put("/api/guilds/:guildId/vip/token", authMiddleware, async (req, res) => {
       );
     } else {
       await vipPool.query(
-        "UPDATE server_vip_config SET mp_access_token = $1 WHERE guild_id = $2",
+        "UPDATE server_vip_config SET mp_access_token = $1 WHERE guild_id = $2 AND plan_name = '__config__'",
         [mp_access_token, req.params.guildId]
       );
     }
@@ -784,7 +784,7 @@ app.get("/api/guilds/:guildId/vip/token-status", authMiddleware, async (req, res
   
   try {
     const result = await vipPool.query(
-      "SELECT mp_access_token FROM server_vip_config WHERE guild_id = $1 AND mp_access_token IS NOT NULL LIMIT 1",
+      "SELECT mp_access_token FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' AND mp_access_token IS NOT NULL LIMIT 1",
       [req.params.guildId]
     );
     res.json({ hasToken: result.rows.length > 0 && result.rows[0].mp_access_token });
@@ -805,13 +805,13 @@ app.put("/api/guilds/:guildId/vip/pixkey", authMiddleware, async (req, res) => {
     }
     
     const existing = await vipPool.query(
-      "SELECT id FROM server_vip_config WHERE guild_id = $1 LIMIT 1",
+      "SELECT id FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
       [req.params.guildId]
     );
     
     if (existing.rows.length > 0) {
       await vipPool.query(
-        "UPDATE server_vip_config SET pix_key = $1 WHERE guild_id = $2",
+        "UPDATE server_vip_config SET pix_key = $1 WHERE guild_id = $2 AND plan_name = '__config__'",
         [pix_key, req.params.guildId]
       );
     } else {
@@ -834,7 +834,7 @@ app.get("/api/guilds/:guildId/vip/pixkey-status", authMiddleware, async (req, re
   
   try {
     const result = await vipPool.query(
-      "SELECT pix_key FROM server_vip_config WHERE guild_id = $1 AND pix_key IS NOT NULL LIMIT 1",
+      "SELECT pix_key FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' AND pix_key IS NOT NULL LIMIT 1",
       [req.params.guildId]
     );
     if (result.rows.length > 0 && result.rows[0].pix_key) {
@@ -845,6 +845,99 @@ app.get("/api/guilds/:guildId/vip/pixkey-status", authMiddleware, async (req, re
     }
   } catch (err) {
     res.json({ hasPixKey: false });
+  }
+});
+
+// ================= API: VIP - CONFIGURAÇÃO COMPLETA =================
+app.get("/api/guilds/:guildId/vip/config", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const result = await vipPool.query(
+      "SELECT payment_mode, shop_title, shop_description, pix_key, mp_access_token FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
+      [req.params.guildId]
+    );
+    if (result.rows.length > 0) {
+      const row = result.rows[0];
+      res.json({
+        payment_mode: row.payment_mode || 'auto',
+        shop_title: row.shop_title || '',
+        shop_description: row.shop_description || '',
+        hasPixKey: !!row.pix_key,
+        pixKeyPreview: row.pix_key ? row.pix_key.substring(0, 10) : '',
+        hasMpToken: !!row.mp_access_token
+      });
+    } else {
+      res.json({ payment_mode: 'auto', shop_title: '', shop_description: '', hasPixKey: false, hasMpToken: false });
+    }
+  } catch (err) {
+    res.json({ payment_mode: 'auto', shop_title: '', shop_description: '', hasPixKey: false, hasMpToken: false });
+  }
+});
+
+// ================= API: VIP - SALVAR MODO DE PAGAMENTO =================
+app.put("/api/guilds/:guildId/vip/payment-mode", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const { payment_mode } = req.body;
+    
+    if (!['auto', 'mercadopago', 'pix_manual'].includes(payment_mode)) {
+      return res.status(400).json({ error: "Modo inválido" });
+    }
+    
+    const existing = await vipPool.query(
+      "SELECT id FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
+      [req.params.guildId]
+    );
+    
+    if (existing.rows.length > 0) {
+      await vipPool.query(
+        "UPDATE server_vip_config SET payment_mode = $1 WHERE guild_id = $2 AND plan_name = '__config__'",
+        [payment_mode, req.params.guildId]
+      );
+    } else {
+      await vipPool.query(
+        "INSERT INTO server_vip_config (guild_id, plan_name, payment_mode) VALUES ($1, '__config__', $2)",
+        [req.params.guildId, payment_mode]
+      );
+    }
+    
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Erro ao salvar modo de pagamento:", err);
+    res.status(500).json({ error: "Erro ao salvar" });
+  }
+});
+
+// ================= API: VIP - SALVAR TEXTOS DA LOJA =================
+app.put("/api/guilds/:guildId/vip/texts", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const { shop_title, shop_description } = req.body;
+    
+    const existing = await vipPool.query(
+      "SELECT id FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
+      [req.params.guildId]
+    );
+    
+    if (existing.rows.length > 0) {
+      await vipPool.query(
+        "UPDATE server_vip_config SET shop_title = $1, shop_description = $2 WHERE guild_id = $3 AND plan_name = '__config__'",
+        [shop_title || null, shop_description || null, req.params.guildId]
+      );
+    } else {
+      await vipPool.query(
+        "INSERT INTO server_vip_config (guild_id, plan_name, shop_title, shop_description) VALUES ($1, '__config__', $2, $3)",
+        [req.params.guildId, shop_title || null, shop_description || null]
+      );
+    }
+    
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Erro ao salvar textos VIP:", err);
+    res.status(500).json({ error: "Erro ao salvar" });
   }
 });
 
@@ -2399,8 +2492,7 @@ function getDashboardHTML(user, token) {
                 panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 
                 loadVipPlans(server.id);
-                checkMpTokenStatus(server.id);
-                checkPixKeyStatus(server.id);
+                loadVipConfig(server.id);
             }
             
             async function checkMpTokenStatus(guildId) {
@@ -3007,8 +3099,19 @@ function getDashboardHTML(user, token) {
                                     </div>
                                     <div class="config-row">
                                         <div>
+                                            <div class="config-label">Modo de Pagamento</div>
+                                            <div class="config-hint">Escolha como receber pagamentos VIP</div>
+                                        </div>
+                                        <select class="select-field" id="paymentmode-\${server.id}" onchange="savePaymentMode('\${server.id}')" style="width: 200px;">
+                                            <option value="auto">Automático (usa o disponível)</option>
+                                            <option value="mercadopago">Apenas Mercado Pago</option>
+                                            <option value="pix_manual">Apenas Pix Manual</option>
+                                        </select>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
                                             <div class="config-label">Chave Pix (Manual)</div>
-                                            <div class="config-hint">CPF, email, telefone ou chave aleatória - você confirma pagamentos manualmente</div>
+                                            <div class="config-hint">CPF, email, telefone ou chave aleatória</div>
                                         </div>
                                         <div style="display: flex; gap: 8px; align-items: center;">
                                             <input type="text" class="input-field wide" id="pixkey-\${server.id}" placeholder="email@exemplo.com ou CPF" style="width: 200px;">
@@ -3016,17 +3119,33 @@ function getDashboardHTML(user, token) {
                                             <span id="pixkey-status-\${server.id}" style="font-size: 12px;"></span>
                                         </div>
                                     </div>
-                                    <div style="text-align: center; color: #888; font-size: 12px; margin: 8px 0;">— ou —</div>
                                     <div class="config-row">
                                         <div>
-                                            <div class="config-label">Token Mercado Pago (Automático)</div>
-                                            <div class="config-hint">Access Token para pagamentos automáticos com QR code</div>
+                                            <div class="config-label">Token Mercado Pago</div>
+                                            <div class="config-hint">Access Token para QR code automático</div>
                                         </div>
                                         <div style="display: flex; gap: 8px; align-items: center;">
                                             <input type="password" class="input-field wide" id="mptoken-\${server.id}" placeholder="APP_USR-..." style="width: 200px;">
                                             <button class="save-btn" style="padding: 8px 12px; font-size: 12px;" onclick="saveMpToken('\${server.id}')">Salvar</button>
                                             <span id="mptoken-status-\${server.id}" style="font-size: 12px;"></span>
                                         </div>
+                                    </div>
+                                    <div style="margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
+                                        <div class="config-row full-width">
+                                            <div style="width: 100%;">
+                                                <div class="config-label">Título da Loja VIP</div>
+                                                <div class="config-hint">Título exibido na loja VIP (opcional)</div>
+                                                <input type="text" class="input-field" id="viptitle-\${server.id}" placeholder="Loja VIP do Servidor" style="width: 100%;">
+                                            </div>
+                                        </div>
+                                        <div class="config-row full-width">
+                                            <div style="width: 100%;">
+                                                <div class="config-label">Descrição da Loja VIP</div>
+                                                <div class="config-hint">Texto exibido na loja VIP (opcional)</div>
+                                                <textarea class="textarea-field" id="vipdesc-\${server.id}" placeholder="Seja VIP e ganhe benefícios exclusivos!"></textarea>
+                                            </div>
+                                        </div>
+                                        <button class="save-btn" style="margin-top: 8px; padding: 8px 16px; font-size: 12px;" onclick="saveVipTexts('\${server.id}')">Salvar Textos VIP</button>
                                     </div>
                                     <div style="margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
                                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
@@ -3211,6 +3330,66 @@ function getDashboardHTML(user, token) {
                     if (data.hasPixKey && data.pixKeyPreview) {
                         const input = document.getElementById('pixkey-' + guildId);
                         if (input) input.placeholder = data.pixKeyPreview + '... (configurado)';
+                    }
+                } catch (err) {}
+            }
+            
+            async function savePaymentMode(guildId) {
+                const select = document.getElementById('paymentmode-' + guildId);
+                const mode = select.value;
+                
+                try {
+                    await fetch('/api/guilds/' + guildId + '/vip/payment-mode?token=' + getToken(), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ payment_mode: mode })
+                    });
+                } catch (err) {}
+            }
+            
+            async function saveVipTexts(guildId) {
+                const title = document.getElementById('viptitle-' + guildId).value.trim();
+                const desc = document.getElementById('vipdesc-' + guildId).value.trim();
+                
+                try {
+                    const res = await fetch('/api/guilds/' + guildId + '/vip/texts?token=' + getToken(), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ shop_title: title, shop_description: desc })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        alert('Textos salvos com sucesso!');
+                    }
+                } catch (err) {
+                    alert('Erro ao salvar textos');
+                }
+            }
+            
+            async function loadVipConfig(guildId) {
+                try {
+                    const res = await fetch('/api/guilds/' + guildId + '/vip/config?token=' + getToken());
+                    const data = await res.json();
+                    
+                    if (data.payment_mode) {
+                        const select = document.getElementById('paymentmode-' + guildId);
+                        if (select) select.value = data.payment_mode;
+                    }
+                    if (data.shop_title) {
+                        const input = document.getElementById('viptitle-' + guildId);
+                        if (input) input.value = data.shop_title;
+                    }
+                    if (data.shop_description) {
+                        const textarea = document.getElementById('vipdesc-' + guildId);
+                        if (textarea) textarea.value = data.shop_description;
+                    }
+                    if (data.hasPixKey && data.pixKeyPreview) {
+                        const input = document.getElementById('pixkey-' + guildId);
+                        if (input) input.placeholder = data.pixKeyPreview + '... (configurado)';
+                    }
+                    if (data.hasMpToken) {
+                        const input = document.getElementById('mptoken-' + guildId);
+                        if (input) input.placeholder = '••••••••• (configurado)';
                     }
                 } catch (err) {}
             }

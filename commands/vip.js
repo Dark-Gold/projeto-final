@@ -5,22 +5,32 @@ const { MercadoPagoConfig, Payment } = require("mercadopago");
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
-async function getMpClient(guildId) {
+async function getPaymentConfig(guildId) {
   const result = await pool.query(
-    "SELECT mp_access_token FROM server_vip_config WHERE guild_id = $1 AND mp_access_token IS NOT NULL LIMIT 1",
+    "SELECT payment_mode, mp_access_token, pix_key FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
     [guildId]
   );
-  const token = result.rows[0]?.mp_access_token || process.env.MERCADOPAGO_ACCESS_TOKEN;
+  return {
+    mode: result.rows[0]?.payment_mode || 'auto',
+    mpToken: result.rows[0]?.mp_access_token || null,
+    pixKey: result.rows[0]?.pix_key || null
+  };
+}
+
+async function getMpClient(guildId) {
+  const config = await getPaymentConfig(guildId);
+  if (config.mode === 'pix_manual') return null;
+  
+  const token = config.mpToken || process.env.MERCADOPAGO_ACCESS_TOKEN;
   if (!token) return null;
   return new MercadoPagoConfig({ accessToken: token });
 }
 
 async function getPixKey(guildId) {
-  const result = await pool.query(
-    "SELECT pix_key FROM server_vip_config WHERE guild_id = $1 AND pix_key IS NOT NULL LIMIT 1",
-    [guildId]
-  );
-  return result.rows[0]?.pix_key || null;
+  const config = await getPaymentConfig(guildId);
+  if (config.mode === 'mercadopago') return null;
+  
+  return config.pixKey || null;
 }
 
 module.exports = {
@@ -54,7 +64,7 @@ module.exports = {
         await interaction.deferReply();
         
         const result = await pool.query(
-          "SELECT * FROM server_vip_config WHERE guild_id = $1 AND active = true ORDER BY price_cents",
+          "SELECT * FROM server_vip_config WHERE guild_id = $1 AND active = true AND plan_name != '__config__' ORDER BY price_cents",
           [guildId]
         );
 
@@ -64,10 +74,19 @@ module.exports = {
           });
         }
 
+        const configResult = await pool.query(
+          "SELECT shop_title, shop_description FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
+          [guildId]
+        );
+        const shopConfig = configResult.rows[0] || {};
+        
+        const shopTitle = shopConfig.shop_title || `Loja VIP - ${interaction.guild.name}`;
+        const shopDesc = shopConfig.shop_description || "Escolha um plano VIP para comprar!\nPagamento via **Pix** (qualquer banco)";
+
         const embed = new EmbedBuilder()
           .setColor(0xFFD700)
-          .setTitle(`${getEmoji("vip")} | Loja VIP - ${interaction.guild.name}`)
-          .setDescription("Escolha um plano VIP para comprar!\nPagamento via **Pix** (qualquer banco)")
+          .setTitle(`${getEmoji("vip")} | ${shopTitle}`)
+          .setDescription(shopDesc)
           .setThumbnail(interaction.guild.iconURL({ size: 256 }))
           .setFooter({ text: "Clique no botão do plano desejado" });
 
