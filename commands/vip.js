@@ -156,16 +156,21 @@ module.exports = {
         await interaction.editReply({ embeds: [embed], components: [row] });
 
       } catch (err) {
-        console.error("Erro ao processar compra VIP:", err);
+        console.error("Erro ao processar compra VIP:", err.message || err);
+        console.error("Stack:", err.stack);
+        
+        const errorMsg = err.message?.includes("accessToken") 
+          ? "Token de pagamento não configurado." 
+          : "Erro ao processar compra. Tente novamente.";
         
         if (interaction.deferred) {
           await interaction.editReply({
-            content: `${getEmoji("error")} | Erro ao processar compra. Tente novamente.`
+            content: `${getEmoji("error")} | ${errorMsg}`
           });
         } else {
           await interaction.reply({
-            content: `${getEmoji("error")} | Erro ao processar compra. Tente novamente.`,
-            ephemeral: true
+            content: `${getEmoji("error")} | ${errorMsg}`,
+            flags: 64
           });
         }
       }
