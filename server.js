@@ -665,6 +665,8 @@ app.get("/api/guilds/:guildId/roles", authMiddleware, async (req, res) => {
       return res.status(404).json({ error: "Servidor não encontrado" });
     }
     
+    await guild.roles.fetch();
+    
     const roles = guild.roles.cache
       .filter(r => r.id !== guild.id && !r.managed)
       .sort((a, b) => b.position - a.position)
