@@ -1,10 +1,10 @@
 {
   "1023357445063581776": {
     "919449152402886696": {
-      "xp": 795,
-      "level": 8,
+      "xp": 1185,
+      "level": 12,
       "username": "apenas_samzin",
-      "avatarURL": "https://cdn.discordapp.com/avatars/919449152402886696/3fe810fffd2c35375422583bc887b912.webp?size=128"
+      "avatarURL": "https://cdn.discordapp.com/avatars/919449152402886696/657beacea87e0e22eceedf0a13cf555a.webp?size=128"
     },
     "1437918282010329138": {
       "xp": 60,
@@ -27,10 +27,26 @@
   },
   "1085393516693299270": {
     "919449152402886696": {
-      "xp": 105,
-      "level": 2,
+      "xp": 375,
+      "level": 4,
       "username": "apenas_samzin",
-      "avatarURL": "https://cdn.discordapp.com/avatars/919449152402886696/3fe810fffd2c35375422583bc887b912.webp?size=128"
+      "avatarURL": "https://cdn.discordapp.com/avatars/919449152402886696/657beacea87e0e22eceedf0a13cf555a.webp?size=128"
+    }
+  },
+  "1024120761419575336": {
+    "919449152402886696": {
+      "xp": 315,
+      "level": 4,
+      "username": "apenas_samzin",
+      "avatarURL": "https://cdn.discordapp.com/avatars/919449152402886696/b28a3409f055d5a6e842bab7df7ab567.webp?size=128"
+    }
+  },
+  "1022679451210887208": {
+    "919449152402886696": {
+      "xp": 240,
+      "level": 3,
+      "username": "apenas_samzin",
+      "avatarURL": "https://cdn.discordapp.com/avatars/919449152402886696/705343344720cfabf20acf27eeb9a519.webp?size=128"
     }
   }
 }

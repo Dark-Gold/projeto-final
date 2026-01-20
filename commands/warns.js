@@ -4,12 +4,13 @@ const fs = require("fs");
 
 const WARNS_FILE = "./warns.json";
 
+// ================= ARQUIVO =================
 function loadWarns() {
   try {
     if (fs.existsSync(WARNS_FILE)) {
       return JSON.parse(fs.readFileSync(WARNS_FILE, "utf8"));
     }
-  } catch (e) {}
+  } catch {}
   return {};
 }
 
@@ -17,14 +18,20 @@ function saveWarns(data) {
   fs.writeFileSync(WARNS_FILE, JSON.stringify(data, null, 2));
 }
 
+// ================= COMANDO =================
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("warns")
     .setDescription("Ver ou limpar avisos de um membro")
     .addUserOption(opt =>
       opt.setName("usuario")
-        .setDescription("Usuário para ver avisos")
-        .setRequired(true)
+        .setDescription("Selecione um usuário do servidor")
+        .setRequired(false)
+    )
+    .addStringOption(opt =>
+      opt.setName("id")
+        .setDescription("ID do usuário (caso não esteja no servidor)")
+        .setRequired(false)
     )
     .addStringOption(opt =>
       opt.setName("acao")
@@ -37,67 +44,117 @@ module.exports = {
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
-  async execute(interaction) {
-    const target = interaction.options.getUser("usuario");
-    const action = interaction.options.getString("acao") || "ver";
+  async execute(interaction, isPrefix = false, prefixArgs = null) {
+    const client = interaction.client;
+    
+    // ================= INPUT =================
+    let input, action;
+    
+    if (isPrefix) {
+      // Caso seja pelo prefixo
+      input = prefixArgs?.[0];
+      action = prefixArgs?.[1] || "ver";
+    } else {
+      // Caso seja pelo slash
+      input = interaction.options.getUser("usuario")?.id || interaction.options.getString("id");
+      action = interaction.options.getString("acao") || "ver";
+    }
 
-    if (!target) {
+    // ================= HELP =================
+    if (!input) {
       const helpEmbed = new EmbedBuilder()
         .setColor(0xFEE75C)
-        .setAuthor({ name: "Comando: warns", iconURL: interaction.client.user.displayAvatarURL() })
+        .setAuthor({ name: "Comando: warns", iconURL: client.user.displayAvatarURL() })
         .setDescription("Visualize ou limpe os avisos de um usuário.")
         .addFields(
-          { name: "📝 Como usar", value: "`d.warns @usuario [ver/limpar]`" },
-          { name: "📋 Exemplos", value: "`d.warns @usuario`\n`d.warns @usuario limpar`" },
+          { name: "📝 Como usar", value: "`d.warns @usuario [ver/limpar]`\n`d.warns id:123456789 [ver/limpar]`" },
+          { name: "📋 Exemplos", value: "`d.warns @usuario`\n`d.warns id:123456789 limpar`" },
           { name: "🔒 Permissão", value: "Moderar Membros", inline: true },
           { name: "📁 Categoria", value: "Moderação", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
-      return interaction.reply({ embeds: [helpEmbed] });
+
+      return interaction.reply
+        ? interaction.reply({ embeds: [helpEmbed] })
+        : interaction.channel.send({ embeds: [helpEmbed] });
     }
 
+    // ================= EXTRAI ID =================
+    let userId = input;
+
+    // Remove menção <@!ID> ou <@ID>
+    const mentionMatch = input.match(/^<@!?(\d{17,20})>$/);
+    if (mentionMatch) userId = mentionMatch[1];
+
+    // Remove "id:" se a pessoa usar id:123456789
+    if (userId.startsWith("id:")) userId = userId.replace("id:", "");
+
+    if (!/^\d{17,20}$/.test(userId)) {
+      const msg = `${getEmoji("error")} | ID inválido.`;
+      return interaction.reply ? interaction.reply({ content: msg, ephemeral: true }) : interaction.channel.send(msg);
+    }
+
+    // ================= BUSCA USUÁRIO =================
+    let target;
+    try {
+      target = await client.users.fetch(userId);
+    } catch {
+      const msg = `${getEmoji("error")} | Usuário não encontrado.`;
+      return interaction.reply ? interaction.reply({ content: msg, ephemeral: true }) : interaction.channel.send(msg);
+    }
+
+    // ================= DADOS =================
     const warns = loadWarns();
     const guildId = interaction.guild.id;
-    const userId = target.id;
+    if (!warns[guildId]) warns[guildId] = {};
+    if (!warns[guildId][target.id]) warns[guildId][target.id] = [];
 
-    const userWarns = warns[guildId]?.[userId] || [];
+    const userWarns = warns[guildId][target.id];
 
+    // ================= LIMPAR =================
     if (action === "limpar") {
       if (userWarns.length === 0) {
-        return interaction.reply({ content: `${getEmoji("error")} | Este usuário não tem avisos.`, ephemeral: true });
+        const msg = `${getEmoji("error")} | Este usuário não tem avisos.`;
+        return interaction.reply ? interaction.reply({ content: msg, ephemeral: true }) : interaction.channel.send(msg);
       }
 
-      warns[guildId][userId] = [];
+      warns[guildId][target.id] = [];
       saveWarns(warns);
 
       const embed = new EmbedBuilder()
         .setColor(0x57F287)
         .setTitle(`${getEmoji("success")} | Avisos Limpos`)
-        .setDescription(`Todos os avisos de **${target.tag}** foram removidos.`)
-        .addFields({ name: "Moderador", value: interaction.user.tag })
+        .setDescription(`**<:tag:1023764733104488470> | TAG do usuário:**\n\`${target.tag}\`\n**<:id272:1462222313368981625> | ID do usuário:**\n\`${target.id}\``)
+        .addFields({ name: "**👮 | Moderador:**", value: `\`${interaction.user.tag}\`` })
         .setTimestamp();
 
-      return interaction.reply({ embeds: [embed] });
+      return interaction.reply ? interaction.reply({ embeds: [embed] }) : interaction.channel.send({ embeds: [embed] });
     }
 
+    // ================= VER =================
     if (userWarns.length === 0) {
-      return interaction.reply({ content: `${getEmoji("success")} | **${target.tag}** não tem nenhum aviso.`, ephemeral: true });
+      const msg = `${getEmoji("success")} | **${target.tag}** não possui avisos.`;
+      return interaction.reply ? interaction.reply({ content: msg, ephemeral: true }) : interaction.channel.send(msg);
     }
 
-    const warnList = userWarns.slice(-10).map((w, i) => {
-      const date = new Date(w.date).toLocaleDateString("pt-BR");
-      return `**${i + 1}.** ${w.reason}\n   Por: ${w.moderatorTag} em ${date}`;
+    const warnList = userWarns.map((w, i) => {
+      const date = new Date(w.date).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+      return `**${i + 1}. 👮 | Moderador:**\n\`${w.moderatorTag}\`\n**📄 | Motivo:**\n\`${w.reason}\`\n**🗓️ | Data:**\n\`${date}\``;
     }).join("\n\n");
 
     const embed = new EmbedBuilder()
       .setColor(0xFEE75C)
-      .setTitle(`${getEmoji("warn")} | Avisos de ${target.tag}`)
-      .setThumbnail(target.displayAvatarURL())
-      .setDescription(warnList)
+      .setTitle(`${getEmoji("warn")} | Ficha de Avisos`)
+      .setDescription(
+        `**<:tag:1023764733104488470> | TAG do usuário:**\n\`${target.tag}\`\n` +
+        `**<:id272:1462222313368981625> | ID do usuário:**\n\`${target.id}\`\n\n` +
+        warnList
+      )
+      .setThumbnail(target.displayAvatarURL({ size: 256 }))
       .setFooter({ text: `Total: ${userWarns.length} aviso(s)` })
       .setTimestamp();
 
-    await interaction.reply({ embeds: [embed] });
+    return interaction.reply ? interaction.reply({ embeds: [embed] }) : interaction.channel.send({ embeds: [embed] });
   }
 };

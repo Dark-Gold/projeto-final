@@ -16,7 +16,7 @@
     "xpBase": 15
   },
   "1023357445063581776": {
-    "atendimentoAtivo": false,
+    "atendimentoAtivo": true,
     "autoCloseTime": 1,
     "logChannel": "1023357445810171967",
     "economiaAtiva": true,
@@ -45,7 +45,7 @@
     "levelUpMessage": "",
     "antiInvite": false,
     "spamLimit": 5,
-    "antiCaps": false,
+    "antiCaps": true,
     "toxicityDetector": false,
     "contentFilter": false,
     "rpgAtivo": true,
@@ -77,7 +77,8 @@
     "embedColor": "#5865f2",
     "embedFooter": "",
     "embedTimestamp": true,
-    "prefix": "d."
+    "prefix": "d.",
+    "aiLogChannel": ""
   },
   "1024120761419575336": {
     "atendimentoAtivo": true,
