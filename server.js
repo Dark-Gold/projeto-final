@@ -731,6 +731,19 @@ app.delete("/api/guilds/:guildId/vip/plans/:planId", authMiddleware, async (req,
   if (!await checkGuildAccessAsync(req, res)) return;
   
   try {
+    const purchaseCheck = await vipPool.query(
+      "SELECT COUNT(*) FROM server_vip_purchases WHERE plan_id = $1",
+      [req.params.planId]
+    );
+    
+    if (parseInt(purchaseCheck.rows[0].count) > 0) {
+      await vipPool.query(
+        "UPDATE server_vip_config SET active = false WHERE id = $1 AND guild_id = $2",
+        [req.params.planId, req.params.guildId]
+      );
+      return res.json({ success: true, deactivated: true, message: "Plano desativado (possui compras associadas)" });
+    }
+    
     await vipPool.query(
       "DELETE FROM server_vip_config WHERE id = $1 AND guild_id = $2",
       [req.params.planId, req.params.guildId]
@@ -816,7 +829,7 @@ app.put("/api/guilds/:guildId/vip/pixkey", authMiddleware, async (req, res) => {
       );
     } else {
       await vipPool.query(
-        "INSERT INTO server_vip_config (guild_id, plan_name, pix_key) VALUES ($1, '__config__', $2)",
+        "INSERT INTO server_vip_config (guild_id, plan_name, price_cents, duration_days, active, pix_key) VALUES ($1, '__config__', 0, 0, false, $2)",
         [req.params.guildId, pix_key]
       );
     }
@@ -898,7 +911,7 @@ app.put("/api/guilds/:guildId/vip/payment-mode", authMiddleware, async (req, res
       );
     } else {
       await vipPool.query(
-        "INSERT INTO server_vip_config (guild_id, plan_name, payment_mode) VALUES ($1, '__config__', $2)",
+        "INSERT INTO server_vip_config (guild_id, plan_name, price_cents, duration_days, active, payment_mode) VALUES ($1, '__config__', 0, 0, false, $2)",
         [req.params.guildId, payment_mode]
       );
     }
@@ -929,7 +942,7 @@ app.put("/api/guilds/:guildId/vip/texts", authMiddleware, async (req, res) => {
       );
     } else {
       await vipPool.query(
-        "INSERT INTO server_vip_config (guild_id, plan_name, shop_title, shop_description) VALUES ($1, '__config__', $2, $3)",
+        "INSERT INTO server_vip_config (guild_id, plan_name, price_cents, duration_days, active, shop_title, shop_description) VALUES ($1, '__config__', 0, 0, false, $2, $3)",
         [req.params.guildId, shop_title || null, shop_description || null]
       );
     }
@@ -3129,6 +3142,13 @@ function getDashboardHTML(user, token) {
                                             <button class="save-btn" style="padding: 8px 12px; font-size: 12px;" onclick="saveMpToken('\${server.id}')">Salvar</button>
                                             <span id="mptoken-status-\${server.id}" style="font-size: 12px;"></span>
                                         </div>
+                                    </div>
+                                    <div style="background: rgba(88, 101, 242, 0.1); border-radius: 8px; padding: 12px; margin-top: 8px; font-size: 12px; color: #a0a0a0;">
+                                        <strong style="color: #5865f2;">Como obter o Token:</strong><br>
+                                        1. Acesse <a href="https://www.mercadopago.com.br/developers" target="_blank" style="color: #5865f2;">mercadopago.com.br/developers</a><br>
+                                        2. Crie ou acesse seu aplicativo<br>
+                                        3. Vá em "Credenciais de produção"<br>
+                                        4. Copie o "Access Token" (começa com APP_USR-)
                                     </div>
                                     <div style="margin-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
                                         <div class="config-row full-width">
