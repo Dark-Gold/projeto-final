@@ -1093,14 +1093,13 @@ app.get("/api/premium/history", authMiddleware, async (req, res) => {
 app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
   try {
     const userId = req.userSession.user.id;
-    const { productId, paymentMethod } = req.body;
+    const { productId } = req.body;
     
     const product = getProductById(productId);
     if (!product) {
       return res.status(400).json({ error: "Produto não encontrado" });
     }
     
-    // Verificar se já possui (para itens permanentes)
     if (['badges', 'frames', 'banners', 'titles'].includes(product.category)) {
       const hasItem = await hasPremiumItem(userId, productId);
       if (hasItem) {
@@ -1109,40 +1108,50 @@ app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
     }
     
     const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0] || req.get('host')}`;
-    const preference = getPreferenceClient();
+    const { MercadoPagoConfig, Payment } = require("mercadopago");
     
-    const preferenceData = {
-      items: [{
-        id: productId,
-        title: product.name,
-        description: product.description,
-        quantity: 1,
-        currency_id: 'BRL',
-        unit_price: product.price / 100
-      }],
-      back_urls: {
-        success: `${baseUrl}/?token=${req.sessionToken}&purchase=success`,
-        failure: `${baseUrl}/?token=${req.sessionToken}&purchase=failed`,
-        pending: `${baseUrl}/?token=${req.sessionToken}&purchase=pending`
-      },
-      auto_return: 'approved',
-      notification_url: `${baseUrl}/api/mercadopago/webhook`,
-      metadata: {
-        user_id: userId,
-        product_id: productId,
-        category: product.category
-      },
-      payment_methods: {
-        excluded_payment_types: [],
-        installments: 1,
-        default_payment_method_id: null
-      },
-      statement_descriptor: 'DENOXIS'
-    };
+    if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
+      return res.status(500).json({ error: "Sistema de pagamento não configurado" });
+    }
     
-    const result = await preference.create({ body: preferenceData });
+    const mpClient = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN });
+    const payment = new Payment(mpClient);
     
-    res.json({ url: result.init_point });
+    const externalReference = `premium_${userId}_${productId}_${Date.now()}`;
+    
+    const paymentData = await payment.create({
+      body: {
+        transaction_amount: product.price / 100,
+        description: `${product.name} - Denoxis Bot`,
+        payment_method_id: "pix",
+        external_reference: externalReference,
+        notification_url: `${baseUrl}/api/mercadopago/webhook`,
+        payer: {
+          email: "comprador@denoxis.com"
+        }
+      }
+    });
+    
+    const pixData = paymentData.point_of_interaction?.transaction_data;
+    
+    if (!pixData || !pixData.qr_code) {
+      return res.status(500).json({ error: "Erro ao gerar código Pix" });
+    }
+    
+    await premiumPool.query(
+      `INSERT INTO premium_purchases (user_id, product_id, product_name, category, price_cents, payment_id, status)
+       VALUES ($1, $2, $3, $4, $5, $6, 'pending')`,
+      [userId, productId, product.name, product.category, product.price, paymentData.id.toString()]
+    );
+    
+    res.json({ 
+      pix: true,
+      qrCode: pixData.qr_code,
+      qrCodeBase64: pixData.qr_code_base64,
+      value: (product.price / 100).toFixed(2).replace('.', ','),
+      productName: product.name,
+      paymentId: paymentData.id
+    });
   } catch (err) {
     console.error("Erro no checkout:", err);
     res.status(500).json({ error: "Erro ao criar checkout" });
@@ -3944,7 +3953,7 @@ function getDashboardHTML(user, token) {
                     const btn = evt ? evt.currentTarget : document.activeElement;
                     if (btn) {
                         btn.disabled = true;
-                        btn.innerHTML = '&#8987; Processando...';
+                        btn.innerHTML = '&#8987; Gerando Pix...';
                     }
                     
                     const res = await fetch('/api/premium/checkout?token=' + getToken(), {
@@ -3954,16 +3963,71 @@ function getDashboardHTML(user, token) {
                     });
                     const data = await res.json();
                     
-                    if (data.url) {
-                        window.location.href = data.url;
+                    if (data.pix) {
+                        showPixModal(data);
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = '&#128176; Comprar';
+                        }
                     } else {
                         alert(data.error || 'Erro ao processar compra');
-                        btn.disabled = false;
-                        btn.innerHTML = '&#128176; Comprar';
+                        if (btn) {
+                            btn.disabled = false;
+                            btn.innerHTML = '&#128176; Comprar';
+                        }
                     }
                 } catch (err) {
                     alert('Erro ao processar compra');
                 }
+            }
+            
+            function showPixModal(data) {
+                const existing = document.getElementById('pix-modal');
+                if (existing) existing.remove();
+                
+                const modal = document.createElement('div');
+                modal.id = 'pix-modal';
+                modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;z-index:9999;';
+                modal.innerHTML = \`
+                    <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:16px;padding:24px;width:420px;max-width:95vw;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                            <h3 style="margin:0;color:#fff;font-size:18px;">&#128179; Pagamento Pix</h3>
+                            <button onclick="document.getElementById('pix-modal').remove()" style="background:none;border:none;color:#888;font-size:24px;cursor:pointer;">&times;</button>
+                        </div>
+                        <div style="background:#fff;padding:16px;border-radius:12px;margin-bottom:16px;">
+                            <img src="data:image/png;base64,\${data.qrCodeBase64}" alt="QR Code Pix" style="width:200px;height:200px;">
+                        </div>
+                        <div style="margin-bottom:16px;">
+                            <div style="color:#10b981;font-size:24px;font-weight:700;">R$ \${data.value}</div>
+                            <div style="color:#888;font-size:14px;">\${data.productName}</div>
+                        </div>
+                        <div style="margin-bottom:16px;">
+                            <div style="color:#888;font-size:12px;margin-bottom:8px;">Pix Copia e Cola:</div>
+                            <div style="background:rgba(0,0,0,0.3);padding:12px;border-radius:8px;font-family:monospace;font-size:11px;color:#aaa;word-break:break-all;max-height:80px;overflow-y:auto;" id="pix-code">\${data.qrCode}</div>
+                        </div>
+                        <button onclick="copyPixCode()" style="width:100%;padding:12px;background:linear-gradient(135deg,#8b5cf6,#6366f1);border:none;border-radius:8px;color:#fff;font-weight:600;cursor:pointer;font-size:14px;">
+                            &#128203; Copiar Código Pix
+                        </button>
+                        <div style="margin-top:12px;color:#f59e0b;font-size:12px;">&#9888;&#65039; O pagamento expira em 30 minutos</div>
+                        <div style="margin-top:8px;color:#888;font-size:11px;">Após o pagamento, o item será liberado automaticamente</div>
+                    </div>
+                \`;
+                document.body.appendChild(modal);
+            }
+            
+            function copyPixCode() {
+                const code = document.getElementById('pix-code').textContent;
+                navigator.clipboard.writeText(code).then(() => {
+                    alert('Código Pix copiado!');
+                }).catch(() => {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = code;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                    alert('Código Pix copiado!');
+                });
             }
             
             function showPage(pageName) {
