@@ -1138,7 +1138,7 @@ app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
       return res.status(500).json({ error: "Erro ao gerar código Pix" });
     }
     
-    await premiumPool.query(
+    await vipPool.query(
       `INSERT INTO premium_purchases (user_id, product_id, product_name, category, price_cents, payment_id, status)
        VALUES ($1, $2, $3, $4, $5, $6, 'pending')`,
       [userId, productId, product.name, product.category, product.price, paymentData.id.toString()]
