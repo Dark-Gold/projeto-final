@@ -113,9 +113,17 @@ module.exports = {
 
       } catch (err) {
         console.error("Erro ao criar plano VIP:", err);
+        
+        if (err.code === '23505') {
+          return interaction.reply({
+            content: `${getEmoji("error")} | Já existe um plano VIP com o nome **${nome}** neste servidor.`,
+            flags: 64
+          });
+        }
+        
         await interaction.reply({
           content: `${getEmoji("error")} | Erro ao criar plano VIP.`,
-          ephemeral: true
+          flags: 64
         });
       }
     }
