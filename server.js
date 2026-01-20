@@ -655,22 +655,24 @@ app.get("/api/guilds/:guildId/roles", authMiddleware, async (req, res) => {
   if (!await checkGuildAccessAsync(req, res)) return;
   
   try {
-    const discordClient = getDiscordClient();
-    if (!discordClient) {
-      return res.status(503).json({ error: "Bot não está conectado" });
-    }
+    const rolesRes = await fetch(`https://discord.com/api/v10/guilds/${req.params.guildId}/roles`, {
+      headers: { Authorization: `Bot ${process.env.TOKEN}` }
+    });
     
-    const guild = await discordClient.guilds.fetch(req.params.guildId).catch(() => null);
-    if (!guild) {
+    if (!rolesRes.ok) {
       return res.status(404).json({ error: "Servidor não encontrado" });
     }
     
-    await guild.roles.fetch();
+    const allRoles = await rolesRes.json();
     
-    const roles = guild.roles.cache
-      .filter(r => r.id !== guild.id && !r.managed)
+    const roles = allRoles
+      .filter(r => r.id !== req.params.guildId && !r.managed)
       .sort((a, b) => b.position - a.position)
-      .map(r => ({ id: r.id, name: r.name, color: r.hexColor }));
+      .map(r => ({ 
+        id: r.id, 
+        name: r.name, 
+        color: r.color ? `#${r.color.toString(16).padStart(6, '0')}` : '#99aab5' 
+      }));
     
     res.json(roles);
   } catch (err) {
