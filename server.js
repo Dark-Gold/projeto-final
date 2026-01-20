@@ -894,7 +894,7 @@ app.get("/api/guilds/:guildId/vip/config", authMiddleware, async (req, res) => {
   
   try {
     const result = await vipPool.query(
-      "SELECT payment_mode, shop_title, shop_description, pix_key, mp_access_token FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
+      "SELECT payment_mode, shop_title, shop_description, pix_key, mp_access_token, payment_url FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
       [req.params.guildId]
     );
     if (result.rows.length > 0) {
@@ -905,10 +905,12 @@ app.get("/api/guilds/:guildId/vip/config", authMiddleware, async (req, res) => {
         shop_description: row.shop_description || '',
         hasPixKey: !!row.pix_key,
         pixKeyPreview: row.pix_key ? row.pix_key.substring(0, 10) : '',
-        hasMpToken: !!row.mp_access_token
+        hasMpToken: !!row.mp_access_token,
+        hasPaymentUrl: !!row.payment_url,
+        paymentUrlPreview: row.payment_url ? row.payment_url.substring(0, 25) : ''
       });
     } else {
-      res.json({ payment_mode: 'auto', shop_title: '', shop_description: '', hasPixKey: false, hasMpToken: false });
+      res.json({ payment_mode: 'auto', shop_title: '', shop_description: '', hasPixKey: false, hasMpToken: false, hasPaymentUrl: false });
     }
   } catch (err) {
     res.json({ payment_mode: 'auto', shop_title: '', shop_description: '', hasPixKey: false, hasMpToken: false });
@@ -922,7 +924,7 @@ app.put("/api/guilds/:guildId/vip/payment-mode", authMiddleware, async (req, res
   try {
     const { payment_mode } = req.body;
     
-    if (!['auto', 'mercadopago', 'pix_manual'].includes(payment_mode)) {
+    if (!['auto', 'mercadopago', 'pix_manual', 'payment_url'].includes(payment_mode)) {
       return res.status(400).json({ error: "Modo inválido" });
     }
     
@@ -947,6 +949,41 @@ app.put("/api/guilds/:guildId/vip/payment-mode", authMiddleware, async (req, res
   } catch (err) {
     console.error("Erro ao salvar modo de pagamento:", err);
     res.status(500).json({ error: "Erro ao salvar" });
+  }
+});
+
+// ================= API: VIP - SALVAR URL DE PAGAMENTO =================
+app.put("/api/guilds/:guildId/vip/payment-url", authMiddleware, async (req, res) => {
+  if (!await checkGuildAccessAsync(req, res)) return;
+  
+  try {
+    const { payment_url } = req.body;
+    
+    if (!payment_url) {
+      return res.status(400).json({ error: "URL obrigatória" });
+    }
+    
+    const existing = await vipPool.query(
+      "SELECT id FROM server_vip_config WHERE guild_id = $1 AND plan_name = '__config__' LIMIT 1",
+      [req.params.guildId]
+    );
+    
+    if (existing.rows.length > 0) {
+      await vipPool.query(
+        "UPDATE server_vip_config SET payment_url = $1 WHERE guild_id = $2 AND plan_name = '__config__'",
+        [payment_url, req.params.guildId]
+      );
+    } else {
+      await vipPool.query(
+        "INSERT INTO server_vip_config (guild_id, plan_name, price_cents, duration_days, active, payment_url) VALUES ($1, '__config__', 0, 0, false, $2)",
+        [req.params.guildId, payment_url]
+      );
+    }
+    
+    res.json({ success: true });
+  } catch (err) {
+    console.error("Erro ao salvar URL de pagamento:", err);
+    res.status(500).json({ error: "Erro ao salvar URL" });
   }
 });
 
@@ -3144,9 +3181,21 @@ function getDashboardHTML(user, token) {
                                         </div>
                                         <select class="select-field" id="paymentmode-\${server.id}" onchange="savePaymentMode('\${server.id}')" style="width: 200px;">
                                             <option value="auto">Automático (usa o disponível)</option>
-                                            <option value="mercadopago">Apenas Mercado Pago</option>
-                                            <option value="pix_manual">Apenas Pix Manual</option>
+                                            <option value="mercadopago">Mercado Pago (QR Code)</option>
+                                            <option value="pix_manual">Chave Pix (Manual)</option>
+                                            <option value="payment_url">Link de Pagamento (URL)</option>
                                         </select>
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">URL de Pagamento</div>
+                                            <div class="config-hint">Link personalizado (PicPay, Nubank, etc)</div>
+                                        </div>
+                                        <div style="display: flex; gap: 8px; align-items: center;">
+                                            <input type="url" class="input-field wide" id="paymenturl-\${server.id}" placeholder="https://nubank.com.br/pagar/..." style="width: 200px;">
+                                            <button class="save-btn" style="padding: 8px 12px; font-size: 12px;" onclick="savePaymentUrl('\${server.id}')">Salvar</button>
+                                            <span id="paymenturl-status-\${server.id}" style="font-size: 12px;"></span>
+                                        </div>
                                     </div>
                                     <div class="config-row">
                                         <div>
@@ -3171,7 +3220,7 @@ function getDashboardHTML(user, token) {
                                         </div>
                                     </div>
                                     <div style="background: rgba(88, 101, 242, 0.1); border-radius: 8px; padding: 12px; margin-top: 8px; font-size: 12px; color: #a0a0a0;">
-                                        <strong style="color: #5865f2;">Como obter o Token:</strong><br>
+                                        <strong style="color: #5865f2;">Como obter o Token do MercadoPago:</strong><br>
                                         1. Acesse <a href="https://www.mercadopago.com.br/developers" target="_blank" style="color: #5865f2;">mercadopago.com.br/developers</a><br>
                                         2. Crie ou acesse seu aplicativo<br>
                                         3. Vá em "Credenciais de produção"<br>
@@ -3392,6 +3441,39 @@ function getDashboardHTML(user, token) {
                         body: JSON.stringify({ payment_mode: mode })
                     });
                 } catch (err) {}
+            }
+            
+            async function savePaymentUrl(guildId) {
+                const input = document.getElementById('paymenturl-' + guildId);
+                const status = document.getElementById('paymenturl-status-' + guildId);
+                const url = input.value.trim();
+                
+                if (!url) {
+                    status.style.color = '#ef4444';
+                    status.textContent = 'Digite a URL';
+                    return;
+                }
+                
+                try {
+                    const res = await fetch('/api/guilds/' + guildId + '/vip/payment-url?token=' + getToken(), {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ payment_url: url })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        status.style.color = '#10b981';
+                        status.textContent = 'Salvo!';
+                        input.placeholder = url.substring(0, 25) + '... (configurado)';
+                        input.value = '';
+                    } else {
+                        throw new Error(data.error);
+                    }
+                } catch (err) {
+                    status.style.color = '#ef4444';
+                    status.textContent = 'Erro';
+                }
+                setTimeout(() => { status.textContent = ''; }, 3000);
             }
             
             async function saveVipTexts(guildId) {
