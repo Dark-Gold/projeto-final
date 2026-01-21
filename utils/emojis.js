@@ -196,10 +196,38 @@ function getAllEmojis() {
   return Object.fromEntries(emojiCache);
 }
 
+function getEmojiImageUrl(type) {
+  const possibleNames = emojiNames[type] || [type];
+  
+  for (const name of possibleNames) {
+    const cached = emojiCache.get(name.toLowerCase());
+    if (cached) {
+      const match = cached.match(/<a?:\w+:(\d+)>/);
+      if (match) {
+        const isAnimated = cached.startsWith('<a:');
+        return `https://cdn.discordapp.com/emojis/${match[1]}.${isAnimated ? 'gif' : 'png'}?size=64`;
+      }
+    }
+  }
+  
+  for (const [cachedName, emoji] of emojiCache.entries()) {
+    if (cachedName.includes(type.toLowerCase())) {
+      const match = emoji.match(/<a?:\w+:(\d+)>/);
+      if (match) {
+        const isAnimated = emoji.startsWith('<a:');
+        return `https://cdn.discordapp.com/emojis/${match[1]}.${isAnimated ? 'gif' : 'png'}?size=64`;
+      }
+    }
+  }
+  
+  return null;
+}
+
 module.exports = {
   loadEmojis,
   getEmoji,
   getEmojiByName,
   getAllEmojis,
+  getEmojiImageUrl,
   fallbackEmojis
 };
