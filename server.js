@@ -1767,7 +1767,7 @@ function getDashboardHTML(user, token) {
             .profile-page { display: grid; grid-template-columns: 300px 1fr; gap: 2rem; max-width: 900px; }
             .profile-preview { position: sticky; top: 100px; }
             .preview-card { background: linear-gradient(135deg, rgba(30, 30, 60, 0.9) 0%, rgba(20, 20, 45, 0.9) 100%); border-radius: 16px; overflow: hidden; border: 2px solid #5865f2; transition: all 0.3s; }
-            .preview-banner { height: 80px; background: url('/public/banners/purple_cosmic_nebula_banner.png') center/cover; }
+            .preview-banner { height: 80px; background: linear-gradient(135deg, #5865f2, #7c3aed); }
             .preview-avatar { width: 70px; height: 70px; border-radius: 50%; border: 4px solid #1a1a35; margin: -35px auto 0; overflow: hidden; background: #2a2a4a; transition: all 0.3s; }
             .preview-avatar img { width: 100%; height: 100%; object-fit: cover; }
             .preview-avatar.frame-gold { border: 4px solid #ffd700; box-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
@@ -2108,24 +2108,32 @@ function getDashboardHTML(user, token) {
                             <div class="option-card">
                                 <div class="option-title">&#127749; Banner do Perfil</div>
                                 <div class="banner-grid">
-                                    <div class="banner-option selected" data-banner="cosmic" onclick="selectBanner('cosmic')">
-                                        <div class="banner-preview" style="background: url('/public/banners/purple_cosmic_nebula_banner.png') center/cover;"></div>
-                                        <span style="font-size:10px;color:#888;">Cósmico</span>
+                                    <div class="banner-option selected" data-banner="gradient1" onclick="selectBanner('gradient1')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #5865f2, #7c3aed);"></div>
+                                        <span style="font-size:10px;color:#888;">Roxo</span>
                                     </div>
-                                    <div class="banner-option" data-banner="cyber" onclick="selectBanner('cyber')">
-                                        <div class="banner-preview" style="background: url('/public/banners/cyberpunk_circuit_banner.png') center/cover;"></div>
-                                        <span style="font-size:10px;color:#888;">Cyber</span>
+                                    <div class="banner-option" data-banner="gradient2" onclick="selectBanner('gradient2')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #10b981, #06b6d4);"></div>
+                                        <span style="font-size:10px;color:#888;">Esmeralda</span>
                                     </div>
-                                    <div class="banner-option" data-banner="crystal" onclick="selectBanner('crystal')">
-                                        <div class="banner-preview" style="background: url('/public/banners/crystal_cave_banner.png') center/cover;"></div>
-                                        <span style="font-size:10px;color:#888;">Cristal</span>
+                                    <div class="banner-option" data-banner="gradient3" onclick="selectBanner('gradient3')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #f59e0b, #ef4444);"></div>
+                                        <span style="font-size:10px;color:#888;">Laranja</span>
                                     </div>
-                                    <div class="banner-option" data-banner="waves" onclick="selectBanner('waves')">
-                                        <div class="banner-preview" style="background: url('/public/banners/gradient_waves_banner.png') center/cover;"></div>
-                                        <span style="font-size:10px;color:#888;">Ondas</span>
+                                    <div class="banner-option" data-banner="gradient4" onclick="selectBanner('gradient4')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);"></div>
+                                        <span style="font-size:10px;color:#888;">Rosa</span>
+                                    </div>
+                                    <div class="banner-option" data-banner="gradient5" onclick="selectBanner('gradient5')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #1a1a35, #2d2d5a);"></div>
+                                        <span style="font-size:10px;color:#888;">Noite</span>
+                                    </div>
+                                    <div class="banner-option" data-banner="gradient6" onclick="selectBanner('gradient6')">
+                                        <div class="banner-preview" style="background: linear-gradient(135deg, #0f172a, #1e3a5f);"></div>
+                                        <span style="font-size:10px;color:#888;">Oceano</span>
                                     </div>
                                 </div>
-                                <div style="margin-top:12px;color:#888;font-size:12px;">&#128081; Banners Premium (compre na Loja)</div>
+                                <div style="margin-top:12px;color:#888;font-size:12px;">&#128081; Mais banners na Loja Premium</div>
                             </div>
                             
                             <div class="option-card">
@@ -3652,20 +3660,25 @@ function getDashboardHTML(user, token) {
             
             
             let selectedColor = '#5865f2';
-            let selectedBanner = 'cosmic';
+            let selectedBanner = 'gradient1';
             let selectedFrame = 'none';
             const bannerStyles = {
-                cosmic: "url('/public/banners/purple_cosmic_nebula_banner.png') center/cover",
-                cyber: "url('/public/banners/cyberpunk_circuit_banner.png') center/cover",
-                crystal: "url('/public/banners/crystal_cave_banner.png') center/cover",
-                waves: "url('/public/banners/gradient_waves_banner.png') center/cover",
-                sunset: "url('/public/banners/ocean_sunset_banner.png') center/cover",
-                aurora: "url('/public/banners/aurora_borealis_banner.png') center/cover",
-                sakura: "url('/public/banners/sakura_cherry_blossom_banner.png') center/cover",
-                neon: "url('/public/banners/neon_city_banner.png') center/cover",
-                forest: "url('/public/banners/enchanted_forest_banner.png') center/cover",
-                galaxy: "url('/public/banners/colorful_galaxy_banner.png') center/cover",
-                gradient1: 'linear-gradient(135deg, #5865f2, #7c3aed)'
+                gradient1: "linear-gradient(135deg, #5865f2, #7c3aed)",
+                gradient2: "linear-gradient(135deg, #10b981, #06b6d4)",
+                gradient3: "linear-gradient(135deg, #f59e0b, #ef4444)",
+                gradient4: "linear-gradient(135deg, #ec4899, #8b5cf6)",
+                gradient5: "linear-gradient(135deg, #1a1a35, #2d2d5a)",
+                gradient6: "linear-gradient(135deg, #0f172a, #1e3a5f)",
+                neon_purple: "linear-gradient(135deg, #9333ea, #c026d3)",
+                cyber_blue: "linear-gradient(135deg, #0ea5e9, #6366f1)",
+                midnight: "linear-gradient(135deg, #0f0f23, #1e1e3f)",
+                sunset: "linear-gradient(135deg, #f97316, #ec4899)",
+                aurora: "linear-gradient(135deg, #22d3ee, #a855f7)",
+                ocean: "linear-gradient(135deg, #0369a1, #0891b2)",
+                fire: "linear-gradient(135deg, #dc2626, #f97316)",
+                sakura: "linear-gradient(135deg, #f472b6, #fda4af)",
+                galaxy: "linear-gradient(135deg, #4c1d95, #1e1b4b)",
+                rainbow: "linear-gradient(90deg, #ef4444, #eab308, #22c55e, #3b82f6, #a855f7)"
             };
             
             function selectColor(color) {
