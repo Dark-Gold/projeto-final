@@ -3663,22 +3663,22 @@ function getDashboardHTML(user, token) {
             let selectedBanner = 'gradient1';
             let selectedFrame = 'none';
             const bannerStyles = {
-                gradient1: "linear-gradient(135deg, #5865f2, #7c3aed)",
-                gradient2: "linear-gradient(135deg, #10b981, #06b6d4)",
-                gradient3: "linear-gradient(135deg, #f59e0b, #ef4444)",
-                gradient4: "linear-gradient(135deg, #ec4899, #8b5cf6)",
-                gradient5: "linear-gradient(135deg, #1a1a35, #2d2d5a)",
-                gradient6: "linear-gradient(135deg, #0f172a, #1e3a5f)",
-                neon_purple: "linear-gradient(135deg, #9333ea, #c026d3)",
-                cyber_blue: "linear-gradient(135deg, #0ea5e9, #6366f1)",
-                midnight: "linear-gradient(135deg, #0f0f23, #1e1e3f)",
-                sunset: "linear-gradient(135deg, #f97316, #ec4899)",
-                aurora: "linear-gradient(135deg, #22d3ee, #a855f7)",
-                ocean: "linear-gradient(135deg, #0369a1, #0891b2)",
-                fire: "linear-gradient(135deg, #dc2626, #f97316)",
-                sakura: "linear-gradient(135deg, #f472b6, #fda4af)",
-                galaxy: "linear-gradient(135deg, #4c1d95, #1e1b4b)",
-                rainbow: "linear-gradient(90deg, #ef4444, #eab308, #22c55e, #3b82f6, #a855f7)"
+                gradient1: "linear-gradient(135deg, #5865f2 0%, #7c3aed 50%, #9333ea 100%)",
+                gradient2: "linear-gradient(135deg, #10b981 0%, #06b6d4 50%, #0ea5e9 100%)",
+                gradient3: "linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #ef4444 100%)",
+                gradient4: "linear-gradient(135deg, #ec4899 0%, #d946ef 50%, #8b5cf6 100%)",
+                gradient5: "linear-gradient(180deg, #1a1a35 0%, #2d2d5a 50%, #3d3d7a 100%)",
+                gradient6: "linear-gradient(180deg, #0f172a 0%, #1e3a5f 50%, #0369a1 100%)",
+                neon_purple: "linear-gradient(135deg, #9333ea 0%, #c026d3 50%, #7c3aed 100%)",
+                cyber_blue: "linear-gradient(135deg, #0ea5e9 0%, #3b82f6 50%, #6366f1 100%)",
+                midnight: "linear-gradient(180deg, #0f0f23 0%, #1a1a3e 40%, #2d1b4e 100%)",
+                sunset: "linear-gradient(135deg, #ff6b35 0%, #f97316 30%, #ec4899 70%, #9333ea 100%)",
+                aurora: "linear-gradient(135deg, #22d3ee 0%, #06b6d4 25%, #8b5cf6 75%, #a855f7 100%)",
+                ocean: "linear-gradient(180deg, #0369a1 0%, #0891b2 40%, #164e63 100%)",
+                fire: "linear-gradient(135deg, #7f1d1d 0%, #dc2626 35%, #f97316 65%, #fbbf24 100%)",
+                sakura: "linear-gradient(135deg, #fce7f3 0%, #f9a8d4 30%, #f472b6 70%, #ec4899 100%)",
+                galaxy: "linear-gradient(135deg, #0f0f23 0%, #1e1b4b 30%, #4c1d95 60%, #7c3aed 100%)",
+                rainbow: "linear-gradient(90deg, #ef4444 0%, #f97316 17%, #eab308 33%, #22c55e 50%, #14b8a6 67%, #3b82f6 83%, #a855f7 100%)"
             };
             
             function selectColor(color) {
