@@ -68,7 +68,17 @@ const bannerGradients = {
   gradient3: ["#f59e0b", "#ef4444"],
   gradient4: ["#ec4899", "#8b5cf6"],
   gradient5: ["#1a1a35", "#2d2d5a"],
-  gradient6: ["#0f172a", "#1e3a5f"]
+  gradient6: ["#0f172a", "#1e3a5f"],
+  neon_purple: ["#9333ea", "#c026d3"],
+  cyber_blue: ["#0ea5e9", "#6366f1"],
+  midnight: ["#0f0f23", "#1e1e3f"],
+  sunset: ["#f97316", "#ec4899"],
+  aurora: ["#22d3ee", "#a855f7"],
+  ocean: ["#0369a1", "#0891b2"],
+  fire: ["#dc2626", "#f97316"],
+  sakura: ["#f472b6", "#fda4af"],
+  galaxy: ["#4c1d95", "#1e1b4b"],
+  rainbow: ["#ef4444", "#eab308", "#22c55e", "#3b82f6", "#a855f7"]
 };
 
 function loadXP() {
@@ -196,8 +206,14 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   const totalMoney = economyData.money || 0;
 
   const bannerGradient = ctx.createLinearGradient(0, 0, width, 120);
-  bannerGradient.addColorStop(0, bannerColors[0]);
-  bannerGradient.addColorStop(1, bannerColors[1]);
+  if (bannerColors.length === 2) {
+    bannerGradient.addColorStop(0, bannerColors[0]);
+    bannerGradient.addColorStop(1, bannerColors[1]);
+  } else {
+    bannerColors.forEach((color, i) => {
+      bannerGradient.addColorStop(i / (bannerColors.length - 1), color);
+    });
+  }
   ctx.fillStyle = bannerGradient;
   roundRect(ctx, 15, 15, width - 30, 110, 15);
   ctx.fill();
@@ -410,11 +426,13 @@ module.exports = {
     ),
 
   async execute(interaction) {
-    // Defer silenciosamente para prefix commands, ou normalmente para slash
-    if (interaction._isPrefix) {
-      // Para prefix, não mostra mensagem de processando
-    } else {
-      await interaction.deferReply();
+    try {
+      if (!interaction._isPrefix) {
+        await interaction.deferReply();
+      }
+    } catch (e) {
+      console.error("Erro ao defer:", e.message);
+      return;
     }
 
     const targetUser = interaction.options.getUser("usuario") || interaction.user;
