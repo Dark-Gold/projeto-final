@@ -64,9 +64,9 @@ const PROFILES_FILE = "./profiles.json";
 
 const bannerImages = {
   cosmic: "./public/banners/purple_cosmic_nebula_banner.png",
-  cyber: "./public/banners/cyber_circuit_neon_banner.png",
-  crystal: "./public/banners/crystal_cave_magic_banner.png",
-  waves: "./public/banners/fluid_gradient_waves_banner.png",
+  cyber: "./public/banners/cyberpunk_circuit_banner.png",
+  crystal: "./public/banners/crystal_cave_banner.png",
+  waves: "./public/banners/gradient_waves_banner.png",
   sunset: "./public/banners/ocean_sunset_banner.png",
   aurora: "./public/banners/aurora_borealis_banner.png",
   sakura: "./public/banners/sakura_cherry_blossom_banner.png",
