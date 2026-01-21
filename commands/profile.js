@@ -62,6 +62,25 @@ const XP_FILE = "./xp.json";
 const ECONOMY_FILE = "./economy.json";
 const PROFILES_FILE = "./profiles.json";
 
+const bannerImages = {
+  cosmic: "./public/banners/purple_cosmic_nebula_banner.png",
+  cyber: "./public/banners/cyber_circuit_neon_banner.png",
+  crystal: "./public/banners/crystal_cave_magic_banner.png",
+  waves: "./public/banners/fluid_gradient_waves_banner.png",
+  sunset: "./public/banners/ocean_sunset_banner.png",
+  aurora: "./public/banners/aurora_borealis_banner.png",
+  sakura: "./public/banners/sakura_cherry_blossom_banner.png",
+  neon: "./public/banners/neon_city_banner.png",
+  forest: "./public/banners/enchanted_forest_banner.png",
+  galaxy: "./public/banners/colorful_galaxy_banner.png",
+  gradient1: null,
+  gradient2: null,
+  gradient3: null,
+  gradient4: null,
+  gradient5: null,
+  gradient6: null
+};
+
 const bannerGradients = {
   gradient1: ["#5865f2", "#7c3aed"],
   gradient2: ["#10b981", "#06b6d4"],
@@ -157,10 +176,9 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   const ctx = canvas.getContext("2d");
 
   const profileColor = profileData.color || "#5865f2";
-  const profileBanner = profileData.banner || "gradient1";
+  const profileBanner = profileData.banner || "cosmic";
   const profileFrame = profileData.frame || "none";
   const aboutMe = profileData.bio || null;
-  const bannerColors = bannerGradients[profileBanner] || bannerGradients.gradient1;
 
   const frameStyles = {
     none: { color: null, glow: null },
@@ -195,20 +213,56 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   const title = getTitle(level);
   const totalMoney = economyData.money || 0;
 
-  const bannerGradient = ctx.createLinearGradient(0, 0, width, 120);
-  bannerGradient.addColorStop(0, bannerColors[0]);
-  bannerGradient.addColorStop(1, bannerColors[1]);
-  ctx.fillStyle = bannerGradient;
-  roundRect(ctx, 15, 15, width - 30, 110, 15);
-  ctx.fill();
+  const bannerX = 15;
+  const bannerY = (height - 110) / 2;
+  const bannerWidth = width - 30;
+  const bannerHeight = 110;
 
-  for (let i = 0; i < 5; i++) {
-    ctx.fillStyle = `rgba(255, 255, 255, ${0.03 + i * 0.01})`;
-    ctx.beginPath();
-    ctx.arc(100 + i * 150, 70, 40 + i * 10, 0, Math.PI * 2);
+  const bannerImagePath = bannerImages[profileBanner];
+  if (bannerImagePath && fs.existsSync(bannerImagePath)) {
+    try {
+      const bannerImg = await loadImage(bannerImagePath);
+      ctx.save();
+      roundRect(ctx, bannerX, bannerY, bannerWidth, bannerHeight, 15);
+      ctx.clip();
+      const imgRatio = bannerImg.width / bannerImg.height;
+      const boxRatio = bannerWidth / bannerHeight;
+      let drawW, drawH, drawX, drawY;
+      if (imgRatio > boxRatio) {
+        drawH = bannerHeight;
+        drawW = bannerImg.width * (bannerHeight / bannerImg.height);
+        drawX = bannerX - (drawW - bannerWidth) / 2;
+        drawY = bannerY;
+      } else {
+        drawW = bannerWidth;
+        drawH = bannerImg.height * (bannerWidth / bannerImg.width);
+        drawX = bannerX;
+        drawY = bannerY - (drawH - bannerHeight) / 2;
+      }
+      ctx.drawImage(bannerImg, drawX, drawY, drawW, drawH);
+      ctx.restore();
+    } catch (e) {
+      const bannerColors = bannerGradients[profileBanner] || bannerGradients.gradient1;
+      const bannerGradient = ctx.createLinearGradient(0, bannerY, width, bannerY + bannerHeight);
+      bannerGradient.addColorStop(0, bannerColors[0]);
+      bannerGradient.addColorStop(1, bannerColors[1]);
+      ctx.fillStyle = bannerGradient;
+      roundRect(ctx, bannerX, bannerY, bannerWidth, bannerHeight, 15);
+      ctx.fill();
+    }
+  } else {
+    const bannerColors = bannerGradients[profileBanner] || bannerGradients.gradient1;
+    const bannerGradient = ctx.createLinearGradient(0, bannerY, width, bannerY + bannerHeight);
+    bannerGradient.addColorStop(0, bannerColors[0]);
+    bannerGradient.addColorStop(1, bannerColors[1]);
+    ctx.fillStyle = bannerGradient;
+    roundRect(ctx, bannerX, bannerY, bannerWidth, bannerHeight, 15);
     ctx.fill();
   }
 
+  const avatarY = 45;
+  const avatarX = 55;
+  
   try {
     const avatarURL = user.displayAvatarURL({ extension: "png", size: 256 });
     const avatar = await loadImage(avatarURL);
@@ -220,123 +274,78 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
     ctx.shadowOffsetY = 5;
     
     ctx.beginPath();
-    ctx.arc(85, 140, 58, 0, Math.PI * 2);
+    ctx.arc(avatarX, avatarY, 38, 0, Math.PI * 2);
     ctx.fillStyle = "#0d0d1a";
     ctx.fill();
     ctx.restore();
 
     ctx.save();
     ctx.beginPath();
-    ctx.arc(85, 140, 52, 0, Math.PI * 2);
+    ctx.arc(avatarX, avatarY, 34, 0, Math.PI * 2);
     ctx.closePath();
     ctx.clip();
-    ctx.drawImage(avatar, 33, 88, 104, 104);
+    ctx.drawImage(avatar, avatarX - 34, avatarY - 34, 68, 68);
     ctx.restore();
 
     if (currentFrame.glow) {
       ctx.save();
       ctx.shadowColor = currentFrame.glow;
-      ctx.shadowBlur = 15;
+      ctx.shadowBlur = 12;
       ctx.strokeStyle = currentFrame.color;
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.arc(85, 140, 54, 0, Math.PI * 2);
+      ctx.arc(avatarX, avatarY, 36, 0, Math.PI * 2);
       ctx.stroke();
       ctx.restore();
     } else {
       ctx.strokeStyle = title.color;
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(85, 140, 54, 0, Math.PI * 2);
+      ctx.arc(avatarX, avatarY, 36, 0, Math.PI * 2);
       ctx.stroke();
     }
 
     ctx.fillStyle = "#43b581";
     ctx.beginPath();
-    ctx.arc(120, 175, 12, 0, Math.PI * 2);
+    ctx.arc(avatarX + 26, avatarY + 26, 9, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "#0d0d1a";
-    ctx.lineWidth = 3;
+    ctx.lineWidth = 2;
     ctx.stroke();
 
   } catch (e) {
     ctx.fillStyle = title.color;
     ctx.beginPath();
-    ctx.arc(85, 140, 52, 0, Math.PI * 2);
+    ctx.arc(avatarX, avatarY, 34, 0, Math.PI * 2);
     ctx.fill();
     
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 36px Arial";
+    ctx.font = "bold 28px Arial";
     ctx.textAlign = "center";
-    ctx.fillText(user.username.charAt(0).toUpperCase(), 85, 152);
+    ctx.fillText(user.username.charAt(0).toUpperCase(), avatarX, avatarY + 10);
     ctx.textAlign = "left";
   }
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 26px Arial";
-  ctx.fillText(user.username, 155, 160);
+  ctx.font = "bold 22px Arial";
+  ctx.fillText(user.username, 105, 40);
 
   ctx.fillStyle = title.color;
-  ctx.font = "bold 14px Arial";
-  ctx.fillText(title.name.toUpperCase(), 155, 180);
+  ctx.font = "bold 12px Arial";
+  ctx.fillText(title.name.toUpperCase(), 105, 58);
 
   ctx.fillStyle = "#b9bbbe";
-  ctx.font = "12px Arial";
-  ctx.fillText(`#${rank} de ${totalMembers} membros`, 155, 198);
+  ctx.font = "11px Arial";
+  ctx.fillText(`#${rank} de ${totalMembers} membros`, 105, 75);
 
-  ctx.fillStyle = "rgba(30, 30, 50, 0.8)";
-  roundRect(ctx, 15, 215, width - 30, 70, 12);
-  ctx.fill();
-
-  ctx.fillStyle = "#72767d";
-  ctx.font = "bold 11px Arial";
-  ctx.fillText("SOBRE MIM", 30, 235);
-
-  ctx.fillStyle = "#dcddde";
-  ctx.font = "14px Arial";
-  const displayAbout = aboutMe || "Use /sobremim para adicionar uma descrição!";
-  ctx.fillText(displayAbout, 30, 260);
-
-  const statsY = 300;
-  const statWidth = 200;
-  const statsData = [
-    { label: "NÍVEL", value: level.toString(), icon: "⭐" },
-    { label: "NOXIS", value: formatNumber(totalMoney), icon: "💰" },
-    { label: "XP TOTAL", value: formatNumber(currentXP), icon: "✨" }
-  ];
-
-  statsData.forEach((stat, i) => {
-    const x = 25 + i * (statWidth + 20);
-    
-    ctx.fillStyle = "rgba(30, 30, 50, 0.6)";
-    roundRect(ctx, x, statsY, statWidth, 75, 10);
-    ctx.fill();
-    
-    ctx.strokeStyle = "rgba(88, 101, 242, 0.2)";
-    ctx.lineWidth = 1;
-    roundRect(ctx, x, statsY, statWidth, 75, 10);
-    ctx.stroke();
-
-    ctx.fillStyle = "#72767d";
-    ctx.font = "bold 10px Arial";
-    ctx.fillText(stat.label, x + 15, statsY + 22);
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 24px Arial";
-    ctx.fillText(stat.value, x + 15, statsY + 52);
-
-    ctx.font = "20px Arial";
-    ctx.fillText(stat.icon, x + statWidth - 35, statsY + 45);
-  });
-
-  const barX = 155;
-  const barY = 85;
-  const barWidth = 500;
-  const barHeight = 18;
+  const barX = 320;
+  const barY = 35;
+  const barWidth = 350;
+  const barHeight = 16;
   const progress = Math.min(currentXP / xpNeeded, 1);
 
   ctx.fillStyle = "rgba(0, 0, 0, 0.4)";
-  roundRect(ctx, barX, barY, barWidth, barHeight, 9);
+  roundRect(ctx, barX, barY, barWidth, barHeight, 8);
   ctx.fill();
 
   if (progress > 0) {
@@ -344,15 +353,35 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
     progressGradient.addColorStop(0, "#43b581");
     progressGradient.addColorStop(1, "#2ecc71");
     ctx.fillStyle = progressGradient;
-    roundRect(ctx, barX, barY, barWidth * progress, barHeight, 9);
+    roundRect(ctx, barX, barY, barWidth * progress, barHeight, 8);
     ctx.fill();
   }
 
   ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 11px Arial";
+  ctx.font = "bold 10px Arial";
   ctx.textAlign = "center";
-  ctx.fillText(`${currentXP} / ${xpNeeded} XP`, barX + barWidth / 2, barY + 13);
+  ctx.fillText(`${currentXP} / ${xpNeeded} XP`, barX + barWidth / 2, barY + 12);
   ctx.textAlign = "left";
+
+  ctx.fillStyle = "#72767d";
+  ctx.font = "bold 10px Arial";
+  ctx.fillText("NÍVEL " + level, barX, barY + 32);
+  ctx.textAlign = "right";
+  ctx.fillText(formatNumber(totalMoney) + " NOXIS", barX + barWidth, barY + 32);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "rgba(30, 30, 50, 0.8)";
+  roundRect(ctx, 15, 310, width - 30, 75, 12);
+  ctx.fill();
+
+  ctx.fillStyle = "#72767d";
+  ctx.font = "bold 11px Arial";
+  ctx.fillText("SOBRE MIM", 30, 332);
+
+  ctx.fillStyle = "#dcddde";
+  ctx.font = "14px Arial";
+  const displayAbout = aboutMe || "Use /sobremim para adicionar uma descrição!";
+  ctx.fillText(displayAbout, 30, 358);
 
   const allBadges = [];
   
@@ -369,10 +398,10 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   });
   
   if (allBadges.length > 0) {
-    const badgeSize = 24;
-    const badgeSpacing = 32;
-    const badgeStartX = width - 30 - ((allBadges.length - 1) * badgeSpacing);
-    const badgeY = 160;
+    const badgeSize = 20;
+    const badgeSpacing = 26;
+    const badgeStartX = width - 25 - ((allBadges.length - 1) * badgeSpacing);
+    const badgeY = 70;
     
     allBadges.forEach((badge, i) => {
       const bx = badgeStartX + (i * badgeSpacing);
@@ -380,7 +409,7 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
       if (badge.isDiscord && badge.image) {
         ctx.drawImage(badge.image, bx - badgeSize/2, badgeY - badgeSize/2, badgeSize, badgeSize);
       } else {
-        ctx.font = "bold 24px Arial";
+        ctx.font = "bold 20px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = badge.color;
