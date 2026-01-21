@@ -28,7 +28,7 @@ const PREMIUM_PRODUCTS = {
     { id: 'banner_aurora', name: 'Banner Aurora Boreal', emoji: '🌌', price: 899, description: 'Aurora boreal mágica', image: '/public/banners/aurora_borealis_banner.png', bannerId: 'aurora' },
     { id: 'banner_sakura', name: 'Banner Sakura', emoji: '🌸', price: 699, description: 'Flores de cerejeira japonesa', image: '/public/banners/sakura_cherry_blossom_banner.png', bannerId: 'sakura' },
     { id: 'banner_neon', name: 'Banner Cidade Neon', emoji: '🌃', price: 799, description: 'Cidade cyberpunk noturna', image: '/public/banners/neon_city_banner.png', bannerId: 'neon' },
-    { id: 'banner_forest', name: 'Banner Floresta Encantada', emoji: '🌲', price: 699, description: 'Floresta mágica', image: '/public/banners/enchanted_forest_banner.png', bannerId: 'forest' },
+    { id: 'banner_forest', name: 'Banner Floresta Encantada', emoji: '🌲', price: 699, description: 'Floresta mágica com vaga-lumes', image: '/public/banners/enchanted_forest_banner.png', bannerId: 'forest' },
     { id: 'banner_galaxy', name: 'Banner Galáxia', emoji: '🚀', price: 999, description: 'Viaje pelas estrelas', image: '/public/banners/colorful_galaxy_banner.png', bannerId: 'galaxy' },
   ],
   boosts: [
