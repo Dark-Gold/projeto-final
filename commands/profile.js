@@ -2,8 +2,25 @@ const { SlashCommandBuilder, AttachmentBuilder, UserFlags } = require("discord.j
 const { createCanvas, loadImage } = require("canvas");
 const fs = require("fs");
 const path = require("path");
+const { Pool } = require("pg");
+
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 const BADGES_PATH = "./assets/badges";
+
+async function getPremiumBadges(userId) {
+  try {
+    const result = await pool.query(
+      `SELECT product_id FROM premium_inventory 
+       WHERE user_id = $1 AND category = 'badges'`,
+      [userId]
+    );
+    return result.rows.map(r => r.product_id);
+  } catch (e) {
+    console.error('Erro ao buscar badges premium:', e);
+    return [];
+  }
+}
 
 const DISCORD_BADGES = {
   Staff: { file: 'discord_staff.png', name: 'Discord Staff' },
@@ -108,7 +125,23 @@ function loadInventory() {
 const SHOP_ITEMS = {
   title_vip: { name: 'VIP', symbol: '♛', color: '#FFD700', type: 'title' },
   title_legend: { name: 'Lendário', symbol: '★', color: '#FF6B6B', type: 'title' },
+  title_champion: { name: 'Campeão', symbol: '🥇', color: '#FFD700', type: 'title' },
+  title_master: { name: 'Mestre', symbol: '🎓', color: '#9B59B6', type: 'title' },
+  title_elite: { name: 'Elite', symbol: '💫', color: '#E91E63', type: 'title' },
+  title_warrior: { name: 'Guerreiro', symbol: '⚔️', color: '#E74C3C', type: 'title' },
+  title_mystic: { name: 'Místico', symbol: '🔮', color: '#9333EA', type: 'title' },
+  badge_verificado: { name: 'Verificado', symbol: '✓', color: '#3B82F6', type: 'badge' },
+  badge_vip: { name: 'VIP', symbol: '♛', color: '#FFD700', type: 'badge' },
+  badge_premium: { name: 'Premium', symbol: '◆', color: '#A855F7', type: 'badge' },
+  badge_legend: { name: 'Lendário', symbol: '★', color: '#FF6B6B', type: 'badge' },
+  badge_og: { name: 'OG', symbol: '✦', color: '#22C55E', type: 'badge' },
+  badge_gamer: { name: 'Gamer', symbol: '◈', color: '#EC4899', type: 'badge' },
+  badge_music: { name: 'Músico', symbol: '♫', color: '#F97316', type: 'badge' },
+  badge_artist: { name: 'Artista', symbol: '✧', color: '#F472B6', type: 'badge' },
+  badge_coder: { name: 'Dev', symbol: '⌘', color: '#06B6D4', type: 'badge' },
+  badge_star: { name: 'Estrela', symbol: '★', color: '#FBBF24', type: 'badge' },
   badge_fire: { name: 'Fogo', symbol: '✦', color: '#FF4500', type: 'badge' },
+  badge_heart: { name: 'Coração', symbol: '♥', color: '#EF4444', type: 'badge' },
   badge_diamond: { name: 'Diamante', symbol: '◆', color: '#00BFFF', type: 'badge' },
   xp_boost: { name: 'XP Boost', symbol: '⚡', color: '#FFE66D', type: 'boost' },
   lottery_ticket: { name: 'Loteria', symbol: '♠', color: '#9B59B6', type: 'consumable' }
@@ -448,7 +481,10 @@ module.exports = {
     const userXP = guildXP[targetUser.id] || { xp: 0, level: 1 };
     const userEconomy = economyData[targetUser.id] || { money: 0, balance: 0 };
     const userProfile = profiles[targetUser.id] || {};
-    const userItems = inventory[targetUser.id] || [];
+    const localItems = inventory[targetUser.id] || [];
+    
+    const premiumBadges = await getPremiumBadges(targetUser.id);
+    const userItems = [...localItems, ...premiumBadges];
     
     const rank = getRankInGuild(guildXP, targetUser.id);
     const totalMembers = interaction.guild.memberCount;
