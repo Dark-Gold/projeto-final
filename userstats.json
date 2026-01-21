@@ -1,48 +1,19 @@
 {
-  "1023357445063581776": {
-    "919449152402886696": {
-      "messages": {
-        "total": 1,
-        "daily": [
-          {
-            "time": 1768959368943,
-            "count": 1
-          }
-        ]
-      },
-      "voice": {
-        "total": 0,
-        "daily": []
-      },
-      "channels": {
-        "geral": 1
-      },
-      "voiceChannels": {}
-    }
-  },
   "1085393516693299270": {
     "919449152402886696": {
       "messages": {
-        "total": 5,
+        "total": 3,
         "daily": [
           {
-            "time": 1768960171166,
+            "time": 1768960476044,
             "count": 1
           },
           {
-            "time": 1768960171166,
+            "time": 1768960476048,
             "count": 1
           },
           {
-            "time": 1768960171167,
-            "count": 1
-          },
-          {
-            "time": 1768960171168,
-            "count": 1
-          },
-          {
-            "time": 1768960171176,
+            "time": 1768960476049,
             "count": 1
           }
         ]
@@ -52,7 +23,7 @@
         "daily": []
       },
       "channels": {
-        "atualizações": 5
+        "atualizações": 3
       },
       "voiceChannels": {}
     }

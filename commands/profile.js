@@ -130,22 +130,89 @@ const SHOP_ITEMS = {
   title_elite: { name: 'Elite', symbol: '💫', color: '#E91E63', type: 'title' },
   title_warrior: { name: 'Guerreiro', symbol: '⚔️', color: '#E74C3C', type: 'title' },
   title_mystic: { name: 'Místico', symbol: '🔮', color: '#9333EA', type: 'title' },
-  badge_verificado: { name: 'Verificado', symbol: '✓', bgColor: '#3B82F6', color: '#FFFFFF', type: 'badge' },
-  badge_vip: { name: 'VIP', symbol: '♛', bgColor: '#FFD700', color: '#1a1a35', type: 'badge' },
-  badge_premium: { name: 'Premium', symbol: '◆', bgColor: '#A855F7', color: '#FFFFFF', type: 'badge' },
-  badge_legend: { name: 'Lendário', symbol: '★', bgColor: '#FF6B6B', color: '#FFFFFF', type: 'badge' },
-  badge_og: { name: 'OG', symbol: '✦', bgColor: '#22C55E', color: '#FFFFFF', type: 'badge' },
-  badge_gamer: { name: 'Gamer', symbol: '◈', bgColor: '#EC4899', color: '#FFFFFF', type: 'badge' },
-  badge_music: { name: 'Músico', symbol: '♫', bgColor: '#F97316', color: '#FFFFFF', type: 'badge' },
-  badge_artist: { name: 'Artista', symbol: '✧', bgColor: '#F472B6', color: '#FFFFFF', type: 'badge' },
-  badge_coder: { name: 'Dev', symbol: '<>', bgColor: '#06B6D4', color: '#FFFFFF', type: 'badge' },
-  badge_star: { name: 'Estrela', symbol: '★', bgColor: '#FBBF24', color: '#1a1a35', type: 'badge' },
-  badge_fire: { name: 'Fogo', symbol: '✦', bgColor: '#FF4500', color: '#FFFFFF', type: 'badge' },
-  badge_heart: { name: 'Coração', symbol: '♥', bgColor: '#EF4444', color: '#FFFFFF', type: 'badge' },
-  badge_diamond: { name: 'Diamante', symbol: '◆', bgColor: '#00BFFF', color: '#FFFFFF', type: 'badge' },
+  badge_verificado: { name: 'Verificado', shape: 'check', color: '#3B82F6', type: 'badge' },
+  badge_vip: { name: 'VIP', shape: 'crown', color: '#FFD700', type: 'badge' },
+  badge_premium: { name: 'Premium', shape: 'diamond', color: '#A855F7', type: 'badge' },
+  badge_legend: { name: 'Lendário', shape: 'star', color: '#FF6B6B', type: 'badge' },
+  badge_og: { name: 'OG', shape: 'star', color: '#22C55E', type: 'badge' },
+  badge_gamer: { name: 'Gamer', shape: 'diamond', color: '#EC4899', type: 'badge' },
+  badge_music: { name: 'Músico', symbol: '♫', color: '#F97316', type: 'badge' },
+  badge_artist: { name: 'Artista', shape: 'star', color: '#F472B6', type: 'badge' },
+  badge_coder: { name: 'Dev', symbol: '</>', color: '#06B6D4', type: 'badge' },
+  badge_star: { name: 'Estrela', shape: 'star', color: '#FBBF24', type: 'badge' },
+  badge_fire: { name: 'Fogo', shape: 'flame', color: '#FF4500', type: 'badge' },
+  badge_heart: { name: 'Coração', shape: 'heart', color: '#EF4444', type: 'badge' },
+  badge_diamond: { name: 'Diamante', shape: 'diamond', color: '#00BFFF', type: 'badge' },
   xp_boost: { name: 'XP Boost', symbol: '⚡', color: '#FFE66D', type: 'boost' },
   lottery_ticket: { name: 'Loteria', symbol: '♠', color: '#9B59B6', type: 'consumable' }
 };
+
+function drawStar(ctx, cx, cy, spikes, outerRadius, innerRadius) {
+  let rot = Math.PI / 2 * 3;
+  let step = Math.PI / spikes;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - outerRadius);
+  for (let i = 0; i < spikes; i++) {
+    ctx.lineTo(cx + Math.cos(rot) * outerRadius, cy + Math.sin(rot) * outerRadius);
+    rot += step;
+    ctx.lineTo(cx + Math.cos(rot) * innerRadius, cy + Math.sin(rot) * innerRadius);
+    rot += step;
+  }
+  ctx.lineTo(cx, cy - outerRadius);
+  ctx.closePath();
+}
+
+function drawHeart(ctx, cx, cy, size) {
+  const s = size / 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy + s * 0.7);
+  ctx.bezierCurveTo(cx - s, cy, cx - s, cy - s * 0.7, cx, cy - s * 0.3);
+  ctx.bezierCurveTo(cx + s, cy - s * 0.7, cx + s, cy, cx, cy + s * 0.7);
+  ctx.closePath();
+}
+
+function drawDiamond(ctx, cx, cy, size) {
+  const s = size / 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - s);
+  ctx.lineTo(cx + s * 0.7, cy);
+  ctx.lineTo(cx, cy + s);
+  ctx.lineTo(cx - s * 0.7, cy);
+  ctx.closePath();
+}
+
+function drawCheck(ctx, cx, cy, size) {
+  const s = size / 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - s * 0.5, cy);
+  ctx.lineTo(cx - s * 0.1, cy + s * 0.4);
+  ctx.lineTo(cx + s * 0.5, cy - s * 0.3);
+  ctx.lineWidth = size / 5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+}
+
+function drawCrown(ctx, cx, cy, size) {
+  const s = size / 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - s, cy + s * 0.5);
+  ctx.lineTo(cx - s, cy - s * 0.2);
+  ctx.lineTo(cx - s * 0.5, cy + s * 0.1);
+  ctx.lineTo(cx, cy - s * 0.5);
+  ctx.lineTo(cx + s * 0.5, cy + s * 0.1);
+  ctx.lineTo(cx + s, cy - s * 0.2);
+  ctx.lineTo(cx + s, cy + s * 0.5);
+  ctx.closePath();
+}
+
+function drawFlame(ctx, cx, cy, size) {
+  const s = size / 2;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - s);
+  ctx.bezierCurveTo(cx + s * 0.8, cy - s * 0.3, cx + s * 0.6, cy + s * 0.5, cx, cy + s);
+  ctx.bezierCurveTo(cx - s * 0.6, cy + s * 0.5, cx - s * 0.8, cy - s * 0.3, cx, cy - s);
+  ctx.closePath();
+}
 
 function getTitle(level) {
   if (level >= 200) return { name: "Lenda Viva", color: "#FFD700" };
@@ -416,16 +483,16 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
     const item = SHOP_ITEMS[itemId];
     allBadges.push({ 
       symbol: item.symbol, 
+      shape: item.shape,
       color: item.color || '#FFFFFF', 
-      bgColor: item.bgColor,
       isDiscord: false 
     });
   }
   
   if (allBadges.length > 0) {
-    const badgeSize = 24;
-    const badgeSpacing = 32;
-    const badgeStartX = width - 30 - ((allBadges.length - 1) * badgeSpacing);
+    const badgeSize = 20;
+    const badgeSpacing = 28;
+    const badgeStartX = width - 25 - ((allBadges.length - 1) * badgeSpacing);
     const badgeY = 160;
     
     allBadges.forEach((badge, i) => {
@@ -433,14 +500,38 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
       
       if (badge.image) {
         ctx.drawImage(badge.image, bx - badgeSize/2, badgeY - badgeSize/2, badgeSize, badgeSize);
-      } else if (badge.symbol) {
-        if (badge.bgColor) {
-          ctx.beginPath();
-          ctx.arc(bx, badgeY, badgeSize/2, 0, Math.PI * 2);
-          ctx.fillStyle = badge.bgColor;
-          ctx.fill();
+      } else if (badge.shape) {
+        ctx.fillStyle = badge.color;
+        ctx.strokeStyle = badge.color;
+        
+        switch(badge.shape) {
+          case 'star':
+            drawStar(ctx, bx, badgeY, 5, badgeSize/2, badgeSize/4);
+            ctx.fill();
+            break;
+          case 'heart':
+            drawHeart(ctx, bx, badgeY, badgeSize);
+            ctx.fill();
+            break;
+          case 'diamond':
+            drawDiamond(ctx, bx, badgeY, badgeSize);
+            ctx.fill();
+            break;
+          case 'crown':
+            drawCrown(ctx, bx, badgeY, badgeSize);
+            ctx.fill();
+            break;
+          case 'flame':
+            drawFlame(ctx, bx, badgeY, badgeSize);
+            ctx.fill();
+            break;
+          case 'check':
+            drawCheck(ctx, bx, badgeY, badgeSize);
+            ctx.stroke();
+            break;
         }
-        ctx.font = "bold 14px Arial";
+      } else if (badge.symbol) {
+        ctx.font = "bold 16px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = badge.color || '#FFFFFF';
