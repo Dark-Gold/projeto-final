@@ -3935,14 +3935,19 @@ function getDashboardHTML(user, token) {
                         : false;
                     const priceInReais = (item.price / 100).toFixed(2).replace('.', ',');
                     
-                    const imagePreview = item.image 
-                        ? \`<div class="banner-image-preview" style="width:100%;height:80px;background:url('\${item.image}') center/cover;border-radius:8px;margin-bottom:8px;"></div>\`
-                        : \`<div class="shop-item-icon">\${item.emoji}</div>\`;
+                    let itemPreview;
+                    if (item.gradient) {
+                        itemPreview = \`<div class="banner-gradient-preview" style="width:100%;height:70px;background:\${item.gradient};border-radius:10px;margin-bottom:10px;box-shadow:0 4px 15px rgba(0,0,0,0.3);"></div>\`;
+                    } else if (item.image) {
+                        itemPreview = \`<div class="banner-image-preview" style="width:100%;height:70px;background:url('\${item.image}') center/cover;border-radius:10px;margin-bottom:10px;"></div>\`;
+                    } else {
+                        itemPreview = \`<div class="shop-item-icon">\${item.emoji}</div>\`;
+                    }
                     
                     return \`
                         <div class="shop-item premium-item \${isOwned ? 'owned' : ''}">
                             <div class="premium-badge">PREMIUM</div>
-                            \${imagePreview}
+                            \${itemPreview}
                             <div class="shop-item-name">\${item.name}</div>
                             <div class="shop-item-desc">\${item.description}</div>
                             <div class="premium-price">R$ \${priceInReais}</div>
