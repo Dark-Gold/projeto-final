@@ -130,18 +130,18 @@ const SHOP_ITEMS = {
   title_elite: { name: 'Elite', symbol: '💫', color: '#E91E63', type: 'title' },
   title_warrior: { name: 'Guerreiro', symbol: '⚔️', color: '#E74C3C', type: 'title' },
   title_mystic: { name: 'Místico', symbol: '🔮', color: '#9333EA', type: 'title' },
-  badge_verificado: { name: 'Verificado', symbol: '✓', color: '#3B82F6', type: 'badge' },
-  badge_vip: { name: 'VIP', symbol: '♛', color: '#FFD700', type: 'badge' },
-  badge_premium: { name: 'Premium', symbol: '◆', color: '#A855F7', type: 'badge' },
+  badge_verificado: { name: 'Verificado', file: 'badge_verificado.png', type: 'badge' },
+  badge_vip: { name: 'VIP', file: 'badge_vip.png', type: 'badge' },
+  badge_premium: { name: 'Premium', file: 'badge_premium.png', type: 'badge' },
   badge_legend: { name: 'Lendário', symbol: '★', color: '#FF6B6B', type: 'badge' },
   badge_og: { name: 'OG', symbol: '✦', color: '#22C55E', type: 'badge' },
   badge_gamer: { name: 'Gamer', symbol: '◈', color: '#EC4899', type: 'badge' },
   badge_music: { name: 'Músico', symbol: '♫', color: '#F97316', type: 'badge' },
   badge_artist: { name: 'Artista', symbol: '✧', color: '#F472B6', type: 'badge' },
   badge_coder: { name: 'Dev', symbol: '⌘', color: '#06B6D4', type: 'badge' },
-  badge_star: { name: 'Estrela', symbol: '★', color: '#FBBF24', type: 'badge' },
-  badge_fire: { name: 'Fogo', symbol: '✦', color: '#FF4500', type: 'badge' },
-  badge_heart: { name: 'Coração', symbol: '♥', color: '#EF4444', type: 'badge' },
+  badge_star: { name: 'Estrela', file: 'badge_star.png', type: 'badge' },
+  badge_fire: { name: 'Fogo', file: 'badge_fire.png', type: 'badge' },
+  badge_heart: { name: 'Coração', file: 'badge_heart.png', type: 'badge' },
   badge_diamond: { name: 'Diamante', symbol: '◆', color: '#00BFFF', type: 'badge' },
   xp_boost: { name: 'XP Boost', symbol: '⚡', color: '#FFE66D', type: 'boost' },
   lottery_ticket: { name: 'Loteria', symbol: '♠', color: '#9B59B6', type: 'consumable' }
@@ -412,10 +412,21 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   }
   
   const badgeItems = userItems.filter(id => SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type));
-  badgeItems.forEach(itemId => {
+  for (const itemId of badgeItems) {
     const item = SHOP_ITEMS[itemId];
-    allBadges.push({ symbol: item.symbol, color: item.color, isDiscord: false });
-  });
+    if (item.file) {
+      try {
+        const img = await loadBadgeImage(item.file);
+        if (img) {
+          allBadges.push({ image: img, isDiscord: false, hasImage: true });
+        }
+      } catch (e) {
+        allBadges.push({ symbol: item.symbol || '●', color: item.color || '#FFFFFF', isDiscord: false });
+      }
+    } else {
+      allBadges.push({ symbol: item.symbol, color: item.color, isDiscord: false });
+    }
+  }
   
   if (allBadges.length > 0) {
     const badgeSize = 24;
@@ -426,13 +437,13 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
     allBadges.forEach((badge, i) => {
       const bx = badgeStartX + (i * badgeSpacing);
       
-      if (badge.isDiscord && badge.image) {
+      if (badge.image) {
         ctx.drawImage(badge.image, bx - badgeSize/2, badgeY - badgeSize/2, badgeSize, badgeSize);
-      } else {
+      } else if (badge.symbol) {
         ctx.font = "bold 24px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillStyle = badge.color;
+        ctx.fillStyle = badge.color || '#FFFFFF';
         ctx.fillText(badge.symbol, bx, badgeY);
         ctx.textAlign = "left";
         ctx.textBaseline = "alphabetic";
