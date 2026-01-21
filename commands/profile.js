@@ -438,7 +438,13 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
       const bx = badgeStartX + (i * badgeSpacing);
       
       if (badge.image) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(bx, badgeY, badgeSize/2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
         ctx.drawImage(badge.image, bx - badgeSize/2, badgeY - badgeSize/2, badgeSize, badgeSize);
+        ctx.restore();
       } else if (badge.symbol) {
         ctx.font = "bold 24px Arial";
         ctx.textAlign = "center";
