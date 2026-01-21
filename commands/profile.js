@@ -81,6 +81,21 @@ const bannerImages = {
   gradient6: null
 };
 
+const bannerImageCache = {};
+
+async function loadBannerImage(bannerId) {
+  if (bannerImageCache[bannerId]) return bannerImageCache[bannerId];
+  const imagePath = bannerImages[bannerId];
+  if (!imagePath || !fs.existsSync(imagePath)) return null;
+  try {
+    const img = await loadImage(imagePath);
+    bannerImageCache[bannerId] = img;
+    return img;
+  } catch (e) {
+    return null;
+  }
+}
+
 const bannerGradients = {
   gradient1: ["#5865f2", "#7c3aed"],
   gradient2: ["#10b981", "#06b6d4"],
@@ -218,38 +233,27 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   const bannerWidth = width - 30;
   const bannerHeight = 110;
 
-  const bannerImagePath = bannerImages[profileBanner];
-  if (bannerImagePath && fs.existsSync(bannerImagePath)) {
-    try {
-      const bannerImg = await loadImage(bannerImagePath);
-      ctx.save();
-      roundRect(ctx, bannerX, bannerY, bannerWidth, bannerHeight, 15);
-      ctx.clip();
-      const imgRatio = bannerImg.width / bannerImg.height;
-      const boxRatio = bannerWidth / bannerHeight;
-      let drawW, drawH, drawX, drawY;
-      if (imgRatio > boxRatio) {
-        drawH = bannerHeight;
-        drawW = bannerImg.width * (bannerHeight / bannerImg.height);
-        drawX = bannerX - (drawW - bannerWidth) / 2;
-        drawY = bannerY;
-      } else {
-        drawW = bannerWidth;
-        drawH = bannerImg.height * (bannerWidth / bannerImg.width);
-        drawX = bannerX;
-        drawY = bannerY - (drawH - bannerHeight) / 2;
-      }
-      ctx.drawImage(bannerImg, drawX, drawY, drawW, drawH);
-      ctx.restore();
-    } catch (e) {
-      const bannerColors = bannerGradients[profileBanner] || bannerGradients.gradient1;
-      const bannerGradient = ctx.createLinearGradient(0, bannerY, width, bannerY + bannerHeight);
-      bannerGradient.addColorStop(0, bannerColors[0]);
-      bannerGradient.addColorStop(1, bannerColors[1]);
-      ctx.fillStyle = bannerGradient;
-      roundRect(ctx, bannerX, bannerY, bannerWidth, bannerHeight, 15);
-      ctx.fill();
+  const bannerImg = await loadBannerImage(profileBanner);
+  if (bannerImg) {
+    ctx.save();
+    roundRect(ctx, bannerX, bannerY, bannerWidth, bannerHeight, 15);
+    ctx.clip();
+    const imgRatio = bannerImg.width / bannerImg.height;
+    const boxRatio = bannerWidth / bannerHeight;
+    let drawW, drawH, drawX, drawY;
+    if (imgRatio > boxRatio) {
+      drawH = bannerHeight;
+      drawW = bannerImg.width * (bannerHeight / bannerImg.height);
+      drawX = bannerX - (drawW - bannerWidth) / 2;
+      drawY = bannerY;
+    } else {
+      drawW = bannerWidth;
+      drawH = bannerImg.height * (bannerWidth / bannerImg.width);
+      drawX = bannerX;
+      drawY = bannerY - (drawH - bannerHeight) / 2;
     }
+    ctx.drawImage(bannerImg, drawX, drawY, drawW, drawH);
+    ctx.restore();
   } else {
     const bannerColors = bannerGradients[profileBanner] || bannerGradients.gradient1;
     const bannerGradient = ctx.createLinearGradient(0, bannerY, width, bannerY + bannerHeight);
