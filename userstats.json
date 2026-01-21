@@ -19,5 +19,42 @@
       },
       "voiceChannels": {}
     }
+  },
+  "1085393516693299270": {
+    "919449152402886696": {
+      "messages": {
+        "total": 5,
+        "daily": [
+          {
+            "time": 1768960171166,
+            "count": 1
+          },
+          {
+            "time": 1768960171166,
+            "count": 1
+          },
+          {
+            "time": 1768960171167,
+            "count": 1
+          },
+          {
+            "time": 1768960171168,
+            "count": 1
+          },
+          {
+            "time": 1768960171176,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "atualizações": 5
+      },
+      "voiceChannels": {}
+    }
   }
 }

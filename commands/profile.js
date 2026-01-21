@@ -130,19 +130,19 @@ const SHOP_ITEMS = {
   title_elite: { name: 'Elite', symbol: '💫', color: '#E91E63', type: 'title' },
   title_warrior: { name: 'Guerreiro', symbol: '⚔️', color: '#E74C3C', type: 'title' },
   title_mystic: { name: 'Místico', symbol: '🔮', color: '#9333EA', type: 'title' },
-  badge_verificado: { name: 'Verificado', file: 'badge_verificado.png', type: 'badge' },
-  badge_vip: { name: 'VIP', file: 'badge_vip.png', type: 'badge' },
-  badge_premium: { name: 'Premium', file: 'badge_premium.png', type: 'badge' },
-  badge_legend: { name: 'Lendário', file: 'badge_legend.png', type: 'badge' },
-  badge_og: { name: 'OG', file: 'badge_og.png', type: 'badge' },
-  badge_gamer: { name: 'Gamer', file: 'badge_gamer.png', type: 'badge' },
-  badge_music: { name: 'Músico', file: 'badge_music.png', type: 'badge' },
-  badge_artist: { name: 'Artista', file: 'badge_artist.png', type: 'badge' },
-  badge_coder: { name: 'Dev', file: 'badge_coder.png', type: 'badge' },
-  badge_star: { name: 'Estrela', file: 'badge_star.png', type: 'badge' },
-  badge_fire: { name: 'Fogo', file: 'badge_fire.png', type: 'badge' },
-  badge_heart: { name: 'Coração', file: 'badge_heart.png', type: 'badge' },
-  badge_diamond: { name: 'Diamante', file: 'badge_premium.png', type: 'badge' },
+  badge_verificado: { name: 'Verificado', symbol: '✓', bgColor: '#3B82F6', color: '#FFFFFF', type: 'badge' },
+  badge_vip: { name: 'VIP', symbol: '♛', bgColor: '#FFD700', color: '#1a1a35', type: 'badge' },
+  badge_premium: { name: 'Premium', symbol: '◆', bgColor: '#A855F7', color: '#FFFFFF', type: 'badge' },
+  badge_legend: { name: 'Lendário', symbol: '★', bgColor: '#FF6B6B', color: '#FFFFFF', type: 'badge' },
+  badge_og: { name: 'OG', symbol: '✦', bgColor: '#22C55E', color: '#FFFFFF', type: 'badge' },
+  badge_gamer: { name: 'Gamer', symbol: '◈', bgColor: '#EC4899', color: '#FFFFFF', type: 'badge' },
+  badge_music: { name: 'Músico', symbol: '♫', bgColor: '#F97316', color: '#FFFFFF', type: 'badge' },
+  badge_artist: { name: 'Artista', symbol: '✧', bgColor: '#F472B6', color: '#FFFFFF', type: 'badge' },
+  badge_coder: { name: 'Dev', symbol: '<>', bgColor: '#06B6D4', color: '#FFFFFF', type: 'badge' },
+  badge_star: { name: 'Estrela', symbol: '★', bgColor: '#FBBF24', color: '#1a1a35', type: 'badge' },
+  badge_fire: { name: 'Fogo', symbol: '✦', bgColor: '#FF4500', color: '#FFFFFF', type: 'badge' },
+  badge_heart: { name: 'Coração', symbol: '♥', bgColor: '#EF4444', color: '#FFFFFF', type: 'badge' },
+  badge_diamond: { name: 'Diamante', symbol: '◆', bgColor: '#00BFFF', color: '#FFFFFF', type: 'badge' },
   xp_boost: { name: 'XP Boost', symbol: '⚡', color: '#FFE66D', type: 'boost' },
   lottery_ticket: { name: 'Loteria', symbol: '♠', color: '#9B59B6', type: 'consumable' }
 };
@@ -414,18 +414,12 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   const badgeItems = userItems.filter(id => SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type));
   for (const itemId of badgeItems) {
     const item = SHOP_ITEMS[itemId];
-    if (item.file) {
-      try {
-        const img = await loadBadgeImage(item.file);
-        if (img) {
-          allBadges.push({ image: img, isDiscord: false, hasImage: true });
-        }
-      } catch (e) {
-        allBadges.push({ symbol: item.symbol || '●', color: item.color || '#FFFFFF', isDiscord: false });
-      }
-    } else {
-      allBadges.push({ symbol: item.symbol, color: item.color, isDiscord: false });
-    }
+    allBadges.push({ 
+      symbol: item.symbol, 
+      color: item.color || '#FFFFFF', 
+      bgColor: item.bgColor,
+      isDiscord: false 
+    });
   }
   
   if (allBadges.length > 0) {
@@ -438,15 +432,15 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
       const bx = badgeStartX + (i * badgeSpacing);
       
       if (badge.image) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(bx, badgeY, badgeSize/2, 0, Math.PI * 2);
-        ctx.closePath();
-        ctx.clip();
         ctx.drawImage(badge.image, bx - badgeSize/2, badgeY - badgeSize/2, badgeSize, badgeSize);
-        ctx.restore();
       } else if (badge.symbol) {
-        ctx.font = "bold 24px Arial";
+        if (badge.bgColor) {
+          ctx.beginPath();
+          ctx.arc(bx, badgeY, badgeSize/2, 0, Math.PI * 2);
+          ctx.fillStyle = badge.bgColor;
+          ctx.fill();
+        }
+        ctx.font = "bold 14px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = badge.color || '#FFFFFF';
