@@ -2,7 +2,7 @@
   "1085393516693299270": {
     "919449152402886696": {
       "messages": {
-        "total": 3,
+        "total": 4,
         "daily": [
           {
             "time": 1768960476044,
@@ -15,6 +15,10 @@
           {
             "time": 1768960476049,
             "count": 1
+          },
+          {
+            "time": 1771013054957,
+            "count": 1
           }
         ]
       },
@@ -23,7 +27,85 @@
         "daily": []
       },
       "channels": {
-        "atualizações": 3
+        "atualizações": 3,
+        "🔒・chat-staff": 1
+      },
+      "voiceChannels": {}
+    }
+  },
+  "1023357445063581776": {
+    "919449152402886696": {
+      "messages": {
+        "total": 3,
+        "daily": [
+          {
+            "time": 1770220666891,
+            "count": 1
+          },
+          {
+            "time": 1770220683575,
+            "count": 1
+          },
+          {
+            "time": 1770220890678,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "atendimento-919449152402886696": 2,
+        "geral": 1
+      },
+      "voiceChannels": {}
+    },
+    "852748218415579147": {
+      "messages": {
+        "total": 8,
+        "daily": [
+          {
+            "time": 1770220855454,
+            "count": 1
+          },
+          {
+            "time": 1770220901571,
+            "count": 1
+          },
+          {
+            "time": 1770220907801,
+            "count": 1
+          },
+          {
+            "time": 1770220911396,
+            "count": 1
+          },
+          {
+            "time": 1770220914950,
+            "count": 1
+          },
+          {
+            "time": 1770220918625,
+            "count": 1
+          },
+          {
+            "time": 1770220922186,
+            "count": 1
+          },
+          {
+            "time": 1770220960486,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "geral": 8
       },
       "voiceChannels": {}
     }

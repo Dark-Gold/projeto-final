@@ -46,7 +46,7 @@
     "antiInvite": false,
     "spamLimit": 5,
     "antiCaps": true,
-    "toxicityDetector": false,
+    "toxicityDetector": true,
     "contentFilter": false,
     "rpgAtivo": true,
     "modAction": "warn",
@@ -78,7 +78,7 @@
     "embedFooter": "",
     "embedTimestamp": true,
     "prefix": "d.",
-    "aiLogChannel": ""
+    "aiLogChannel": "1023357445810171967"
   },
   "1024120761419575336": {
     "atendimentoAtivo": true,
