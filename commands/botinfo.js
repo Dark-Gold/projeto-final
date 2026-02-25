@@ -64,7 +64,7 @@ ${getEmoji("acolhimento")} **Acolhimento**
 Conversas com IA para suporte emocional e tickets privados para atendimentos confidenciais.
 
 ${getEmoji("economia")} **Economia**
-Moeda global (Noxis), recompensas diárias, loja de itens, transferências entre usuários.
+Moeda global (Dnx), recompensas diárias, loja de itens, transferências entre usuários.
 
 ${getEmoji("progressao")} **Progressão**
 Sistema de XP por servidor, níveis, títulos desbloqueáveis e rankings globais.

@@ -591,6 +591,10 @@ client.on("messageCreate", async (message) => {
     if (excludedFromPrefix.includes(resolvedName)) {
       return;
     }
+
+    // Evita duplicação se o comando já foi processado (ex: profile)
+    if (message._commandProcessed) return;
+    message._commandProcessed = true;
     
     // Busca comando na collection do client
     const slashCommand = client.commands?.get(resolvedName);

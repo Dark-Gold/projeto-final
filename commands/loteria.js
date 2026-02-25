@@ -48,7 +48,7 @@ module.exports = {
     
     if (eco[userId].money < bet) {
       return interaction.reply({ 
-        content: `${getEmoji("error")} | Você não tem Noxis suficiente. Saldo: **${eco[userId].money}₦**`, 
+        content: `${getEmoji("error")} | Você não tem Dnx suficiente. Saldo: **${eco[userId].money}₦**`, 
         ephemeral: true 
       });
     }

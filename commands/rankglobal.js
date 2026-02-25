@@ -183,7 +183,7 @@ async function createRankingCanvas(users, type, client) {
     ctx.fillStyle = "#b9bbbe";
     ctx.font = "14px Arial";
     if (type === "noxis") {
-      ctx.fillText(`Total em Noxis`, 150, y + 55);
+      ctx.fillText(`Total em Dnx`, 150, y + 55);
     } else {
       ctx.fillText(`Nível ${user.level} • ${formatNumber(user.totalXP)} XP total`, 150, y + 55);
     }
@@ -195,7 +195,7 @@ async function createRankingCanvas(users, type, client) {
       valueGradient.addColorStop(1, "#FFA500");
       ctx.fillStyle = valueGradient;
       ctx.font = "bold 26px Arial";
-      ctx.fillText(`${formatNumber(user.total)} Noxis`, width - 40, y + 45);
+      ctx.fillText(`${formatNumber(user.total)} Dnx`, width - 40, y + 45);
     } else {
       const valueGradient = ctx.createLinearGradient(width - 150, y + 40, width - 40, y + 40);
       valueGradient.addColorStop(0, "#9B59B6");
@@ -217,7 +217,7 @@ async function createRankingCanvas(users, type, client) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("rankglobal")
-    .setDescription("Veja o ranking global de Noxis e XP"),
+    .setDescription("Veja o ranking global de Dnx e XP"),
 
   async execute(interaction) {
     await interaction.deferReply();

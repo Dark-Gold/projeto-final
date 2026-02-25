@@ -2,7 +2,7 @@ const PREMIUM_PRODUCTS = {
   badges: [
     { id: 'badge_verificado', name: 'Badge Verificado', emoji: '✅', price: 499, description: 'Mostre que você é verificado!' },
     { id: 'badge_vip', name: 'Badge VIP', emoji: '👑', price: 799, description: 'Status VIP exclusivo' },
-    { id: 'badge_premium', name: 'Badge Premium', emoji: '💎', price: 999, description: 'Membro premium do Denoxis' },
+    { id: 'badge_premium', name: 'Badge Premium', emoji: '💎', price: 999, description: 'Membro premium do Dednx' },
     { id: 'badge_legend', name: 'Badge Lendário', emoji: '🏆', price: 1499, description: 'Para os verdadeiros lendários' },
     { id: 'badge_og', name: 'Badge OG', emoji: '🎖️', price: 599, description: 'Original gangster do server' },
     { id: 'badge_gamer', name: 'Badge Gamer', emoji: '🎮', price: 399, description: 'Para gamers de verdade' },
@@ -39,14 +39,14 @@ const PREMIUM_PRODUCTS = {
     { id: 'boost_xp_1h', name: 'Boost XP 1 Hora', emoji: '⚡', price: 199, description: '2x XP por 1 hora' },
     { id: 'boost_xp_24h', name: 'Boost XP 24 Horas', emoji: '⚡', price: 499, description: '2x XP por 24 horas' },
     { id: 'boost_xp_7d', name: 'Boost XP 7 Dias', emoji: '⚡', price: 1499, description: '2x XP por 7 dias' },
-    { id: 'boost_noxis_2x', name: 'Boost Noxis 2x', emoji: '💰', price: 599, description: '2x Noxis no work por 24h' },
+    { id: 'boost_dnx_2x', name: 'Boost Dnx 2x', emoji: '💰', price: 599, description: '2x Dnx no work por 24h' },
     { id: 'boost_daily_2x', name: 'Boost Daily 2x', emoji: '🎁', price: 399, description: 'Daily reward dobrado por 7 dias' },
   ],
-  noxis: [
-    { id: 'noxis_1000', name: '1.000 Noxis', emoji: '💵', price: 199, description: 'Pacote pequeno', amount: 1000 },
-    { id: 'noxis_5000', name: '5.000 Noxis', emoji: '💵', price: 499, description: 'Pacote médio (+25% bônus)', amount: 5000 },
-    { id: 'noxis_15000', name: '15.000 Noxis', emoji: '💰', price: 999, description: 'Pacote grande (+50% bônus)', amount: 15000 },
-    { id: 'noxis_50000', name: '50.000 Noxis', emoji: '💎', price: 2499, description: 'Pacote mega (+100% bônus)', amount: 50000 },
+  dnx: [
+    { id: 'dnx_1000', name: '1.000 Dnx', emoji: '💵', price: 199, description: 'Pacote pequeno', amount: 1000 },
+    { id: 'dnx_5000', name: '5.000 Dnx', emoji: '💵', price: 499, description: 'Pacote médio (+25% bônus)', amount: 5000 },
+    { id: 'dnx_15000', name: '15.000 Dnx', emoji: '💰', price: 999, description: 'Pacote grande (+50% bônus)', amount: 15000 },
+    { id: 'dnx_50000', name: '50.000 Dnx', emoji: '💎', price: 2499, description: 'Pacote mega (+100% bônus)', amount: 50000 },
   ],
   titles: [
     { id: 'title_legend', name: 'Título: Lendário', emoji: '🏆', price: 999, description: 'Título exclusivo "Lendário"' },

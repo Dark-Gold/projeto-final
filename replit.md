@@ -55,13 +55,13 @@ Preferred communication style: Simple, everyday language.
 - Dashboard pages organized in sections:
   - **Principal:**
     - **Servidores** - Server configuration management
-    - **Estatísticas** - Personal stats (Noxis balance, XP, level, active servers)
-    - **Recompensa Diária** - Daily Noxis claim (exclusive to dashboard)
+    - **Estatísticas** - Personal stats (Dnx balance, XP, level, active servers)
+    - **Recompensa Diária** - Daily Dnx claim (exclusive to dashboard)
   - **Comunidade:**
-    - **Ranking** - Global leaderboard with Top Noxis and Top XP tabs
+    - **Ranking** - Global leaderboard with Top Dnx and Top XP tabs
     - **Conquistas** - 9 achievements to unlock based on progress
   - **Extras:**
-    - **Loja** - Buy items (titles, badges, boosts, frames) with Noxis currency
+    - **Loja** - Buy items (titles, badges, boosts, frames) with Dnx currency
     - **Loja Premium** - Buy exclusive items with real money (Stripe integration)
     - **Personalização** - Profile customization (color, bio, banner, avatar frame, privacy settings, notification settings)
     - **Comandos** - Bot commands reference
@@ -84,9 +84,9 @@ Preferred communication style: Simple, everyday language.
 - **Notification Settings**: DM notifications, level up notifications
 
 ### Economy & Leveling
-- Virtual currency (Noxis) system with commands: balance, work, pay, rob
+- Virtual currency (Dnx) system with commands: balance, work, pay, rob
 - **Daily rewards are claimed exclusively through the web dashboard** (not Discord commands)
-- Daily values are random between 500-1000 Noxis (not configurable)
+- Daily values are fixed at 1,000 Dnx (not configurable)
 - Dashboard shows wallet with current balance and daily claim button with cooldown timer
 - XP system with per-server tracking and title progression
 - Leaderboard and rank display commands

@@ -68,8 +68,9 @@ app.post('/api/mercadopago/webhook', express.json(), async (req, res) => {
         const amountInCents = Math.round(paymentDetails.transaction_amount * 100);
         await addPremiumItem(userId, productId, category, expiresAt, paymentId.toString(), amountInCents);
         
-        // Se for pacote de Noxis, adicionar ao saldo
-        if (category === 'noxis' && product.amount) {
+        // Se for pacote de Dnx, adicionar ao saldo
+        if (category === 'dnx' && product.amount) {
+          console.log(`[PremiumShop] Delivering ${product.amount} Dnx to ${userId}`);
           addMoney(userId, product.amount);
         }
         
@@ -1124,12 +1125,12 @@ app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
     const paymentData = await payment.create({
       body: {
         transaction_amount: product.price / 100,
-        description: `${product.name} - Denoxis Bot`,
+        description: `${product.name} - Dednx Bot`,
         payment_method_id: "pix",
         external_reference: externalReference,
         notification_url: `${baseUrl}/api/mercadopago/webhook`,
         payer: {
-          email: "comprador@denoxis.com"
+          email: "comprador@dednx.com"
         }
       }
     });
@@ -1267,7 +1268,7 @@ app.get("/commands", (req, res) => {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Comandos - Denoxis</title>
+        <title>Comandos - Dednx</title>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
         <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -1316,15 +1317,15 @@ app.get("/commands", (req, res) => {
                 <div class="commands-grid">
                     <div class="command-card">
                         <div class="command-name">/saldo</div>
-                        <div class="command-desc">Veja quanto Noxis você tem na carteira</div>
+                        <div class="command-desc">Veja quanto Dnx você tem na carteira</div>
                     </div>
                     <div class="command-card">
                         <div class="command-name">/daily</div>
-                        <div class="command-desc">Resgate sua recompensa diária de Noxis</div>
+                        <div class="command-desc">Resgate sua recompensa diária de Dnx</div>
                     </div>
                     <div class="command-card">
                         <div class="command-name">/pagar</div>
-                        <div class="command-desc">Transfira Noxis para outro usuário</div>
+                        <div class="command-desc">Transfira Dnx para outro usuário</div>
                     </div>
                     <div class="command-card">
                         <div class="command-name">/loteria</div>
@@ -1332,7 +1333,7 @@ app.get("/commands", (req, res) => {
                     </div>
                     <div class="command-card">
                         <div class="command-name">/apostar</div>
-                        <div class="command-desc">Apostar Noxis em jogos</div>
+                        <div class="command-desc">Apostar Dnx em jogos</div>
                     </div>
                     <div class="command-card">
                         <div class="command-name">/presente</div>
@@ -1537,7 +1538,7 @@ function getLoginHTML() {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Login - Denoxis</title>
+        <title>Login - Dednx</title>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
         <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -1598,7 +1599,7 @@ function getLoginHTML() {
         </div>
         <script>
             (async function() {
-                const savedToken = localStorage.getItem('denoxis_token');
+                const savedToken = localStorage.getItem('dednx_token');
                 if (savedToken) {
                     document.getElementById('login-container').classList.add('checking');
                     try {
@@ -1609,7 +1610,7 @@ function getLoginHTML() {
                             return;
                         }
                     } catch (e) {}
-                    localStorage.removeItem('denoxis_token');
+                    localStorage.removeItem('dednx_token');
                     document.getElementById('login-container').classList.remove('checking');
                 }
             })();
@@ -1630,7 +1631,7 @@ function getDashboardHTML(user, token) {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Dashboard - Denoxis</title>
+        <title>Dashboard - Dednx</title>
         <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
         <style>
             * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -2041,14 +2042,14 @@ function getDashboardHTML(user, token) {
             <div id="page-daily" class="page">
                 <div class="top-bar">
                     <h1>Recompensa Diária</h1>
-                    <div class="top-bar-subtitle">Colete sua recompensa diária de Noxis</div>
+                    <div class="top-bar-subtitle">Colete sua recompensa diária de Dnx</div>
                 </div>
                 <div class="content">
                     <div class="daily-page">
                         <div class="daily-card">
                             <div class="daily-icon">&#127873;</div>
                             <h2>Recompensa Diária</h2>
-                            <p>Colete sua recompensa de <strong>Noxis</strong> a cada 24 horas!</p>
+                            <p>Colete sua recompensa de <strong>Dnx</strong> a cada 24 horas!</p>
                             <button class="daily-claim-btn" id="daily-btn" onclick="claimDaily()">
                                 <span id="daily-btn-text">Coletar Recompensa</span>
                             </button>
@@ -2061,7 +2062,7 @@ function getDashboardHTML(user, token) {
             <div id="page-profile" class="page">
                 <div class="top-bar">
                     <h1>Personalização</h1>
-                    <div class="top-bar-subtitle">Customize seu perfil do Denoxis</div>
+                    <div class="top-bar-subtitle">Customize seu perfil do Dednx</div>
                 </div>
                 <div class="content">
                     <div class="profile-page">
@@ -2078,7 +2079,7 @@ function getDashboardHTML(user, token) {
                                 <div class="preview-stats">
                                     <div class="preview-stat"><span>Nível</span><strong>1</strong></div>
                                     <div class="preview-stat"><span>XP</span><strong>0</strong></div>
-                                    <div class="preview-stat"><span>Noxis</span><strong>0</strong></div>
+                                    <div class="preview-stat"><span>Dnx</span><strong>0</strong></div>
                                 </div>
                             </div>
                             <div class="preview-label">Prévia do seu perfil</div>
@@ -2242,14 +2243,14 @@ function getDashboardHTML(user, token) {
             <div id="page-stats" class="page">
                 <div class="top-bar">
                     <h1>Minhas Estatísticas</h1>
-                    <div class="top-bar-subtitle">Veja seu progresso no Denoxis</div>
+                    <div class="top-bar-subtitle">Veja seu progresso no Dednx</div>
                 </div>
                 <div class="content">
                     <div class="stats-grid">
                         <div class="stat-card primary">
                             <div class="stat-icon">&#128176;</div>
                             <div class="stat-value" id="stat-balance">0</div>
-                            <div class="stat-label">Noxis</div>
+                            <div class="stat-label">Dnx</div>
                         </div>
                         <div class="stat-card success">
                             <div class="stat-icon">&#11088;</div>
@@ -2271,9 +2272,9 @@ function getDashboardHTML(user, token) {
                         <div class="info-card">
                             <h3>&#128161; Dicas</h3>
                             <ul>
-                                <li>Colete sua recompensa diária para ganhar Noxis</li>
+                                <li>Colete sua recompensa diária para ganhar Dnx</li>
                                 <li>Converse nos servidores para ganhar XP</li>
-                                <li>Compre itens na loja com seus Noxis</li>
+                                <li>Compre itens na loja com seus Dnx</li>
                                 <li>Desbloqueie conquistas para mostrar seu progresso</li>
                             </ul>
                         </div>
@@ -2284,14 +2285,14 @@ function getDashboardHTML(user, token) {
             <div id="page-ranking" class="page">
                 <div class="top-bar">
                     <h1>Ranking Global</h1>
-                    <div class="top-bar-subtitle">Os melhores usuários do Denoxis</div>
+                    <div class="top-bar-subtitle">Os melhores usuários do Dednx</div>
                 </div>
                 <div class="content">
                     <div class="ranking-tabs">
-                        <button class="ranking-tab active" onclick="showRankingTab('noxis')">&#128176; Riqueza (₦)</button>
+                        <button class="ranking-tab active" onclick="showRankingTab('dnx')">&#128176; Riqueza (₦)</button>
                         <button class="ranking-tab" onclick="showRankingTab('xp')">&#11088; Nível (XP)</button>
                     </div>
-                    <div id="ranking-noxis" class="ranking-list active">
+                    <div id="ranking-dnx" class="ranking-list active">
                         <div class="loading"><div class="loading-spinner"></div><p>Carregando ranking...</p></div>
                     </div>
                     <div id="ranking-xp" class="ranking-list">
@@ -2331,7 +2332,7 @@ function getDashboardHTML(user, token) {
                         <button class="premium-tab" onclick="showPremiumCategory('frames', event)">&#128444; Molduras</button>
                         <button class="premium-tab" onclick="showPremiumCategory('banners', event)">&#127912; Banners</button>
                         <button class="premium-tab" onclick="showPremiumCategory('boosts', event)">&#9889; Boosts</button>
-                        <button class="premium-tab" onclick="showPremiumCategory('noxis', event)">&#128176; Noxis</button>
+                        <button class="premium-tab" onclick="showPremiumCategory('dnx', event)">&#128176; Dnx</button>
                         <button class="premium-tab" onclick="showPremiumCategory('titles', event)">&#127775; Títulos</button>
                     </div>
                     <div id="premium-grid" class="shop-grid">
@@ -2347,16 +2348,16 @@ function getDashboardHTML(user, token) {
             if (window.location.search.includes('token=')) {
                 const cleanUrl = window.location.origin + window.location.pathname;
                 window.history.replaceState({}, document.title, cleanUrl);
-                localStorage.setItem('denoxis_token', TOKEN);
+                localStorage.setItem('dednx_token', TOKEN);
             }
             
             function getToken() {
-                return localStorage.getItem('denoxis_token') || TOKEN;
+                return localStorage.getItem('dednx_token') || TOKEN;
             }
             
             function logout() {
                 const t = getToken();
-                localStorage.removeItem('denoxis_token');
+                localStorage.removeItem('dednx_token');
                 window.location.href = '/logout?token=' + t;
             }
             
@@ -2475,7 +2476,7 @@ function getDashboardHTML(user, token) {
                             <div class="no-servers">
                                 <div class="no-servers-icon">&#128532;</div>
                                 <h3>Nenhum servidor encontrado</h3>
-                                <p>Adicione o Denoxis a um servidor onde você tenha permissão de gerenciar.</p>
+                                <p>Adicione o Dednx a um servidor onde você tenha permissão de gerenciar.</p>
                             </div>
                         \`;
                         return;
@@ -3636,7 +3637,7 @@ function getDashboardHTML(user, token) {
                     
                     if (data.success) {
                         status.className = 'daily-status success';
-                        status.textContent = '+' + data.amount + ' Noxis coletados!';
+                        status.textContent = '+' + data.amount + ' Dnx coletados!';
                         document.getElementById('daily-btn-text').textContent = 'Coletado!';
                         
                         setTimeout(() => {
@@ -3848,7 +3849,7 @@ function getDashboardHTML(user, token) {
                     const res = await fetch('/api/ranking?token=' + getToken());
                     const data = await res.json();
                     
-                    const noxisHtml = data.noxis.length ? data.noxis.map((u, i) => \`
+                    const dnxHtml = data.dnx.length ? data.dnx.map((u, i) => \`
                         <div class="ranking-item">
                             <div class="ranking-position \${i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal'}">\${i + 1}</div>
                             <img class="ranking-avatar" src="\${u.avatarURL || 'https://cdn.discordapp.com/embed/avatars/0.png'}" alt="avatar">
@@ -3856,7 +3857,7 @@ function getDashboardHTML(user, token) {
                                 <div class="ranking-name">\${u.username || 'Usuário ' + u.id.slice(-4)}</div>
                                 <div class="ranking-detail">Nível \${u.level || '?'}</div>
                             </div>
-                            <div class="ranking-value">\${u.balance.toLocaleString()} Noxis</div>
+                            <div class="ranking-value">\${u.balance.toLocaleString()} Dnx</div>
                         </div>
                     \`).join('') : '<p style="color:#6b6b80;text-align:center;padding:2rem;">Nenhum usuário no ranking ainda</p>';
                     
@@ -3872,10 +3873,10 @@ function getDashboardHTML(user, token) {
                         </div>
                     \`).join('') : '<p style="color:#6b6b80;text-align:center;padding:2rem;">Nenhum usuário no ranking ainda</p>';
                     
-                    document.getElementById('ranking-noxis').innerHTML = noxisHtml;
+                    document.getElementById('ranking-dnx').innerHTML = dnxHtml;
                     document.getElementById('ranking-xp').innerHTML = xpHtml;
                 } catch (err) {
-                    document.getElementById('ranking-noxis').innerHTML = '<p style="color:#ef4444;text-align:center;padding:2rem;">Erro ao carregar ranking</p>';
+                    document.getElementById('ranking-dnx').innerHTML = '<p style="color:#ef4444;text-align:center;padding:2rem;">Erro ao carregar ranking</p>';
                 }
             }
             
@@ -4085,7 +4086,7 @@ app.get("/api/ranking", authMiddleware, (req, res) => {
     let xp = {};
     try { xp = JSON.parse(fs.readFileSync("./xp.json", "utf8")); } catch(e) {}
     
-    const noxisRanking = Object.entries(economy)
+    const dnxRanking = Object.entries(economy)
       .map(([id, data]) => {
         let username = null, avatarURL = null, level = 0;
         for (const guildId in xp) {
@@ -4112,9 +4113,9 @@ app.get("/api/ranking", authMiddleware, (req, res) => {
     }
     xpRanking.sort((a, b) => b.level - a.level || b.xp - a.xp);
     
-    res.json({ noxis: noxisRanking, xp: xpRanking.slice(0, 10) });
+    res.json({ dnx: dnxRanking, xp: xpRanking.slice(0, 10) });
   } catch (err) {
-    res.json({ noxis: [], xp: [] });
+    res.json({ dnx: [], xp: [] });
   }
 });
 
@@ -4159,9 +4160,9 @@ app.get("/api/stats", authMiddleware, (req, res) => {
 // ================= API: CONQUISTAS =================
 const ACHIEVEMENTS = [
   { id: 'first_daily', name: 'Primeira Recompensa', desc: 'Colete sua primeira recompensa diária', icon: '🎁', check: (u) => u.dailyCount >= 1 },
-  { id: 'rich_100', name: 'Poupador', desc: 'Acumule 100 Noxis', icon: '💰', check: (u) => u.balance >= 100 },
-  { id: 'rich_1000', name: 'Milionário', desc: 'Acumule 1.000 Noxis', icon: '💎', check: (u) => u.balance >= 1000 },
-  { id: 'rich_10000', name: 'Magnata', desc: 'Acumule 10.000 Noxis', icon: '👑', check: (u) => u.balance >= 10000 },
+  { id: 'rich_100', name: 'Poupador', desc: 'Acumule 100 Dnx', icon: '💰', check: (u) => u.balance >= 100 },
+  { id: 'rich_1000', name: 'Milionário', desc: 'Acumule 1.000 Dnx', icon: '💎', check: (u) => u.balance >= 1000 },
+  { id: 'rich_10000', name: 'Magnata', desc: 'Acumule 10.000 Dnx', icon: '👑', check: (u) => u.balance >= 10000 },
   { id: 'level_5', name: 'Iniciante', desc: 'Alcance o nível 5', icon: '⭐', check: (u) => u.highestLevel >= 5 },
   { id: 'level_20', name: 'Veterano', desc: 'Alcance o nível 20', icon: '🌟', check: (u) => u.highestLevel >= 20 },
   { id: 'level_50', name: 'Lendário', desc: 'Alcance o nível 50', icon: '✨', check: (u) => u.highestLevel >= 50 },

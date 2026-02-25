@@ -72,7 +72,7 @@ module.exports = {
     
     if (eco[userId].money < gift.price) {
       return interaction.reply({ 
-        content: `${getEmoji("error")} | Você não tem Noxis suficiente. Precisa de **${gift.price}₦**, tem **${eco[userId].money}₦**`, 
+        content: `${getEmoji("error")} | Você não tem Dnx suficiente. Precisa de **${gift.price}₦**, tem **${eco[userId].money}₦**`, 
         ephemeral: true 
       });
     }

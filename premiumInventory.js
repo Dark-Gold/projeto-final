@@ -34,19 +34,22 @@ async function getUserPremiumItems(userId) {
 
 async function addPremiumItem(userId, productId, category, expiresAt = null, stripeSessionId = null, amountPaid = null) {
   try {
+    console.log(`[PremiumInventory] Adding item ${productId} to ${userId} (Category: ${category})`);
     await pool.query(
       `INSERT INTO premium_purchases (user_id, product_id, category, stripe_session_id, amount_paid)
        VALUES ($1, $2, $3, $4, $5)`,
       [userId, productId, category, stripeSessionId, amountPaid]
     );
     
-    if (category !== 'noxis') {
-      await pool.query(
+    if (category !== 'dnx') {
+      const result = await pool.query(
         `INSERT INTO premium_inventory (user_id, product_id, category, expires_at)
          VALUES ($1, $2, $3, $4)
-         ON CONFLICT (user_id, product_id, category) DO UPDATE SET expires_at = $4`,
+         ON CONFLICT (user_id, product_id, category) DO UPDATE SET expires_at = $4
+         RETURNING id`,
         [userId, productId, category, expiresAt]
       );
+      console.log(`[PremiumInventory] Inventory updated: ${result.rowCount} row(s) affected`);
     }
     
     return true;
