@@ -3157,7 +3157,7 @@ function getDashboardHTML(user, token) {
                                     </div>
                                 </div>
                                 
-                                <div class="config-card config-card-wide">
+                                <div class="config-card config-card-wide" style="display:none;">
                                     <div class="config-card-title">
                                         <span class="config-card-icon">&#128081;</span>
                                         Sistema VIP

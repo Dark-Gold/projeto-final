@@ -1117,21 +1117,9 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
 
-    // BOTÕES DO VIP
-    if (interaction.isButton() && interaction.customId.startsWith("vip_buy_")) {
-      const vipCommand = client.commands.get("vip");
-      if (vipCommand && vipCommand.handleButton) {
-        await vipCommand.handleButton(interaction);
-      }
-      return;
-    }
-
-    // FECHAR TICKET VIP
-    if (interaction.isButton() && interaction.customId.startsWith("vip_close_ticket_")) {
-      const vipCommand = client.commands.get("vip");
-      if (vipCommand && vipCommand.handleCloseTicket) {
-        await vipCommand.handleCloseTicket(interaction);
-      }
+    // BOTÕES DO VIP (desativado)
+    if (interaction.isButton() && (interaction.customId.startsWith("vip_buy_") || interaction.customId.startsWith("vip_close_ticket_"))) {
+      await interaction.reply({ content: "❌ O sistema VIP está temporariamente desativado.", ephemeral: true });
       return;
     }
 

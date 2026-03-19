@@ -108,6 +108,25 @@
         "geral": 8
       },
       "voiceChannels": {}
+    },
+    "722828613530943569": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1772061860684,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "geral": 1
+      },
+      "voiceChannels": {}
     }
   }
 }
