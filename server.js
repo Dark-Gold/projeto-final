@@ -2065,6 +2065,34 @@ function getDashboardHTML(user, token) {
             .perk-card-emoji { font-size: 2rem; }
             .perk-card-name { font-weight: 600; color: #c0c0ff; font-size: 0.9rem; }
             .perk-card-desc { font-size: 0.75rem; color: #8080a0; }
+            .demo-section { background: rgba(15,15,40,0.7); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 1.75rem; margin-bottom: 1.5rem; }
+            .demo-title { font-size: 1.05rem; font-weight: 700; color: #c0c0e0; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+            .demo-mock-profile { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; background: linear-gradient(135deg, #0d0d1a, #1a1a2e); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid rgba(255,255,255,0.05); }
+            .demo-avatar-wrap { position: relative; flex-shrink: 0; }
+            .demo-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(135deg, #5865f2, #7c3aed); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; }
+            .demo-frame-ring { position: absolute; inset: -5px; border-radius: 50%; border: 4px solid var(--frame-color, #b9f2ff); box-shadow: 0 0 16px var(--frame-glow, rgba(185,242,255,0.7)); pointer-events: none; }
+            .demo-profile-info { flex: 1; }
+            .demo-profile-name { font-weight: 800; font-size: 1.2rem; color: #fff; margin-bottom: 0.25rem; }
+            .demo-profile-level { color: #8080a0; font-size: 0.85rem; margin-bottom: 0.6rem; }
+            .demo-badges-row { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+            .demo-badge-pill { background: rgba(88,101,242,0.2); border: 1px solid rgba(88,101,242,0.3); border-radius: 20px; padding: 0.2rem 0.6rem; font-size: 0.75rem; color: #a0a8ff; }
+            .gallery-scroll { display: flex; gap: 0.75rem; overflow-x: auto; padding-bottom: 0.5rem; scrollbar-width: thin; scrollbar-color: rgba(88,101,242,0.4) transparent; }
+            .gallery-scroll::-webkit-scrollbar { height: 4px; }
+            .gallery-scroll::-webkit-scrollbar-track { background: transparent; }
+            .gallery-scroll::-webkit-scrollbar-thumb { background: rgba(88,101,242,0.4); border-radius: 4px; }
+            .gallery-badge-card { flex-shrink: 0; width: 90px; background: rgba(20,20,50,0.7); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 0.85rem 0.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; text-align: center; cursor: pointer; transition: all 0.25s; }
+            .gallery-badge-card:hover { border-color: rgba(88,101,242,0.5); transform: translateY(-3px); background: rgba(88,101,242,0.12); }
+            .gallery-badge-card.active { border-color: #5865f2; background: rgba(88,101,242,0.2); box-shadow: 0 0 12px rgba(88,101,242,0.3); }
+            .gallery-badge-emoji { font-size: 1.8rem; }
+            .gallery-badge-name { font-size: 0.65rem; color: #9090b0; font-weight: 500; line-height: 1.2; }
+            .gallery-frame-card { flex-shrink: 0; width: 80px; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; cursor: pointer; padding: 0.5rem; border-radius: 12px; transition: all 0.25s; border: 1px solid transparent; }
+            .gallery-frame-card:hover { border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.04); }
+            .gallery-frame-card.active { border-color: #5865f2; background: rgba(88,101,242,0.12); }
+            .gallery-frame-ring { width: 52px; height: 52px; border-radius: 50%; border: 4px solid var(--fc); box-shadow: 0 0 12px var(--fg); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+            .gallery-frame-name { font-size: 0.65rem; color: #9090b0; text-align: center; line-height: 1.2; }
+            .demo-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+            .demo-tab { padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #8080a0; font-size: 0.85rem; cursor: pointer; font-family: inherit; font-weight: 500; transition: all 0.2s; }
+            .demo-tab.active { background: rgba(88,101,242,0.25); border-color: rgba(88,101,242,0.5); color: #a0a8ff; }
             .shop-item { position: relative; }
             
             @media (max-width: 768px) {
@@ -2449,6 +2477,30 @@ function getDashboardHTML(user, token) {
                     </div>
 
                     <div id="sub-offer-container"></div>
+
+                    <div class="demo-section">
+                        <div class="demo-title">&#127909; Prévia interativa — clique para experimentar</div>
+                        <div class="demo-mock-profile">
+                            <div class="demo-avatar-wrap">
+                                <div class="demo-avatar" id="demo-avatar-emoji">&#128100;</div>
+                                <div class="demo-frame-ring" id="demo-frame-ring" style="--frame-color:#b9f2ff;--frame-glow:rgba(185,242,255,0.7);"></div>
+                            </div>
+                            <div class="demo-profile-info">
+                                <div class="demo-profile-name">Seu Perfil</div>
+                                <div class="demo-profile-level">Nível 42 &bull; 12.500 XP &bull; 8.300 Noxis</div>
+                                <div class="demo-badges-row" id="demo-badges-row">
+                                    <span class="demo-badge-pill">&#128081; Assinante</span>
+                                    <span class="demo-badge-pill" id="demo-active-badge">&#128142; Badge Premium</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="demo-tabs">
+                            <button class="demo-tab active" onclick="switchDemoTab('badges',this)">&#127942; Badges (12)</button>
+                            <button class="demo-tab" onclick="switchDemoTab('frames',this)">&#128444; Molduras (8)</button>
+                        </div>
+                        <div id="demo-gallery-badges" class="gallery-scroll"></div>
+                        <div id="demo-gallery-frames" class="gallery-scroll" style="display:none;"></div>
+                    </div>
 
                     <div class="rotation-section" style="margin-top:2rem;">
                         <div class="rotation-title">&#127775; O que está incluído</div>
@@ -4035,6 +4087,76 @@ function getDashboardHTML(user, token) {
                 }
             }
             
+            const DEMO_BADGES = [
+                { emoji: '👑', name: 'VIP' }, { emoji: '🏆', name: 'Lendário' }, { emoji: '💎', name: 'Premium' },
+                { emoji: '🎖️', name: 'OG' }, { emoji: '✅', name: 'Verificado' }, { emoji: '🎮', name: 'Gamer' },
+                { emoji: '🎵', name: 'Músico' }, { emoji: '🎨', name: 'Artista' }, { emoji: '💻', name: 'Programador' },
+                { emoji: '⭐', name: 'Estrela' }, { emoji: '🔥', name: 'Fogo' }, { emoji: '❤️', name: 'Coração' }
+            ];
+            const DEMO_FRAMES = [
+                { emoji: '💎', name: 'Diamante',  color: '#b9f2ff', glow: 'rgba(185,242,255,0.8)' },
+                { emoji: '🌈', name: 'Arco-íris', color: '#ff6ec7', glow: 'rgba(255,110,199,0.7)' },
+                { emoji: '💜', name: 'Neon',      color: '#bf5fff', glow: 'rgba(191,95,255,0.8)' },
+                { emoji: '🌌', name: 'Galáxia',   color: '#6a0dad', glow: 'rgba(106,13,173,0.7)' },
+                { emoji: '🌸', name: 'Sakura',    color: '#ffb7c5', glow: 'rgba(255,183,197,0.7)' },
+                { emoji: '🤖', name: 'Cyber',     color: '#00fff9', glow: 'rgba(0,255,249,0.7)' },
+                { emoji: '👑', name: 'Real',      color: '#ffd700', glow: 'rgba(255,215,0,0.6)' },
+                { emoji: '🌿', name: 'Natureza',  color: '#56ab2f', glow: 'rgba(86,171,47,0.7)' }
+            ];
+
+            let demoActiveBadgeIdx = 1;
+            let demoActiveFrameIdx = 0;
+
+            function buildDemoGalleries() {
+                const badgeGallery = document.getElementById('demo-gallery-badges');
+                const frameGallery = document.getElementById('demo-gallery-frames');
+                if (!badgeGallery || !frameGallery) return;
+
+                badgeGallery.innerHTML = DEMO_BADGES.map((b, i) => \`
+                    <div class="gallery-badge-card \${i === demoActiveBadgeIdx ? 'active' : ''}" onclick="selectDemoBadge(\${i})">
+                        <div class="gallery-badge-emoji">\${b.emoji}</div>
+                        <div class="gallery-badge-name">\${b.name}</div>
+                    </div>
+                \`).join('');
+
+                frameGallery.innerHTML = DEMO_FRAMES.map((f, i) => \`
+                    <div class="gallery-frame-card \${i === demoActiveFrameIdx ? 'active' : ''}" onclick="selectDemoFrame(\${i})">
+                        <div class="gallery-frame-ring" style="--fc:\${f.color};--fg:\${f.glow};">\${f.emoji}</div>
+                        <div class="gallery-frame-name">\${f.name}</div>
+                    </div>
+                \`).join('');
+
+                applyDemoPreview();
+            }
+
+            function selectDemoBadge(i) {
+                demoActiveBadgeIdx = i;
+                document.querySelectorAll('.gallery-badge-card').forEach((c, idx) => c.classList.toggle('active', idx === i));
+                applyDemoPreview();
+            }
+
+            function selectDemoFrame(i) {
+                demoActiveFrameIdx = i;
+                document.querySelectorAll('.gallery-frame-card').forEach((c, idx) => c.classList.toggle('active', idx === i));
+                applyDemoPreview();
+            }
+
+            function applyDemoPreview() {
+                const b = DEMO_BADGES[demoActiveBadgeIdx];
+                const f = DEMO_FRAMES[demoActiveFrameIdx];
+                const ring = document.getElementById('demo-frame-ring');
+                const badge = document.getElementById('demo-active-badge');
+                if (ring) { ring.style.setProperty('--frame-color', f.color); ring.style.setProperty('--frame-glow', f.glow); }
+                if (badge) badge.textContent = b.emoji + ' ' + b.name;
+            }
+
+            function switchDemoTab(tab, btn) {
+                document.querySelectorAll('.demo-tab').forEach(t => t.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('demo-gallery-badges').style.display = tab === 'badges' ? 'flex' : 'none';
+                document.getElementById('demo-gallery-frames').style.display = tab === 'frames' ? 'flex' : 'none';
+            }
+
             async function loadSubscriptionPage() {
                 try {
                     const res = await fetch('/api/subscription/status?token=' + getToken());
@@ -4042,6 +4164,7 @@ function getDashboardHTML(user, token) {
                     renderSubscriptionStatus(data);
                     renderTodayRotation(data.today);
                     renderSubscriptionOffer(data);
+                    buildDemoGalleries();
                 } catch (err) {
                     document.getElementById('sub-status-container').innerHTML = '<p style="color:#ef4444;padding:1rem;">Erro ao carregar página premium</p>';
                 }
