@@ -392,7 +392,14 @@ const commandAliases = {
   presente: "presente",
   rankglobal: "rankglobal",
   warns: "warns",
-  warn: "warn"
+  warn: "warn",
+  cacaniqueis: "slots",
+  "caça-níqueis": "slots",
+  slot: "slots",
+  roulette: "roleta",
+  bj: "blackjack",
+  vinte1: "blackjack",
+  "21": "blackjack"
 };
 
 // Comandos que NÃO devem funcionar com prefixo (usam UI interativa complexa ou subcommands)
@@ -1112,6 +1119,15 @@ client.on("interactionCreate", async (interaction) => {
       const topCommand = client.commands.get("top");
       if (topCommand && topCommand.handlePagination) {
         await topCommand.handlePagination(interaction, newPage);
+      }
+      return;
+    }
+
+    // BOTÕES DO BLACKJACK
+    if (interaction.isButton() && interaction.customId.startsWith("bj_")) {
+      const bjCommand = client.commands.get("blackjack");
+      if (bjCommand && bjCommand.handleButton) {
+        await bjCommand.handleButton(interaction);
       }
       return;
     }

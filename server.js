@@ -1207,6 +1207,52 @@ app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
 });
 
 // ================= PREMIUM MENSAL - SUBSCRIPTION =================
+
+// Verifica pagamento diretamente no MercadoPago e ativa se aprovado
+app.post("/api/subscription/verify-payment", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const { paymentId } = req.body;
+    if (!paymentId) return res.status(400).json({ error: "paymentId obrigatório" });
+
+    // Verifica se já está ativo
+    const existing = await getActiveSubscription(userId);
+    if (existing) return res.json({ status: "active", activated: false });
+
+    // Consulta diretamente no MercadoPago
+    const { MercadoPagoConfig, Payment } = require("mercadopago");
+    const mpClient = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN });
+    const paymentClient = new Payment(mpClient);
+    const paymentDetails = await paymentClient.get({ id: paymentId });
+
+    if (paymentDetails.status !== "approved") {
+      return res.json({ status: paymentDetails.status, activated: false });
+    }
+
+    // Valida que o pagamento pertence a este usuário
+    const extRef = paymentDetails.external_reference || "";
+    const metaUserId = paymentDetails.metadata?.user_id;
+    const refUserId = extRef.startsWith("subscription_") ? extRef.split("_")[1] : null;
+    if (metaUserId !== userId && refUserId !== userId) {
+      return res.status(403).json({ error: "Pagamento não pertence a este usuário" });
+    }
+
+    // Ativa a assinatura
+    const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+    await vipPool.query(
+      `INSERT INTO premium_subscriptions (user_id, expires_at, mp_payment_id)
+       VALUES ($1, $2, $3)
+       ON CONFLICT (user_id) DO UPDATE SET expires_at = $2, mp_payment_id = $3, renewed_count = premium_subscriptions.renewed_count + 1`,
+      [userId, expiresAt, paymentId.toString()]
+    );
+    console.log(`✅ Subscription manually verified and activated for ${userId}`);
+    return res.json({ status: "active", activated: true, expiresAt });
+  } catch (err) {
+    console.error("Erro ao verificar pagamento:", err.message);
+    res.status(500).json({ error: "Erro ao verificar pagamento" });
+  }
+});
+
 app.get("/api/subscription/status", authMiddleware, async (req, res) => {
   const userId = req.userSession.user.id;
   const sub = await getActiveSubscription(userId);
@@ -4373,9 +4419,12 @@ function getDashboardHTML(user, token) {
                 }
             }
             
+            let _pixPollInterval = null;
+
             function showPixModal(data) {
                 const existing = document.getElementById('pix-modal');
                 if (existing) existing.remove();
+                if (_pixPollInterval) { clearInterval(_pixPollInterval); _pixPollInterval = null; }
                 
                 const modal = document.createElement('div');
                 modal.id = 'pix-modal';
@@ -4384,7 +4433,7 @@ function getDashboardHTML(user, token) {
                     <div style="background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:16px;padding:24px;width:420px;max-width:95vw;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
                             <h3 style="margin:0;color:#fff;font-size:18px;">&#128179; Pagamento Pix</h3>
-                            <button onclick="document.getElementById('pix-modal').remove()" style="background:none;border:none;color:#888;font-size:24px;cursor:pointer;">&times;</button>
+                            <button onclick="closePixModal()" style="background:none;border:none;color:#888;font-size:24px;cursor:pointer;">&times;</button>
                         </div>
                         <div style="background:#fff;padding:16px;border-radius:12px;margin-bottom:16px;">
                             <img src="data:image/png;base64,\${data.qrCodeBase64}" alt="QR Code Pix" style="width:200px;height:200px;">
@@ -4401,10 +4450,47 @@ function getDashboardHTML(user, token) {
                             &#128203; Copiar Código Pix
                         </button>
                         <div style="margin-top:12px;color:#f59e0b;font-size:12px;">&#9888;&#65039; O pagamento expira em 30 minutos</div>
-                        <div style="margin-top:8px;color:#888;font-size:11px;">Após o pagamento, o item será liberado automaticamente</div>
+                        <div id="pix-status" style="margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(88,101,242,0.15);color:#a5b4fc;font-size:12px;display:flex;align-items:center;justify-content:center;gap:6px;">
+                            <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#a5b4fc;animation:pixpulse 1.2s infinite;"></span>
+                            Aguardando pagamento...
+                        </div>
                     </div>
                 \`;
+                if (!document.getElementById('pix-pulse-style')) {
+                    const s = document.createElement('style');
+                    s.id = 'pix-pulse-style';
+                    s.textContent = '@keyframes pixpulse{0%,100%{opacity:1}50%{opacity:0.3}}';
+                    document.head.appendChild(s);
+                }
                 document.body.appendChild(modal);
+
+                // Polling a cada 5s para verificar pagamento
+                let pollCount = 0;
+                _pixPollInterval = setInterval(async () => {
+                    pollCount++;
+                    if (pollCount > 72) { clearInterval(_pixPollInterval); return; } // max 6 min
+                    try {
+                        const r = await fetch('/api/subscription/verify-payment?token=' + getToken(), {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ paymentId: data.paymentId })
+                        });
+                        const result = await r.json();
+                        if (result.status === 'active') {
+                            clearInterval(_pixPollInterval);
+                            _pixPollInterval = null;
+                            const statusEl = document.getElementById('pix-status');
+                            if (statusEl) statusEl.innerHTML = '<span style="color:#10b981;font-size:18px;">&#9989;</span> <span style="color:#10b981;font-weight:700;">Premium ativado com sucesso!</span>';
+                            setTimeout(() => { closePixModal(); loadSubscriptionPage(); }, 2500);
+                        }
+                    } catch(e) {}
+                }, 5000);
+            }
+
+            function closePixModal() {
+                if (_pixPollInterval) { clearInterval(_pixPollInterval); _pixPollInterval = null; }
+                const m = document.getElementById('pix-modal');
+                if (m) m.remove();
             }
             
             function copyPixCode() {
