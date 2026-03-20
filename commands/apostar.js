@@ -19,7 +19,7 @@ module.exports = {
     .setDescription("Apostar Noxis em um jogo")
     .addStringOption(opt =>
       opt.setName("jogo")
-        .setDescription("Tipo de jogo")
+        .setDescription("Escolha o tipo de jogo (Maior/Menor, Par/Ímpar ou Carta Alta)")
         .setRequired(true)
         .addChoices(
           { name: "🎯 Maior ou Menor", value: "maiormenor" },

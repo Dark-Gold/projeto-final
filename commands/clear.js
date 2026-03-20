@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -56,7 +57,7 @@ module.exports = {
       const toDelete = [...messages.values()].slice(0, amount);
 
       if (toDelete.length === 0) {
-        return interaction.editReply(`${getEmoji("error")}} | Não há mensagens válidas para apagar (mensagens com mais de 14 dias não podem ser apagadas em massa).`);
+        return interaction.editReply(`${getEmoji("error")} | Não há mensagens válidas para apagar (mensagens com mais de 14 dias não podem ser apagadas em massa).`);
       }
 
       const deleted = await interaction.channel.bulkDelete(toDelete, true);
@@ -83,7 +84,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao limpar mensagens:", err);
-      await interaction.editReply(`${getEmoji("error")}} | Erro ao apagar mensagens. Verifique minhas permissões.`);
+      await interaction.editReply(`${getEmoji("error")} | Erro ao apagar mensagens. Verifique minhas permissões.`);
     }
   }
 };

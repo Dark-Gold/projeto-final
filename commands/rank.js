@@ -1,6 +1,7 @@
 const { SlashCommandBuilder, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { createCanvas, loadImage } = require("canvas");
 const fs = require("fs");
+const { getEmoji } = require("../utils/emojis");
 
 function loadXP() {
   if (!fs.existsSync("./xp.json")) return {};
@@ -207,7 +208,7 @@ module.exports = {
       });
 
     if (sorted.length === 0) {
-      return interaction.editReply("❌ Nenhum usuário com XP neste servidor.");
+      return interaction.editReply(`${getEmoji("error")} | Nenhum usuário com XP neste servidor.`);
     }
 
     for (const user of sorted) {
@@ -251,7 +252,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro ao criar ranking:", err);
-      await interaction.editReply({ content: "❌ Erro ao gerar o ranking." });
+      await interaction.editReply({ content: `${getEmoji("error")} | Erro ao gerar o ranking.` });
     }
   },
 

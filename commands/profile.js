@@ -3,7 +3,7 @@ const { createCanvas, loadImage } = require("canvas");
 const fs = require("fs");
 const path = require("path");
 const { Pool } = require("pg");
-const { getEmojiImageUrl } = require("../utils/emojis");
+const { getEmojiImageUrl, getEmoji } = require("../utils/emojis");
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
@@ -639,9 +639,9 @@ module.exports = {
     } catch (err) {
       console.error("Erro ao criar profile:", err);
       if (interaction._isPrefix) {
-        await interaction.reply({ content: "❌ Erro ao gerar o perfil." });
+        await interaction.reply({ content: `${getEmoji("error")} | Erro ao gerar o perfil.` });
       } else {
-        await interaction.editReply({ content: "❌ Erro ao gerar o perfil." });
+        await interaction.editReply({ content: `${getEmoji("error")} | Erro ao gerar o perfil.` });
       }
     }
   }

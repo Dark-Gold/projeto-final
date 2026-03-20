@@ -5,6 +5,7 @@ const {
   ButtonStyle,
   EmbedBuilder
 } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -18,7 +19,7 @@ module.exports = {
         "Se você precisa conversar de forma privada,\n" +
         "desabafar ou organizar seus pensamentos,\n" +
         "clique no botão abaixo.\n\n" +
-        "⚠️ *Este atendimento não substitui um profissional de saúde mental.*"
+        `${getEmoji("warn")} *Este atendimento não substitui um profissional de saúde mental.*`
       )
       .setColor("#1E88E5");
 

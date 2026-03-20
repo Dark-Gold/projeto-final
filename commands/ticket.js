@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, ChannelType, PermissionFlagsBits } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -15,7 +16,7 @@ module.exports = {
     );
     if (existing) {
       return interaction.reply({
-        content: "❌ Você já tem um ticket aberto.",
+        content: `${getEmoji("error")} | Você já tem um ticket aberto.`,
         ephemeral: true
       });
     }

@@ -598,7 +598,7 @@
     },
     "722828613530943569": {
       "messages": {
-        "total": 100,
+        "total": 106,
         "daily": [
           {
             "time": 1773889762175,
@@ -999,6 +999,30 @@
           {
             "time": 1774041296086,
             "count": 1
+          },
+          {
+            "time": 1774041826804,
+            "count": 1
+          },
+          {
+            "time": 1774041835007,
+            "count": 1
+          },
+          {
+            "time": 1774041836795,
+            "count": 1
+          },
+          {
+            "time": 1774041838967,
+            "count": 1
+          },
+          {
+            "time": 1774042699014,
+            "count": 1
+          },
+          {
+            "time": 1774042756592,
+            "count": 1
           }
         ]
       },
@@ -1007,11 +1031,11 @@
         "daily": []
       },
       "channels": {
-        "💬・bate-papo": 9,
+        "💬・bate-papo": 13,
         "atendimento-722828613530943569": 23,
         "🌟│chat-promotores": 3,
         "📫・chat-liders": 64,
-        "🤖・comandos-staff": 1
+        "🤖・comandos-staff": 3
       },
       "voiceChannels": {}
     },
@@ -1873,6 +1897,44 @@
       },
       "channels": {
         "🙋‍♂️・apresentação": 1,
+        "💬・bate-papo": 1
+      },
+      "voiceChannels": {}
+    },
+    "1331672100607627316": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1774042271052,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "📫・chat-liders": 1
+      },
+      "voiceChannels": {}
+    },
+    "1096920494911012956": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1774042374596,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
         "💬・bate-papo": 1
       },
       "voiceChannels": {}
