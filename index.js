@@ -1109,16 +1109,12 @@ client.on("interactionCreate", async (interaction) => {
       const parts = interaction.customId.split("_");
       const action = parts[1];
       const currentPage = parseInt(parts[2]);
-      
       const newPage = action === "prev" ? currentPage - 1 : currentPage + 1;
-      
       const topCommand = client.commands.get("top");
-      if (topCommand) {
-        interaction.options = {
-          getInteger: (name) => name === "pagina" ? newPage : null
-        };
-        await topCommand.execute(interaction);
+      if (topCommand && topCommand.handlePagination) {
+        await topCommand.handlePagination(interaction, newPage);
       }
+      return;
     }
 
     // BOTÕES DO RPG
