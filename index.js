@@ -357,8 +357,7 @@ function saveAFKData(data) {
 const commandAliases = {
   saldo: "balance",
   nivel: "rank",
-  ranking: "leaderboard",
-  top: "leaderboard",
+  ranking: "top",
   enviar: "pay",
   transferir: "pay",
   pagar: "pay",
