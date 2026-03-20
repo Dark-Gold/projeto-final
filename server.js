@@ -40,9 +40,23 @@ app.post('/api/mercadopago/webhook', express.json(), async (req, res) => {
     
     if (paymentDetails.status === 'approved') {
       const metadata = paymentDetails.metadata || {};
-      const userId = metadata.user_id;
-      const productId = metadata.product_id;
-      const category = metadata.category;
+      let userId = metadata.user_id;
+      let productId = metadata.product_id;
+      let category = metadata.category;
+      
+      // Fallback: parse external_reference if metadata is missing
+      if ((!userId || !productId) && paymentDetails.external_reference) {
+        const ref = paymentDetails.external_reference;
+        if (ref.startsWith('premium_')) {
+          const parts = ref.split('_');
+          // format: premium_<userId>_<productId...>_<timestamp>
+          userId = parts[1];
+          const timestamp = parts[parts.length - 1];
+          productId = parts.slice(2, parts.length - 1).join('_');
+          const foundProduct = getProductById(productId);
+          if (foundProduct) category = foundProduct.category;
+        }
+      }
       
       if (userId && productId && category) {
         // Validar produto existe no catálogo
@@ -75,6 +89,8 @@ app.post('/api/mercadopago/webhook', express.json(), async (req, res) => {
         }
         
         console.log(`✅ Premium purchase: ${userId} bought ${productId}`);
+      } else {
+        console.error(`[Webhook] Could not identify user/product for payment ${paymentId}`);
       }
     }
     
@@ -1129,6 +1145,11 @@ app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
         payment_method_id: "pix",
         external_reference: externalReference,
         notification_url: `${baseUrl}/api/mercadopago/webhook`,
+        metadata: {
+          user_id: userId,
+          product_id: productId,
+          category: product.category
+        },
         payer: {
           email: "comprador@dednx.com"
         }
@@ -1140,12 +1161,6 @@ app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
     if (!pixData || !pixData.qr_code) {
       return res.status(500).json({ error: "Erro ao gerar código Pix" });
     }
-    
-    await vipPool.query(
-      `INSERT INTO premium_purchases (user_id, product_id, category, amount_paid, stripe_session_id)
-       VALUES ($1, $2, $3, $4, $5)`,
-      [userId, productId, product.category, product.price, paymentData.id.toString()]
-    );
     
     res.json({ 
       pix: true,
