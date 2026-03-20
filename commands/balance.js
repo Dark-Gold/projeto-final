@@ -27,6 +27,6 @@ module.exports = {
     const guildConfig = getGuildConfig(interaction.guild.id);
     
     const user = getUser(interaction.user.id);
-    await interaction.reply(`<:emoji_90:1460437482796613715> | Você tem **${user.money} Dnx**.`);
+    await interaction.reply(`<:emoji_90:1460437482796613715> | Você tem **${user.money} Noxis**.`);
   }
 };

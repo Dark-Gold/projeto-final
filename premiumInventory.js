@@ -41,7 +41,7 @@ async function addPremiumItem(userId, productId, category, expiresAt = null, str
       [userId, productId, category, stripeSessionId, amountPaid]
     );
     
-    if (category !== 'dnx') {
+    if (category !== 'noxis') {
       const result = await pool.query(
         `INSERT INTO premium_inventory (user_id, product_id, category, expires_at)
          VALUES ($1, $2, $3, $4)

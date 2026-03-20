@@ -16,7 +16,7 @@ function saveEconomy(data) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("apostar")
-    .setDescription("Apostar Dnx em um jogo")
+    .setDescription("Apostar Noxis em um jogo")
     .addStringOption(opt =>
       opt.setName("jogo")
         .setDescription("Tipo de jogo")
@@ -57,7 +57,7 @@ module.exports = {
     
     if (eco[userId].money < bet) {
       return interaction.reply({ 
-        content: `${getEmoji('error')} | Você não tem Dnx suficiente. Saldo: **${eco[userId].money}₦**`, 
+        content: `${getEmoji('error')} | Você não tem Noxis suficiente. Saldo: **${eco[userId].money}₦**`, 
         ephemeral: true 
       });
     }

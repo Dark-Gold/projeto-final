@@ -586,7 +586,7 @@
     },
     "722828613530943569": {
       "messages": {
-        "total": 95,
+        "total": 99,
         "daily": [
           {
             "time": 1773889762175,
@@ -967,6 +967,22 @@
           {
             "time": 1773968848628,
             "count": 1
+          },
+          {
+            "time": 1774040571857,
+            "count": 1
+          },
+          {
+            "time": 1774040573721,
+            "count": 1
+          },
+          {
+            "time": 1774040585067,
+            "count": 1
+          },
+          {
+            "time": 1774040591049,
+            "count": 1
           }
         ]
       },
@@ -975,7 +991,7 @@
         "daily": []
       },
       "channels": {
-        "💬・bate-papo": 5,
+        "💬・bate-papo": 9,
         "atendimento-722828613530943569": 23,
         "🌟│chat-promotores": 3,
         "📫・chat-liders": 64
@@ -1763,6 +1779,60 @@
       },
       "channels": {
         "📫・chat-liders": 1
+      },
+      "voiceChannels": {}
+    },
+    "1468523842405400672": {
+      "messages": {
+        "total": 5,
+        "daily": [
+          {
+            "time": 1774039854219,
+            "count": 1
+          },
+          {
+            "time": 1774039856868,
+            "count": 1
+          },
+          {
+            "time": 1774040536861,
+            "count": 1
+          },
+          {
+            "time": 1774040540267,
+            "count": 1
+          },
+          {
+            "time": 1774040543012,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬・bate-papo": 5
+      },
+      "voiceChannels": {}
+    },
+    "1422658156663804097": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1774040876013,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "🙋‍♂️・apresentação": 1
       },
       "voiceChannels": {}
     }

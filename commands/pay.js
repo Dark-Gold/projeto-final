@@ -32,7 +32,7 @@ module.exports = {
     .addIntegerOption(option =>
       option
         .setName("quantia")
-        .setDescription("Quantidade de Dnx")
+        .setDescription("Quantidade de Noxis")
         .setRequired(true)
     ),
 
@@ -49,7 +49,7 @@ module.exports = {
       const helpEmbed = new EmbedBuilder()
         .setColor(0x57F287)
         .setAuthor({ name: "Comando: pay", iconURL: interaction.client.user.displayAvatarURL() })
-        .setDescription("Transfira Dnx para outro usuário.")
+        .setDescription("Transfira Noxis para outro usuário.")
         .addFields(
           { name: "📝 Como usar", value: "`d.pay @usuario <quantia>`" },
           { name: "📋 Exemplos", value: "`d.pay @usuario 500`" },
@@ -85,6 +85,6 @@ module.exports = {
     removeMoney(senderId, amount);
     addMoney(target.id, amount);
 
-    return interaction.reply(`${getEmoji("pay")} | Pagamento enviado! Você enviou **${amount} Dnx** para **${target.username}**.`);
+    return interaction.reply(`${getEmoji("pay")} | Pagamento enviado! Você enviou **${amount} Noxis** para **${target.username}**.`);
   }
 };

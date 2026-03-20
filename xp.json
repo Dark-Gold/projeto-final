@@ -69,7 +69,7 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/1019580497875189830/b860cfb07a8ff7393d8b0b54059df1b6.webp?size=128"
     },
     "722828613530943569": {
-      "xp": 540,
+      "xp": 555,
       "level": 6,
       "username": "apenas_samzin",
       "avatarURL": "https://cdn.discordapp.com/avatars/722828613530943569/1504ca734dceb774892903988f14fbc4.webp?size=128"
@@ -103,6 +103,18 @@
       "level": 1,
       "username": "deadu.xitos",
       "avatarURL": "https://cdn.discordapp.com/avatars/1469385924340093060/4273a368b41285e61cdb417259d7645d.webp?size=128"
+    },
+    "1468523842405400672": {
+      "xp": 30,
+      "level": 1,
+      "username": "yangx3d",
+      "avatarURL": "https://cdn.discordapp.com/avatars/1468523842405400672/bd290b0f9f25753b7f0dddc00a4c5461.webp?size=128"
+    },
+    "1422658156663804097": {
+      "xp": 15,
+      "level": 1,
+      "username": ".davi_ferreira",
+      "avatarURL": "https://cdn.discordapp.com/avatars/1422658156663804097/f7ae0f9d99827167cf868ac35c934572.webp?size=128"
     }
   }
 }
