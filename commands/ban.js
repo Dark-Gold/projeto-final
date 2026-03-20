@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -44,7 +45,7 @@ module.exports = {
     const userId = userInput.replace(/[<@!>]/g, ""); // remove <@!> se for menção
 
     if (!/^\d{17,20}$/.test(userId)) {
-      return interaction.reply({ content: "❌ | ID inválido.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | ID inválido.`, ephemeral: true });
     }
 
     // ================= BUSCAR USUÁRIO =================
@@ -61,11 +62,11 @@ module.exports = {
 
     // ================= VERIFICAÇÕES =================
     if (userId === interaction.user.id) {
-      return interaction.reply({ content: "❌ | Você não pode se banir.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode se banir.`, ephemeral: true });
     }
 
     if (userId === client.user.id) {
-      return interaction.reply({ content: "❌ | Eu não posso me banir.", ephemeral: true });
+      return interaction.reply({ content: `${getEmoji("error")} | Eu não posso me banir.`, ephemeral: true });
     }
 
     // ================= BAN =================
@@ -77,11 +78,11 @@ module.exports = {
         .setAuthor({ name: "Sistema de Punições", iconURL: client.user.displayAvatarURL() })
         .setThumbnail(avatarURL)
         .setDescription(
-          `**<:users:1462634912887738500> | Usuário banido**\n${targetTag}\n` +
-          `**<:lista:1462635297488507052> | ID do usuário**\n\`${userId}\`\n` +
-          `**<:Punishment:1462627656389361866> | Banido por**\n${interaction.user.tag}\n` +
-          `**<:Temporary_Clock:1462628319685115955> | Tempo**\nPermanente\n` +
-          `**<:blockWithReasonIcon:1462629902183305320> | Motivo**\n${motivo}`
+          `**${getEmoji("ban")} | Usuário banido**\n${targetTag}\n` +
+          `**🆔 | ID do usuário**\n\`${userId}\`\n` +
+          `**🛡️ | Banido por**\n${interaction.user.tag}\n` +
+          `**⏳ | Tempo**\nPermanente\n` +
+          `**📋 | Motivo**\n${motivo}`
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
@@ -90,7 +91,7 @@ module.exports = {
 
     } catch (err) {
       console.error(err);
-      await interaction.reply({ content: "❌ | Não foi possível aplicar o ban.", ephemeral: true });
+      await interaction.reply({ content: `${getEmoji("error")} | Não foi possível aplicar o ban.`, ephemeral: true });
     }
   }
 };

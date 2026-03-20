@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, EmbedBuilder, AttachmentBuilder } = require("discord.js");
 const { createCanvas, loadImage } = require("canvas");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 const STATS_FILE = "./userstats.json";
@@ -332,7 +333,7 @@ module.exports = {
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {
-      return interaction.editReply({ content: "❌ Usuário não encontrado no servidor." });
+      return interaction.editReply({ content: `${getEmoji("error")} Usuário não encontrado no servidor.` });
     }
 
     const stats = getUserStats(interaction.guild.id, target.id);

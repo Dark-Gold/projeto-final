@@ -63,13 +63,13 @@
   },
   "1468112038810226901": {
     "1019580497875189830": {
-      "xp": 585,
-      "level": 6,
+      "xp": 600,
+      "level": 7,
       "username": "pistachezinho._.",
       "avatarURL": "https://cdn.discordapp.com/avatars/1019580497875189830/b860cfb07a8ff7393d8b0b54059df1b6.webp?size=128"
     },
     "722828613530943569": {
-      "xp": 555,
+      "xp": 570,
       "level": 6,
       "username": "apenas_samzin",
       "avatarURL": "https://cdn.discordapp.com/avatars/722828613530943569/1504ca734dceb774892903988f14fbc4.webp?size=128"
@@ -115,6 +115,12 @@
       "level": 1,
       "username": ".davi_ferreira",
       "avatarURL": "https://cdn.discordapp.com/avatars/1422658156663804097/f7ae0f9d99827167cf868ac35c934572.webp?size=128"
+    },
+    "938127915718168636": {
+      "xp": 30,
+      "level": 1,
+      "username": "drawgamesvictorsantos1630",
+      "avatarURL": "https://cdn.discordapp.com/avatars/938127915718168636/5dc021ae6aaa56ce395981c4dcfddbff.webp?size=128"
     }
   }
 }

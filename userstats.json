@@ -132,7 +132,7 @@
   "1468112038810226901": {
     "1019580497875189830": {
       "messages": {
-        "total": 109,
+        "total": 112,
         "daily": [
           {
             "time": 1773889757232,
@@ -569,6 +569,18 @@
           {
             "time": 1773968824725,
             "count": 1
+          },
+          {
+            "time": 1774041586987,
+            "count": 1
+          },
+          {
+            "time": 1774041589771,
+            "count": 1
+          },
+          {
+            "time": 1774041594549,
+            "count": 1
           }
         ]
       },
@@ -577,7 +589,7 @@
         "daily": []
       },
       "channels": {
-        "💬・bate-papo": 25,
+        "💬・bate-papo": 28,
         "🌟│chat-promotores": 28,
         "📫・chat-liders": 55,
         "atendimento-1019580497875189830": 1
@@ -586,7 +598,7 @@
     },
     "722828613530943569": {
       "messages": {
-        "total": 99,
+        "total": 100,
         "daily": [
           {
             "time": 1773889762175,
@@ -983,6 +995,10 @@
           {
             "time": 1774040591049,
             "count": 1
+          },
+          {
+            "time": 1774041296086,
+            "count": 1
           }
         ]
       },
@@ -994,7 +1010,8 @@
         "💬・bate-papo": 9,
         "atendimento-722828613530943569": 23,
         "🌟│chat-promotores": 3,
-        "📫・chat-liders": 64
+        "📫・chat-liders": 64,
+        "🤖・comandos-staff": 1
       },
       "voiceChannels": {}
     },
@@ -1833,6 +1850,30 @@
       },
       "channels": {
         "🙋‍♂️・apresentação": 1
+      },
+      "voiceChannels": {}
+    },
+    "938127915718168636": {
+      "messages": {
+        "total": 2,
+        "daily": [
+          {
+            "time": 1774041282476,
+            "count": 1
+          },
+          {
+            "time": 1774041351285,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "🙋‍♂️・apresentação": 1,
+        "💬・bate-papo": 1
       },
       "voiceChannels": {}
     }

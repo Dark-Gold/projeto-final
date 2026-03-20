@@ -1,5 +1,6 @@
 const { SlashCommandBuilder, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { createCanvas, loadImage } = require("canvas");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 function loadEconomy() {
@@ -282,7 +283,7 @@ module.exports = {
 
     collector.on("collect", async (i) => {
       if (i.user.id !== interaction.user.id) {
-        return i.reply({ content: "❌ Apenas quem usou o comando pode interagir!", ephemeral: true });
+        return i.reply({ content: `${getEmoji("error")} Apenas quem usou o comando pode interagir!`, ephemeral: true });
       }
 
       await i.deferUpdate();

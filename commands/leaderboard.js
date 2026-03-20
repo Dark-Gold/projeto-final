@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 module.exports = {
@@ -11,14 +12,14 @@ module.exports = {
 
     try {
       if (!fs.existsSync("./xp.json")) {
-        return interaction.editReply("❌ Nenhum dado de XP encontrado.");
+        return interaction.editReply(`${getEmoji("error")} Nenhum dado de XP encontrado.`);
       }
 
       const db = JSON.parse(fs.readFileSync("./xp.json", "utf8"));
       const guildId = interaction.guild.id;
 
       if (!db[guildId]) {
-        return interaction.editReply("❌ Ninguém tem XP neste servidor ainda.");
+        return interaction.editReply(`${getEmoji("error")} Ninguém tem XP neste servidor ainda.`);
       }
 
       // usuários SOMENTE deste servidor
@@ -34,7 +35,7 @@ module.exports = {
       const top = users.slice(0, 5);
 
       if (top.length === 0) {
-        return interaction.editReply("❌ Ninguém tem XP ainda.");
+        return interaction.editReply(`${getEmoji("error")} Ninguém tem XP ainda.`);
       }
 
       let description = "";
@@ -48,12 +49,12 @@ module.exports = {
 
         description +=
           `**${medal} ${u.username}**\n` +
-          `<:emoji_70:1460435805062561823> Nível: **${u.level}**\n` +
-          `🧮 XP Total: **${u.totalXP}**\n\n`;
+          `${getEmoji("progressao")} Nível: **${u.level}**\n` +
+          `✨ XP Total: **${u.totalXP}**\n\n`;
       });
 
       const embed = new EmbedBuilder()
-        .setTitle("<:emoji_70:1460435805062561823> Leaderboard • XP do Servidor")
+        .setTitle(`${getEmoji("progressao")} Leaderboard • XP do Servidor`)
         .setDescription(description)
         .setColor("#1E88E5")
         .setFooter({
@@ -65,7 +66,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro no leaderboard:", err);
-      return interaction.editReply("❌ Ocorreu um erro ao gerar o leaderboard.");
+      return interaction.editReply(`${getEmoji("error")} Ocorreu um erro ao gerar o leaderboard.`);
     }
   }
 };

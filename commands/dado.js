@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -29,7 +30,7 @@ module.exports = {
     }
 
     const total = results.reduce((a, b) => a + b, 0);
-    const diceEmoji = "🎲";
+    const diceEmoji = getEmoji("dice");
 
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)

@@ -5,6 +5,7 @@ const {
   ButtonBuilder,
   ButtonStyle
 } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 /* ================= TEMPO ================= */
 function timeAgo(date) {
@@ -190,7 +191,7 @@ module.exports = {
       if (i.customId.startsWith("banner_")) {
         if (!user.banner) {
           return i.reply({
-            content: "❌ Este usuário não possui banner.",
+            content: `${getEmoji("error")} Este usuário não possui banner.`,
             ephemeral: true
           });
         }

@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -33,7 +34,7 @@ module.exports = {
           return interaction.editReply({ embeds: [embed] });
         }
 
-        return interaction.editReply({ content: `❌ **${user.username}** não tem um banner.` });
+        return interaction.editReply({ content: `${getEmoji("error")} **${user.username}** não tem um banner.` });
       }
 
       const embed = new EmbedBuilder()
@@ -45,7 +46,7 @@ module.exports = {
       await interaction.editReply({ embeds: [embed] });
     } catch (error) {
       console.error("Erro banner:", error);
-      await interaction.editReply({ content: "❌ Erro ao buscar o banner." });
+      await interaction.editReply({ content: `${getEmoji("error")} Erro ao buscar o banner.` });
     }
   }
 };

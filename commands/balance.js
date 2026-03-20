@@ -1,5 +1,6 @@
 const { SlashCommandBuilder } = require("discord.js");
 const { getUser } = require("../economy");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 const CONFIG_FILE = "./config.json";
@@ -27,6 +28,6 @@ module.exports = {
     const guildConfig = getGuildConfig(interaction.guild.id);
     
     const user = getUser(interaction.user.id);
-    await interaction.reply(`<:emoji_90:1460437482796613715> | Você tem **${user.money} Noxis**.`);
+    await interaction.reply(`${getEmoji("noxis")} | Você tem **${user.money} Noxis**.`);
   }
 };
