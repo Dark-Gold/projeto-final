@@ -49,6 +49,10 @@ module.exports = {
     const aposta = interaction.options.getInteger("aposta");
     const escolha = interaction.options.getString("escolha");
 
+    if (!aposta || !escolha) {
+      return interaction.reply({ content: `${getEmoji("error")} | Use: \`d.roleta <valor> <escolha>\`\nEscolhas: \`vermelho\`, \`preto\`, \`verde\`, \`par\`, \`impar\`, \`baixo\`, \`alto\`\nEx: \`d.roleta 200 vermelho\``, ephemeral: true });
+    }
+
     const now = Date.now();
     const last = COOLDOWNS.get(userId) || 0;
     if (now - last < 10000) {

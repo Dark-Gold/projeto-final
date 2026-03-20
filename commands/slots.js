@@ -51,6 +51,10 @@ module.exports = {
     const userId = interaction.user.id;
     const aposta = interaction.options.getInteger("aposta");
 
+    if (!aposta) {
+      return interaction.reply({ content: `${getEmoji("error")} | Use: \`d.slots <valor>\`\nEx: \`d.slots 200\``, ephemeral: true });
+    }
+
     // Cooldown de 10s
     const now = Date.now();
     const last = COOLDOWNS.get(userId) || 0;
