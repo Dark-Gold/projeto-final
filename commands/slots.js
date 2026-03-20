@@ -52,7 +52,19 @@ module.exports = {
     const aposta = interaction.options.getInteger("aposta");
 
     if (!aposta) {
-      return interaction.reply({ content: `${getEmoji("error")} | Use: \`d.slots <valor>\`\nEx: \`d.slots 200\``, ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setTitle("🎰 Slots — Como jogar")
+        .setColor(0xffd700)
+        .setDescription("Gire os rolos e torça para que os símbolos se alinhem! 3 iguais = jackpot, 2 iguais = prêmio menor.")
+        .addFields(
+          { name: "📋 Uso", value: "`d.slots <aposta>`\nEx: `d.slots 200`", inline: false },
+          { name: "💰 Aposta mínima", value: "50 Noxis", inline: true },
+          { name: "🎲 Cooldown", value: "10 segundos", inline: true },
+          { name: "🏆 Prêmios (3 iguais)", value: "💎 Diamante → **10x**\n7️⃣ Sete → **7x**\n🍀 Trevo → **5x**\n🍇 Uva → **4x**\n🍊 Laranja → **3x**\n🍋 Limão → **2.5x**\n🍒 Cereja → **2x**\n🔔 Sino → **1.5x**", inline: true },
+          { name: "✌️ Prêmios (2 iguais)", value: "Metade do multiplicador do trio!", inline: true },
+        )
+        .setFooter({ text: "Slots • Aposta mínima: 50 Noxis" });
+      return interaction.reply({ embeds: [helpEmbed], ephemeral: true });
     }
 
     // Cooldown de 10s

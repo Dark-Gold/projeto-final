@@ -48,7 +48,7 @@ function buildRows(game) {
         );
       } else {
         const state = game.cells[cellIdx];
-        let label = " ";
+        let label = "⬜";
         let style = ButtonStyle.Secondary;
         let disabled = game.over;
 
@@ -121,7 +121,19 @@ module.exports = {
     const mineCount = interaction.options.getInteger("minas") ?? 3;
 
     if (!aposta) {
-      return interaction.reply({ content: `${getEmoji("error")} | Use: \`d.mines <valor>\`\nEx: \`d.mines 300 3\``, ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setTitle("💣 Mines — Como jogar")
+        .setColor(0x5865f2)
+        .setDescription("Encontre todas as 💎 gemas escondidas num campo de 24 células sem pisar em nenhuma 💣 bomba!\nQuanto mais gemas você revelar, maior o multiplicador. Saque a qualquer momento.")
+        .addFields(
+          { name: "📋 Uso", value: "`d.mines <aposta> [minas]`\nEx: `d.mines 300` ou `d.mines 500 5`", inline: false },
+          { name: "💣 Minas", value: "1 a 10 (padrão: 3)", inline: true },
+          { name: "💰 Aposta mínima", value: "50 Noxis", inline: true },
+          { name: "📈 Multiplicadores (3 minas)", value: "1 gema → **1.12x**\n3 gemas → **1.49x**\n5 gemas → **2.12x**\n10 gemas → **6.58x**", inline: false },
+          { name: "⚡ Dica", value: "Mais minas = risco maior, mas multiplicadores muito maiores!", inline: false },
+        )
+        .setFooter({ text: "Mines • Aposta mínima: 50 Noxis" });
+      return interaction.reply({ embeds: [helpEmbed], ephemeral: true });
     }
 
     const now = Date.now();

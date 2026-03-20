@@ -64,7 +64,24 @@ module.exports = {
     const autoStr      = interaction.options.getString("saque_automatico") || "manual";
 
     if (!aposta) {
-      return interaction.reply({ content: `${getEmoji("error")} | Use: \`d.crash <valor>\`\nEx: \`d.crash 500 2.0\``, ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setTitle("🚀 Crash — Como jogar")
+        .setColor(0xa855f7)
+        .setDescription("O foguete decola e o multiplicador sobe. Saque antes que ele exploda e leve o prêmio! Quanto mais esperar, mais arrisca.")
+        .addFields(
+          { name: "📋 Uso", value: "`d.crash <aposta> [saque_automatico]`\nEx: `d.crash 500` ou `d.crash 500 2.0`", inline: false },
+          { name: "💰 Aposta mínima", value: "50 Noxis", inline: true },
+          { name: "🎲 Cooldown", value: "12 segundos", inline: true },
+          { name: "⚡ Modos de jogo", value:
+            "**Automático** — Escolhe um multiplicador alvo (1.2x, 1.5x, 2x, 3x, 5x, 10x) e o resultado é instantâneo\n" +
+            "**Manual** — Clica no botão 💰 Sacar enquanto o foguete sobe em tempo real",
+            inline: false },
+          { name: "📈 Como funciona o crash", value:
+            "O ponto de crash é aleatório. Maioria entre 1x–3x, raramente ultrapassa 10x.\n1% de chance de crash instantâneo antes de 1x.",
+            inline: false },
+        )
+        .setFooter({ text: "Crash • Aposta mínima: 50 Noxis" });
+      return interaction.reply({ embeds: [helpEmbed], ephemeral: true });
     }
 
     const now = Date.now();

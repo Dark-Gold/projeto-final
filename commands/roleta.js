@@ -50,7 +50,26 @@ module.exports = {
     const escolha = interaction.options.getString("escolha");
 
     if (!aposta || !escolha) {
-      return interaction.reply({ content: `${getEmoji("error")} | Use: \`d.roleta <valor> <escolha>\`\nEscolhas: \`vermelho\`, \`preto\`, \`verde\`, \`par\`, \`impar\`, \`baixo\`, \`alto\`\nEx: \`d.roleta 200 vermelho\``, ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setTitle("🎡 Roleta — Como jogar")
+        .setColor(0xe03c3c)
+        .setDescription("A bola gira na roleta de 0 a 36. Escolha onde apostar e torça para acertar!")
+        .addFields(
+          { name: "📋 Uso", value: "`d.roleta <aposta> <escolha>`\nEx: `d.roleta 200 vermelho`", inline: false },
+          { name: "💰 Aposta mínima", value: "50 Noxis", inline: true },
+          { name: "🎲 Cooldown", value: "10 segundos", inline: true },
+          { name: "🎯 Opções de aposta", value:
+            "🔴 `vermelho` → **2x** (números vermelhos)\n" +
+            "⚫ `preto` → **2x** (números pretos)\n" +
+            "🟢 `verde` → **14x** (número 0)\n" +
+            "🔢 `par` → **2x** (números pares)\n" +
+            "🔢 `impar` → **2x** (números ímpares)\n" +
+            "⬇️ `baixo` → **2x** (1 a 18)\n" +
+            "⬆️ `alto` → **2x** (19 a 36)",
+            inline: false },
+        )
+        .setFooter({ text: "Roleta • Aposta mínima: 50 Noxis" });
+      return interaction.reply({ embeds: [helpEmbed], ephemeral: true });
     }
 
     const now = Date.now();

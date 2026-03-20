@@ -66,7 +66,25 @@ module.exports = {
     const aposta = interaction.options.getInteger("aposta");
 
     if (!aposta) {
-      return interaction.reply({ content: `${getEmoji("error")} | Use: \`d.blackjack <valor>\`\nEx: \`d.blackjack 500\``, ephemeral: true });
+      const helpEmbed = new EmbedBuilder()
+        .setTitle("🃏 Blackjack — Como jogar")
+        .setColor(0x1a1a2e)
+        .setDescription("Jogue contra o dealer e tente chegar o mais perto de **21** sem ultrapassar!\nBateu 21 exato = **Blackjack** (paga 2.5x a aposta).")
+        .addFields(
+          { name: "📋 Uso", value: "`d.blackjack <aposta>`\nEx: `d.blackjack 500`", inline: false },
+          { name: "💰 Aposta mínima", value: "50 Noxis", inline: true },
+          { name: "🎲 Cooldown", value: "15 segundos", inline: true },
+          { name: "🃏 Ações disponíveis", value:
+            "**Hit** — Pega mais uma carta\n" +
+            "**Stand** — Para com as cartas atuais\n" +
+            "**Double** — Dobra a aposta e pega só 1 carta",
+            inline: false },
+          { name: "🏆 Pagamentos", value:
+            "Blackjack natural → **2.5x**\nVitória → **2x**\nEmpate → **1x** (devolve aposta)\nDerrota → **perde tudo**",
+            inline: false },
+        )
+        .setFooter({ text: "Blackjack • Aposta mínima: 50 Noxis" });
+      return interaction.reply({ embeds: [helpEmbed], ephemeral: true });
     }
 
     const now = Date.now();
