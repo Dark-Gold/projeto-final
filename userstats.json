@@ -85,7 +85,7 @@
     },
     "765310301012230154": {
       "messages": {
-        "total": 5,
+        "total": 14,
         "daily": [
           {
             "time": 1774048470882,
@@ -106,6 +106,42 @@
           {
             "time": 1774048635504,
             "count": 1
+          },
+          {
+            "time": 1774050523248,
+            "count": 1
+          },
+          {
+            "time": 1774050529276,
+            "count": 1
+          },
+          {
+            "time": 1774050611270,
+            "count": 1
+          },
+          {
+            "time": 1774050625029,
+            "count": 1
+          },
+          {
+            "time": 1774050635379,
+            "count": 1
+          },
+          {
+            "time": 1774050637258,
+            "count": 1
+          },
+          {
+            "time": 1774050645739,
+            "count": 1
+          },
+          {
+            "time": 1774050656227,
+            "count": 1
+          },
+          {
+            "time": 1774050658928,
+            "count": 1
           }
         ]
       },
@@ -114,7 +150,7 @@
         "daily": []
       },
       "channels": {
-        "💬・bate-papo": 5
+        "💬・bate-papo": 14
       },
       "voiceChannels": {}
     },
@@ -232,6 +268,60 @@
       },
       "channels": {
         "💬・bate-papo": 1
+      },
+      "voiceChannels": {}
+    },
+    "722828613530943569": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1774050326243,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "🤖・comandos-staff": 1
+      },
+      "voiceChannels": {}
+    },
+    "981377783429210122": {
+      "messages": {
+        "total": 5,
+        "daily": [
+          {
+            "time": 1774050592729,
+            "count": 1
+          },
+          {
+            "time": 1774050601243,
+            "count": 1
+          },
+          {
+            "time": 1774050616217,
+            "count": 1
+          },
+          {
+            "time": 1774050622785,
+            "count": 1
+          },
+          {
+            "time": 1774050645970,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬・bate-papo": 5
       },
       "voiceChannels": {}
     }

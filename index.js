@@ -399,7 +399,10 @@ const commandAliases = {
   roulette: "roleta",
   bj: "blackjack",
   vinte1: "blackjack",
-  "21": "blackjack"
+  "21": "blackjack",
+  minas: "mines",
+  foguete: "crash",
+  fogueiro: "crash"
 };
 
 // Comandos que NÃO devem funcionar com prefixo (usam UI interativa complexa ou subcommands)
@@ -1128,6 +1131,24 @@ client.on("interactionCreate", async (interaction) => {
       const bjCommand = client.commands.get("blackjack");
       if (bjCommand && bjCommand.handleButton) {
         await bjCommand.handleButton(interaction);
+      }
+      return;
+    }
+
+    // BOTÕES DO MINES
+    if (interaction.isButton() && interaction.customId.startsWith("mines_")) {
+      const minesCommand = client.commands.get("mines");
+      if (minesCommand && minesCommand.handleButton) {
+        await minesCommand.handleButton(interaction);
+      }
+      return;
+    }
+
+    // BOTÕES DO CRASH
+    if (interaction.isButton() && interaction.customId === "crash_cashout") {
+      const crashCommand = client.commands.get("crash");
+      if (crashCommand && crashCommand.handleButton) {
+        await crashCommand.handleButton(interaction);
       }
       return;
     }
