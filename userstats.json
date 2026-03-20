@@ -188,6 +188,52 @@
         "💬・bate-papo": 1
       },
       "voiceChannels": {}
+    },
+    "1155163562994585620": {
+      "messages": {
+        "total": 3,
+        "daily": [
+          {
+            "time": 1774050080527,
+            "count": 1
+          },
+          {
+            "time": 1774050086908,
+            "count": 1
+          },
+          {
+            "time": 1774050089109,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "📸・midia": 3
+      },
+      "voiceChannels": {}
+    },
+    "1062175604088246273": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1774050119695,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬・bate-papo": 1
+      },
+      "voiceChannels": {}
     }
   }
 }
