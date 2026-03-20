@@ -1071,7 +1071,7 @@ app.post("/api/daily", authMiddleware, async (req, res) => {
     
     const activeSub = await getActiveSubscription(userId);
     const baseAmount = Math.floor(Math.random() * 501) + 500;
-    const amount = activeSub ? baseAmount * 2 : baseAmount;
+    const amount = activeSub ? baseAmount * 3 : baseAmount;
     const isPremium = !!activeSub;
 
     user.money = (user.money || 0) + amount;
@@ -2526,7 +2526,7 @@ function getDashboardHTML(user, token) {
                         <div class="premium-hero-title">Tudo que você merece,<br>todo mês.</div>
                         <div class="premium-hero-sub">Badges rotativos, molduras exclusivas, bônus de Noxis e multiplicador de XP — tudo por um preço justo.</div>
                         <div class="stat-bubbles">
-                            <div class="stat-bubble highlight"><div class="stat-bubble-value">2x</div><div class="stat-bubble-label">Daily Noxis</div></div>
+                            <div class="stat-bubble highlight"><div class="stat-bubble-value">3x</div><div class="stat-bubble-label">Daily Noxis</div></div>
                             <div class="stat-bubble xp"><div class="stat-bubble-value">1.5x</div><div class="stat-bubble-label">XP por msg</div></div>
                             <div class="stat-bubble"><div class="stat-bubble-value">30</div><div class="stat-bubble-label">Itens no ciclo</div></div>
                             <div class="stat-bubble"><div class="stat-bubble-value">12</div><div class="stat-bubble-label">Badges</div></div>
@@ -2545,8 +2545,8 @@ function getDashboardHTML(user, token) {
                     <div class="benefit-grid">
                         <div class="benefit-card green">
                             <div class="benefit-icon green">&#128176;</div>
-                            <div class="benefit-name">+1.000 Noxis Extras no Daily</div>
-                            <div class="benefit-desc">Sua recompensa diária dobra: em vez de 500–1.000, você recebe 1.000–2.000 Noxis todo dia automaticamente.</div>
+                            <div class="benefit-name">3x Noxis na Recompensa Diária</div>
+                            <div class="benefit-desc">Sua recompensa diária triplica: em vez de 500–1.000, você recebe 1.500–3.000 Noxis todo dia automaticamente.</div>
                             <div class="benefit-tag green">&#9989; Benefício real</div>
                         </div>
                         <div class="benefit-card gold">
@@ -2592,7 +2592,7 @@ function getDashboardHTML(user, token) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr><td>Recompensa Diária</td><td class="val-free">500–1.000 Noxis</td><td class="val-premium">1.000–2.000 Noxis &#128176;</td></tr>
+                                <tr><td>Recompensa Diária</td><td class="val-free">500–1.000 Noxis</td><td class="val-premium">1.500–3.000 Noxis &#128176;</td></tr>
                                 <tr><td>XP por mensagem</td><td class="val-free">15 XP base</td><td class="val-premium">22 XP (1,5x) &#9889;</td></tr>
                                 <tr><td>Badge no perfil</td><td class="val-no">&#10060; Nenhum</td><td class="val-premium">&#9989; Rotativo diário</td></tr>
                                 <tr><td>Moldura no avatar</td><td class="val-no">&#10060; Padrão</td><td class="val-premium">&#9989; Rotativa diária</td></tr>
@@ -3942,7 +3942,7 @@ function getDashboardHTML(user, token) {
                     
                     if (data.success) {
                         status.className = 'daily-status success';
-                        const bonusText = data.isPremium ? ' ⭐ (2x Premium!)' : '';
+                        const bonusText = data.isPremium ? ' ⭐ (3x Premium!)' : '';
                         status.textContent = '+' + data.amount + ' Noxis coletados!' + bonusText;
                         document.getElementById('daily-btn-text').textContent = 'Coletado!';
                         
@@ -4155,7 +4155,7 @@ function getDashboardHTML(user, token) {
                     const res = await fetch('/api/ranking?token=' + getToken());
                     const data = await res.json();
                     
-                    const noxisHtml = data.dnx.length ? data.dnx.map((u, i) => \`
+                    const noxisHtml = (data.noxis || []).length ? (data.noxis || []).map((u, i) => \`
                         <div class="ranking-item">
                             <div class="ranking-position \${i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'normal'}">\${i + 1}</div>
                             <img class="ranking-avatar" src="\${u.avatarURL || 'https://cdn.discordapp.com/embed/avatars/0.png'}" alt="avatar">
@@ -4313,7 +4313,7 @@ function getDashboardHTML(user, token) {
                             <div class="sub-active-bar-icon">&#11088;</div>
                             <div class="sub-active-bar-text">
                                 <div class="sub-active-bar-title">&#9989; Premium Ativo — você tem todos os benefícios!</div>
-                                <div class="sub-active-bar-sub">Válido até \${expiry} &bull; 2x Daily Noxis ativado &bull; 1,5x XP ativado</div>
+                                <div class="sub-active-bar-sub">Válido até \${expiry} &bull; 3x Daily Noxis ativado &bull; 1,5x XP ativado</div>
                             </div>
                             <button class="sub-btn" onclick="subscribeNow()">&#128257; Renovar</button>
                         </div>
