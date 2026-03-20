@@ -12,6 +12,8 @@ const {
 const fs = require("fs");
 const path = require("path");
 require("dotenv").config();
+const { getActiveSubscription } = require("./subscriptionUtils");
+const subCache = new Map();
 
 // ===============================
 // 🤖 CLIENT
@@ -655,7 +657,18 @@ client.on("messageCreate", async (message) => {
 
   const xpBase = guildConfig.xpBase || 15;
   const multiplier = guildConfig.xpMultiplier || 1;
-  const xpGain = Math.floor(xpBase * multiplier);
+  const userId = message.author.id;
+  const cachedSub = subCache.get(userId);
+  let subMultiplier = 1;
+  if (cachedSub && cachedSub.expiry > Date.now()) {
+    subMultiplier = cachedSub.active ? 1.5 : 1;
+  } else {
+    const sub = await getActiveSubscription(userId).catch(() => null);
+    const active = !!sub;
+    subCache.set(userId, { active, expiry: Date.now() + 10 * 60 * 1000 });
+    subMultiplier = active ? 1.5 : 1;
+  }
+  const xpGain = Math.floor(xpBase * multiplier * subMultiplier);
   const oldLevel = userData.level;
   userData.xp += xpGain;
   

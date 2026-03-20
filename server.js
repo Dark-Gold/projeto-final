@@ -1047,7 +1047,7 @@ function saveEconomy(data) {
   fs.writeFileSync(ECONOMY_FILE, JSON.stringify(data, null, 2));
 }
 
-app.post("/api/daily", authMiddleware, (req, res) => {
+app.post("/api/daily", authMiddleware, async (req, res) => {
   try {
     const userId = req.userSession.user.id;
     const economy = loadEconomy();
@@ -1069,7 +1069,11 @@ app.post("/api/daily", authMiddleware, (req, res) => {
       });
     }
     
-    const amount = Math.floor(Math.random() * 501) + 500;
+    const activeSub = await getActiveSubscription(userId);
+    const baseAmount = Math.floor(Math.random() * 501) + 500;
+    const amount = activeSub ? baseAmount * 2 : baseAmount;
+    const isPremium = !!activeSub;
+
     user.money = (user.money || 0) + amount;
     user.lastDaily = now;
     user.dailyCount = (user.dailyCount || 0) + 1;
@@ -1078,7 +1082,8 @@ app.post("/api/daily", authMiddleware, (req, res) => {
     
     res.json({ 
       success: true, 
-      amount: amount, 
+      amount: amount,
+      isPremium,
       newBalance: user.money 
     });
   } catch (err) {
@@ -2038,19 +2043,65 @@ function getDashboardHTML(user, token) {
             .shop-buy-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
             .shop-buy-btn.owned { background: #10b981; cursor: default; }
             
-            .sub-hero { background: linear-gradient(135deg, rgba(88,101,242,0.15), rgba(124,58,237,0.15)); border: 1px solid rgba(88,101,242,0.3); border-radius: 20px; padding: 2rem; margin-bottom: 1.5rem; display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; }
-            .sub-hero-left { flex: 1; min-width: 220px; }
-            .sub-hero-title { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #a78bfa, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
-            .sub-hero-price { font-size: 2.5rem; font-weight: 900; color: #10b981; margin: 0.75rem 0; }
-            .sub-hero-price span { font-size: 1rem; color: #8080a0; font-weight: 400; }
-            .sub-perks { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
-            .sub-perks li { color: #c0c0e0; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
-            .sub-btn { padding: 0.9rem 2rem; background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 1rem; transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+            .sub-active-bar { background: linear-gradient(90deg, rgba(16,185,129,0.15), rgba(5,150,105,0.1)); border: 1px solid rgba(16,185,129,0.35); border-radius: 14px; padding: 0.9rem 1.4rem; display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+            .sub-active-bar-icon { font-size: 1.5rem; }
+            .sub-active-bar-text { flex: 1; }
+            .sub-active-bar-title { color: #10b981; font-weight: 700; font-size: 1rem; }
+            .sub-active-bar-sub { color: #8080a0; font-size: 0.8rem; margin-top: 0.1rem; }
+            .sub-btn { padding: 0.75rem 1.5rem; background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; border-radius: 10px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 0.9rem; transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.5rem; }
             .sub-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(88,101,242,0.5); }
             .sub-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
-            .sub-status-card { background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(5,150,105,0.1)); border: 1px solid rgba(16,185,129,0.3); border-radius: 16px; padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-            .sub-status-active { color: #10b981; font-weight: 700; font-size: 1.1rem; }
-            .sub-status-date { color: #8080a0; font-size: 0.85rem; margin-top: 0.2rem; }
+            .premium-hero { position: relative; overflow: hidden; background: linear-gradient(135deg, rgba(88,101,242,0.12) 0%, rgba(124,58,237,0.18) 50%, rgba(16,185,129,0.08) 100%); border: 1px solid rgba(88,101,242,0.25); border-radius: 24px; padding: 2.5rem 2rem 2rem; margin-bottom: 1.5rem; }
+            .premium-hero::before { content: '⭐'; position: absolute; right: -20px; top: -20px; font-size: 10rem; opacity: 0.04; pointer-events: none; }
+            .premium-hero-label { display: inline-flex; align-items: center; gap: 0.4rem; background: rgba(88,101,242,0.2); border: 1px solid rgba(88,101,242,0.4); border-radius: 20px; padding: 0.3rem 0.85rem; font-size: 0.75rem; font-weight: 700; color: #a0a8ff; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 1rem; }
+            .premium-hero-title { font-size: 2.2rem; font-weight: 900; background: linear-gradient(135deg, #a78bfa, #60a5fa, #34d399); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 0.5rem; line-height: 1.1; }
+            .premium-hero-sub { color: #9090b0; font-size: 0.95rem; margin-bottom: 1.5rem; }
+            .stat-bubbles { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+            .stat-bubble { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 0.6rem 1rem; display: flex; flex-direction: column; align-items: center; min-width: 90px; }
+            .stat-bubble-value { font-size: 1.2rem; font-weight: 800; color: #fff; }
+            .stat-bubble-label { font-size: 0.65rem; color: #8080a0; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 0.1rem; }
+            .stat-bubble.highlight .stat-bubble-value { color: #10b981; }
+            .stat-bubble.xp .stat-bubble-value { color: #f59e0b; }
+            .hero-cta { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
+            .hero-price { font-size: 2.4rem; font-weight: 900; color: #10b981; }
+            .hero-price-period { font-size: 0.9rem; color: #8080a0; font-weight: 400; }
+            .hero-cta-btn { padding: 1rem 2.2rem; background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; border-radius: 14px; cursor: pointer; font-family: inherit; font-weight: 800; font-size: 1.05rem; transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.6rem; box-shadow: 0 4px 20px rgba(88,101,242,0.35); }
+            .hero-cta-btn:hover { transform: translateY(-3px); box-shadow: 0 10px 35px rgba(88,101,242,0.55); }
+            .hero-cta-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+            .benefit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+            .benefit-card { background: rgba(15,15,40,0.8); border: 1px solid rgba(255,255,255,0.07); border-radius: 18px; padding: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; transition: border-color 0.3s, transform 0.3s; }
+            .benefit-card:hover { border-color: rgba(88,101,242,0.35); transform: translateY(-3px); }
+            .benefit-card.green { border-color: rgba(16,185,129,0.15); }
+            .benefit-card.green:hover { border-color: rgba(16,185,129,0.4); }
+            .benefit-card.gold { border-color: rgba(245,158,11,0.15); }
+            .benefit-card.gold:hover { border-color: rgba(245,158,11,0.4); }
+            .benefit-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+            .benefit-icon.purple { background: rgba(88,101,242,0.15); }
+            .benefit-icon.green { background: rgba(16,185,129,0.15); }
+            .benefit-icon.gold { background: rgba(245,158,11,0.12); }
+            .benefit-icon.pink { background: rgba(236,72,153,0.12); }
+            .benefit-icon.blue { background: rgba(59,130,246,0.12); }
+            .benefit-icon.teal { background: rgba(20,184,166,0.12); }
+            .benefit-name { font-size: 1rem; font-weight: 700; color: #e0e0ff; }
+            .benefit-desc { font-size: 0.82rem; color: #9090b0; line-height: 1.5; }
+            .benefit-tag { display: inline-flex; align-items: center; font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.6rem; border-radius: 20px; margin-top: auto; width: fit-content; }
+            .benefit-tag.green { background: rgba(16,185,129,0.15); color: #10b981; }
+            .benefit-tag.gold { background: rgba(245,158,11,0.15); color: #f59e0b; }
+            .benefit-tag.purple { background: rgba(88,101,242,0.2); color: #a0a8ff; }
+            .compare-section { background: rgba(15,15,40,0.7); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 1.75rem; margin-bottom: 1.5rem; }
+            .compare-title { font-size: 1.05rem; font-weight: 700; color: #c0c0e0; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+            .compare-table { width: 100%; border-collapse: collapse; }
+            .compare-table th { padding: 0.75rem 1rem; text-align: center; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: #8080a0; border-bottom: 1px solid rgba(255,255,255,0.07); }
+            .compare-table th.free { color: #8080a0; }
+            .compare-table th.premium { color: #a78bfa; }
+            .compare-table td { padding: 0.8rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+            .compare-table tr:last-child td { border-bottom: none; }
+            .compare-table td:first-child { color: #c0c0e0; font-weight: 500; }
+            .compare-table td:not(:first-child) { text-align: center; }
+            .compare-table .val-free { color: #8080a0; }
+            .compare-table .val-premium { color: #10b981; font-weight: 600; }
+            .compare-table .val-no { color: #6b7280; }
+            .compare-table tr:hover td { background: rgba(255,255,255,0.02); }
             .rotation-section { margin-bottom: 1.5rem; }
             .rotation-title { font-size: 1.1rem; font-weight: 700; color: #c0c0e0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
             .rotation-cards { display: flex; gap: 1rem; flex-wrap: wrap; }
@@ -2060,11 +2111,11 @@ function getDashboardHTML(user, token) {
             .rotation-card-name { font-weight: 600; color: #e0e0ff; font-size: 0.9rem; }
             .rotation-card-type { font-size: 0.75rem; color: #8080a0; }
             .rotation-badge { background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.65rem; font-weight: 700; }
-            .perk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
-            .perk-card { background: rgba(20,20,50,0.5); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
-            .perk-card-emoji { font-size: 2rem; }
-            .perk-card-name { font-weight: 600; color: #c0c0ff; font-size: 0.9rem; }
-            .perk-card-desc { font-size: 0.75rem; color: #8080a0; }
+            .bottom-cta { background: linear-gradient(135deg, rgba(88,101,242,0.1), rgba(124,58,237,0.15)); border: 1px solid rgba(88,101,242,0.2); border-radius: 20px; padding: 2rem; text-align: center; margin-bottom: 1.5rem; }
+            .bottom-cta-title { font-size: 1.4rem; font-weight: 800; color: #e0e0ff; margin-bottom: 0.5rem; }
+            .bottom-cta-sub { color: #9090b0; font-size: 0.9rem; margin-bottom: 1.5rem; }
+            .bottom-cta-price { font-size: 2rem; font-weight: 900; color: #10b981; margin-bottom: 1rem; }
+            .bottom-cta-price span { font-size: 0.9rem; color: #8080a0; font-weight: 400; }
             .demo-section { background: rgba(15,15,40,0.7); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 1.75rem; margin-bottom: 1.5rem; }
             .demo-title { font-size: 1.05rem; font-weight: 700; color: #c0c0e0; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
             .demo-mock-profile { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; background: linear-gradient(135deg, #0d0d1a, #1a1a2e); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.5rem; border: 1px solid rgba(255,255,255,0.05); }
@@ -2464,10 +2515,94 @@ function getDashboardHTML(user, token) {
             <div id="page-premium" class="page">
                 <div class="top-bar">
                     <h1>&#11088; Premium Mensal</h1>
-                    <div class="top-bar-subtitle">Badges e molduras exclusivas que rotacionam todo dia automaticamente</div>
+                    <div class="top-bar-subtitle">Benefícios reais que fazem diferença no seu perfil e na sua economia</div>
                 </div>
                 <div class="content">
-                    <div id="sub-status-container"></div>
+
+                    <div id="sub-active-bar-container"></div>
+
+                    <div class="premium-hero">
+                        <div class="premium-hero-label">&#11088; Denoxis Premium</div>
+                        <div class="premium-hero-title">Tudo que você merece,<br>todo mês.</div>
+                        <div class="premium-hero-sub">Badges rotativos, molduras exclusivas, bônus de Noxis e multiplicador de XP — tudo por um preço justo.</div>
+                        <div class="stat-bubbles">
+                            <div class="stat-bubble highlight"><div class="stat-bubble-value">2x</div><div class="stat-bubble-label">Daily Noxis</div></div>
+                            <div class="stat-bubble xp"><div class="stat-bubble-value">1.5x</div><div class="stat-bubble-label">XP por msg</div></div>
+                            <div class="stat-bubble"><div class="stat-bubble-value">30</div><div class="stat-bubble-label">Itens no ciclo</div></div>
+                            <div class="stat-bubble"><div class="stat-bubble-value">12</div><div class="stat-bubble-label">Badges</div></div>
+                            <div class="stat-bubble"><div class="stat-bubble-value">8</div><div class="stat-bubble-label">Molduras</div></div>
+                        </div>
+                        <div class="hero-cta" id="hero-cta-section">
+                            <div>
+                                <div class="hero-price" id="hero-price-display">R$ 14,99 <span class="hero-price-period">/ mês</span></div>
+                            </div>
+                            <button class="hero-cta-btn" onclick="subscribeNow()" id="sub-cta-btn">
+                                &#128176; Assinar agora
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="benefit-grid">
+                        <div class="benefit-card green">
+                            <div class="benefit-icon green">&#128176;</div>
+                            <div class="benefit-name">+1.000 Noxis Extras no Daily</div>
+                            <div class="benefit-desc">Sua recompensa diária dobra: em vez de 500–1.000, você recebe 1.000–2.000 Noxis todo dia automaticamente.</div>
+                            <div class="benefit-tag green">&#9989; Benefício real</div>
+                        </div>
+                        <div class="benefit-card gold">
+                            <div class="benefit-icon gold">&#9889;</div>
+                            <div class="benefit-name">1,5x XP em Todas as Mensagens</div>
+                            <div class="benefit-desc">Cada mensagem que você manda ganha 50% mais XP. Suba de nível muito mais rápido em todos os servidores com o bot.</div>
+                            <div class="benefit-tag gold">&#9889; Ganho de nível acelerado</div>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon purple">&#127942;</div>
+                            <div class="benefit-name">Badge &amp; Moldura Rotativos Diários</div>
+                            <div class="benefit-desc">Um badge e uma moldura exclusivos aparecem no seu perfil todo dia. O ciclo tem 30 combinações únicas que mudam à meia-noite.</div>
+                            <div class="benefit-tag purple">&#128197; Renova todo dia</div>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon pink">&#11088;</div>
+                            <div class="benefit-name">Badge Permanente de Assinante</div>
+                            <div class="benefit-desc">Enquanto sua assinatura estiver ativa, um badge exclusivo de assinante fica sempre visível no seu perfil, mostrando seu status premium.</div>
+                            <div class="benefit-tag purple">&#128081; Sempre ativo</div>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon blue">&#127775;</div>
+                            <div class="benefit-name">Destaque no Ranking Global</div>
+                            <div class="benefit-desc">Seu nome aparece com um marcador especial no ranking de Noxis e XP, diferenciando você dos usuários sem premium.</div>
+                            <div class="benefit-tag purple">&#127775; Visível no ranking</div>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon teal">&#128302;</div>
+                            <div class="benefit-name">Suporte Prioritário</div>
+                            <div class="benefit-desc">Acesso a atendimento preferencial no servidor oficial. Suas dúvidas e sugestões têm prioridade sobre usuários gratuitos.</div>
+                            <div class="benefit-tag purple">&#128302; Canal exclusivo</div>
+                        </div>
+                    </div>
+
+                    <div class="compare-section">
+                        <div class="compare-title">&#9878; Gratuito vs Premium — comparação completa</div>
+                        <table class="compare-table">
+                            <thead>
+                                <tr>
+                                    <th style="text-align:left;">Recurso</th>
+                                    <th class="free">Gratuito</th>
+                                    <th class="premium">&#11088; Premium</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td>Recompensa Diária</td><td class="val-free">500–1.000 Noxis</td><td class="val-premium">1.000–2.000 Noxis &#128176;</td></tr>
+                                <tr><td>XP por mensagem</td><td class="val-free">15 XP base</td><td class="val-premium">22 XP (1,5x) &#9889;</td></tr>
+                                <tr><td>Badge no perfil</td><td class="val-no">&#10060; Nenhum</td><td class="val-premium">&#9989; Rotativo diário</td></tr>
+                                <tr><td>Moldura no avatar</td><td class="val-no">&#10060; Padrão</td><td class="val-premium">&#9989; Rotativa diária</td></tr>
+                                <tr><td>Badge de assinante</td><td class="val-no">&#10060;</td><td class="val-premium">&#9989; Permanente</td></tr>
+                                <tr><td>Destaque no ranking</td><td class="val-no">&#10060;</td><td class="val-premium">&#9989; Marcador &#11088;</td></tr>
+                                <tr><td>Itens no ciclo</td><td class="val-no">—</td><td class="val-premium">30 combinações</td></tr>
+                                <tr><td>Suporte prioritário</td><td class="val-no">&#10060;</td><td class="val-premium">&#9989;</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
 
                     <div class="rotation-section">
                         <div class="rotation-title">&#128197; Itens de Hoje no Premium</div>
@@ -2475,8 +2610,6 @@ function getDashboardHTML(user, token) {
                             <div class="loading"><div class="loading-spinner"></div></div>
                         </div>
                     </div>
-
-                    <div id="sub-offer-container"></div>
 
                     <div class="demo-section">
                         <div class="demo-title">&#127909; Prévia interativa — clique para experimentar</div>
@@ -2489,7 +2622,7 @@ function getDashboardHTML(user, token) {
                                 <div class="demo-profile-name">Seu Perfil</div>
                                 <div class="demo-profile-level">Nível 42 &bull; 12.500 XP &bull; 8.300 Noxis</div>
                                 <div class="demo-badges-row" id="demo-badges-row">
-                                    <span class="demo-badge-pill">&#128081; Assinante</span>
+                                    <span class="demo-badge-pill">&#11088; Assinante</span>
                                     <span class="demo-badge-pill" id="demo-active-badge">&#128142; Badge Premium</span>
                                 </div>
                             </div>
@@ -2502,16 +2635,13 @@ function getDashboardHTML(user, token) {
                         <div id="demo-gallery-frames" class="gallery-scroll" style="display:none;"></div>
                     </div>
 
-                    <div class="rotation-section" style="margin-top:2rem;">
-                        <div class="rotation-title">&#127775; O que está incluído</div>
-                        <div class="perk-grid">
-                            <div class="perk-card"><div class="perk-card-emoji">&#127942;</div><div class="perk-card-name">Badges Exclusivos</div><div class="perk-card-desc">12 badges premium rotativos no seu perfil</div></div>
-                            <div class="perk-card"><div class="perk-card-emoji">&#128444;</div><div class="perk-card-name">Molduras Exclusivas</div><div class="perk-card-desc">8 molduras de avatar que mudam diariamente</div></div>
-                            <div class="perk-card"><div class="perk-card-emoji">&#128197;</div><div class="perk-card-name">Rotação Diária</div><div class="perk-card-desc">Itens novos todo dia, automaticamente</div></div>
-                            <div class="perk-card"><div class="perk-card-emoji">&#9889;</div><div class="perk-card-name">Perfil Destacado</div><div class="perk-card-desc">Badge e moldura visíveis em todos os servidores</div></div>
-                            <div class="perk-card"><div class="perk-card-emoji">&#128081;</div><div class="perk-card-name">Status Premium</div><div class="perk-card-desc">Símbolo especial no seu perfil do bot</div></div>
-                            <div class="perk-card"><div class="perk-card-emoji">&#128302;</div><div class="perk-card-name">Suporte Prioritário</div><div class="perk-card-desc">Atendimento preferencial no servidor</div></div>
-                        </div>
+                    <div class="bottom-cta" id="bottom-cta-section">
+                        <div class="bottom-cta-title">Pronto para ter Premium?</div>
+                        <div class="bottom-cta-sub">Cancele quando quiser. Pagamento via Pix pelo MercadoPago, aprovado na hora.</div>
+                        <div class="bottom-cta-price" id="bottom-cta-price">R$ 14,99 <span>/ mês</span></div>
+                        <button class="hero-cta-btn" onclick="subscribeNow()" id="sub-cta-btn-bottom">
+                            &#128176; Assinar agora via Pix
+                        </button>
                     </div>
                 </div>
             </div>
@@ -3812,7 +3942,8 @@ function getDashboardHTML(user, token) {
                     
                     if (data.success) {
                         status.className = 'daily-status success';
-                        status.textContent = '+' + data.amount + ' Noxis coletados!';
+                        const bonusText = data.isPremium ? ' ⭐ (2x Premium!)' : '';
+                        status.textContent = '+' + data.amount + ' Noxis coletados!' + bonusText;
                         document.getElementById('daily-btn-text').textContent = 'Coletado!';
                         
                         setTimeout(() => {
@@ -4166,28 +4297,37 @@ function getDashboardHTML(user, token) {
                     renderSubscriptionOffer(data);
                     buildDemoGalleries();
                 } catch (err) {
-                    document.getElementById('sub-status-container').innerHTML = '<p style="color:#ef4444;padding:1rem;">Erro ao carregar página premium</p>';
+                    document.getElementById('sub-active-bar-container').innerHTML = '<p style="color:#ef4444;padding:1rem;">Erro ao carregar página premium</p>';
                 }
             }
 
             function renderSubscriptionStatus(data) {
-                const container = document.getElementById('sub-status-container');
+                const bar = document.getElementById('sub-active-bar-container');
+                const heroCtaSection = document.getElementById('hero-cta-section');
+                const bottomCta = document.getElementById('bottom-cta-section');
+
                 if (data.active) {
                     const expiry = new Date(data.expiresAt).toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
-                    container.innerHTML = \`
-                        <div class="sub-status-card" style="margin-bottom:1.5rem;">
-                            <div style="font-size:2rem;">&#11088;</div>
-                            <div>
-                                <div class="sub-status-active">&#9989; Premium Ativo</div>
-                                <div class="sub-status-date">Válido até \${expiry}</div>
+                    bar.innerHTML = \`
+                        <div class="sub-active-bar">
+                            <div class="sub-active-bar-icon">&#11088;</div>
+                            <div class="sub-active-bar-text">
+                                <div class="sub-active-bar-title">&#9989; Premium Ativo — você tem todos os benefícios!</div>
+                                <div class="sub-active-bar-sub">Válido até \${expiry} &bull; 2x Daily Noxis ativado &bull; 1,5x XP ativado</div>
                             </div>
-                            <button class="sub-btn" onclick="subscribeNow()" style="margin-top:0;margin-left:auto;font-size:0.85rem;padding:0.6rem 1.2rem;">
-                                &#128257; Renovar
-                            </button>
+                            <button class="sub-btn" onclick="subscribeNow()">&#128257; Renovar</button>
                         </div>
                     \`;
+                    if (heroCtaSection) heroCtaSection.innerHTML = \`<div style="color:#10b981;font-weight:700;font-size:1.1rem;">&#9989; Assinatura ativa!</div>\`;
+                    if (bottomCta) bottomCta.style.display = 'none';
                 } else {
-                    container.innerHTML = '';
+                    bar.innerHTML = '';
+                    if (data.price) {
+                        const priceEl = document.getElementById('hero-price-display');
+                        const bottomPrice = document.getElementById('bottom-cta-price');
+                        if (priceEl) priceEl.innerHTML = \`R$ \${data.price} <span class="hero-price-period">/ mês</span>\`;
+                        if (bottomPrice) bottomPrice.innerHTML = \`R$ \${data.price} <span>/ mês</span>\`;
+                    }
                 }
             }
 
@@ -4209,31 +4349,7 @@ function getDashboardHTML(user, token) {
                 \`;
             }
 
-            function renderSubscriptionOffer(data) {
-                const container = document.getElementById('sub-offer-container');
-                if (data.active) {
-                    container.innerHTML = '';
-                    return;
-                }
-                container.innerHTML = \`
-                    <div class="sub-hero">
-                        <div class="sub-hero-left">
-                            <div class="sub-hero-title">&#11088; Premium Mensal</div>
-                            <div class="sub-hero-price">R$ \${data.price} <span>/ mês</span></div>
-                            <ul class="sub-perks">
-                                <li>&#9989; Badge exclusivo todo dia no seu perfil</li>
-                                <li>&#9989; Moldura de avatar rotativa diariamente</li>
-                                <li>&#9989; 12 badges e 8 molduras no ciclo mensal</li>
-                                <li>&#9989; Itens mudam automaticamente à meia-noite</li>
-                                <li>&#9989; Visível em todos os servidores</li>
-                            </ul>
-                            <button class="sub-btn" onclick="subscribeNow()" id="sub-cta-btn">
-                                &#128176; Assinar por R$ \${data.price}/mês
-                            </button>
-                        </div>
-                    </div>
-                \`;
-            }
+            function renderSubscriptionOffer(data) { }
 
             async function subscribeNow() {
                 const btn = document.getElementById('sub-cta-btn') || document.activeElement;
