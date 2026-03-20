@@ -4,6 +4,7 @@ const fs = require("fs");
 const path = require("path");
 const { Pool } = require("pg");
 const { getEmojiImageUrl, getEmoji } = require("../utils/emojis");
+const { getTodayRotation, getActiveSubscription } = require("../subscriptionUtils");
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
@@ -12,12 +13,21 @@ const badgeEmojiCache = {};
 
 async function getPremiumBadges(userId) {
   try {
-    const result = await pool.query(
-      `SELECT product_id FROM premium_inventory 
-       WHERE user_id = $1 AND category = 'badges'`,
-      [userId]
-    );
-    return result.rows.map(r => r.product_id);
+    const [inventoryResult, activeSub] = await Promise.all([
+      pool.query(
+        `SELECT product_id FROM premium_inventory WHERE user_id = $1 AND category = 'badges'`,
+        [userId]
+      ),
+      getActiveSubscription(userId)
+    ]);
+    const badges = inventoryResult.rows.map(r => r.product_id);
+    if (activeSub) {
+      const today = getTodayRotation();
+      if (today && !badges.includes(today.badge)) {
+        badges.push(today.badge);
+      }
+    }
+    return badges;
   } catch (e) {
     console.error('Erro ao buscar badges premium:', e);
     return [];
@@ -283,7 +293,15 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
     ruby: { color: "#e0115f", glow: "rgba(224, 17, 95, 0.7)" },
     amethyst: { color: "#9966cc", glow: "rgba(153, 102, 204, 0.7)" },
     silver: { color: "#c0c0c0", glow: "rgba(192, 192, 192, 0.6)" },
-    diamond: { color: "#b9f2ff", glow: "rgba(185, 242, 255, 0.8)" }
+    diamond: { color: "#b9f2ff", glow: "rgba(185, 242, 255, 0.8)" },
+    frame_diamond: { color: "#b9f2ff", glow: "rgba(185, 242, 255, 0.8)" },
+    frame_rainbow: { color: "#ff6ec7", glow: "rgba(255, 110, 199, 0.7)" },
+    frame_neon: { color: "#bf5fff", glow: "rgba(191, 95, 255, 0.8)" },
+    frame_galaxy: { color: "#6a0dad", glow: "rgba(106, 13, 173, 0.7)" },
+    frame_sakura: { color: "#ffb7c5", glow: "rgba(255, 183, 197, 0.7)" },
+    frame_cyber: { color: "#00fff9", glow: "rgba(0, 255, 249, 0.7)" },
+    frame_royal: { color: "#ffd700", glow: "rgba(255, 215, 0, 0.6)" },
+    frame_nature: { color: "#56ab2f", glow: "rgba(86, 171, 47, 0.7)" }
   };
 
   const currentFrame = frameStyles[profileFrame] || frameStyles.none;
@@ -608,8 +626,16 @@ module.exports = {
     const userProfile = profiles[targetUser.id] || {};
     const localItems = inventory[targetUser.id] || [];
     
-    const premiumBadges = await getPremiumBadges(targetUser.id);
+    const [premiumBadges, activeSub] = await Promise.all([
+      getPremiumBadges(targetUser.id),
+      getActiveSubscription(targetUser.id)
+    ]);
     const userItems = [...localItems, ...premiumBadges];
+
+    if (activeSub && (!userProfile.frame || userProfile.frame === 'none')) {
+      const todayRotation = getTodayRotation();
+      if (todayRotation) userProfile.frame = todayRotation.frame;
+    }
     
     const rank = getRankInGuild(guildXP, targetUser.id);
     const totalMembers = interaction.guild.memberCount;

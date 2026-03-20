@@ -10,6 +10,11 @@ const { getUserPremiumItems, addPremiumItem, hasPremiumItem, getBoostExpiration,
 const { getPaymentClient, getPreferenceClient } = require('./mercadopagoClient');
 const { addMoney } = require('./economy');
 
+// ================= PREMIUM MENSAL =================
+const SUBSCRIPTION_PRICE = 1499; // R$ 14,99 em centavos
+
+const { getTodayRotation, getActiveSubscription } = require('./subscriptionUtils');
+
 const app = express();
 const PORT = 5000;
 
@@ -44,6 +49,27 @@ app.post('/api/mercadopago/webhook', express.json(), async (req, res) => {
       let productId = metadata.product_id;
       let category = metadata.category;
       
+      // Handle subscription payments
+      const extRef = paymentDetails.external_reference || '';
+      if (extRef.startsWith('subscription_') || metadata.type === 'subscription') {
+        const subUserId = userId || extRef.split('_')[1];
+        if (subUserId) {
+          const alreadyProcessed = await checkPurchaseByPaymentId(paymentId.toString());
+          if (!alreadyProcessed) {
+            const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+            await vipPool.query(
+              `INSERT INTO premium_subscriptions (user_id, expires_at, mp_payment_id)
+               VALUES ($1, $2, $3)
+               ON CONFLICT (user_id) DO UPDATE SET expires_at = $2, mp_payment_id = $3, renewed_count = premium_subscriptions.renewed_count + 1`,
+              [subUserId, expiresAt, paymentId.toString()]
+            );
+            await addPremiumItem(subUserId, 'subscription', 'subscription', expiresAt, paymentId.toString(), Math.round(paymentDetails.transaction_amount * 100));
+            console.log(`✅ Subscription activated for ${subUserId} until ${expiresAt}`);
+          }
+        }
+        return res.status(200).json({ received: true });
+      }
+      
       // Fallback: parse external_reference if metadata is missing
       if ((!userId || !productId) && paymentDetails.external_reference) {
         const ref = paymentDetails.external_reference;
@@ -51,7 +77,6 @@ app.post('/api/mercadopago/webhook', express.json(), async (req, res) => {
           const parts = ref.split('_');
           // format: premium_<userId>_<productId...>_<timestamp>
           userId = parts[1];
-          const timestamp = parts[parts.length - 1];
           productId = parts.slice(2, parts.length - 1).join('_');
           const foundProduct = getProductById(productId);
           if (foundProduct) category = foundProduct.category;
@@ -1176,6 +1201,64 @@ app.post("/api/premium/checkout", authMiddleware, async (req, res) => {
   }
 });
 
+// ================= PREMIUM MENSAL - SUBSCRIPTION =================
+app.get("/api/subscription/status", authMiddleware, async (req, res) => {
+  const userId = req.userSession.user.id;
+  const sub = await getActiveSubscription(userId);
+  const today = getTodayRotation();
+  res.json({ 
+    active: !!sub,
+    expiresAt: sub ? sub.expires_at : null,
+    today,
+    price: (SUBSCRIPTION_PRICE / 100).toFixed(2).replace('.', ',')
+  });
+});
+
+app.post("/api/subscription/checkout", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const baseUrl = `https://${process.env.REPLIT_DOMAINS?.split(',')[0] || req.get('host')}`;
+    const { MercadoPagoConfig, Payment } = require("mercadopago");
+
+    if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
+      return res.status(500).json({ error: "Sistema de pagamento não configurado" });
+    }
+
+    const mpClient = new MercadoPagoConfig({ accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN });
+    const payment = new Payment(mpClient);
+    const externalReference = `subscription_${userId}_${Date.now()}`;
+
+    const paymentData = await payment.create({
+      body: {
+        transaction_amount: SUBSCRIPTION_PRICE / 100,
+        description: "Premium Mensal - Denoxis Bot",
+        payment_method_id: "pix",
+        external_reference: externalReference,
+        notification_url: `${baseUrl}/api/mercadopago/webhook`,
+        metadata: { user_id: userId, type: 'subscription' },
+        payer: { email: "comprador@dednx.com" }
+      }
+    });
+
+    const pixData = paymentData.point_of_interaction?.transaction_data;
+    if (!pixData || !pixData.qr_code) {
+      return res.status(500).json({ error: "Erro ao gerar código Pix" });
+    }
+
+    res.json({
+      pix: true,
+      qrCode: pixData.qr_code,
+      qrCodeBase64: pixData.qr_code_base64,
+      value: (SUBSCRIPTION_PRICE / 100).toFixed(2).replace('.', ','),
+      productName: "Premium Mensal",
+      paymentId: paymentData.id
+    });
+  } catch (err) {
+    console.error("Erro no checkout subscription:", err);
+    res.status(500).json({ error: "Erro ao criar checkout" });
+  }
+});
+
 // ================= PERFIL =================
 const PROFILES_FILE = "./profiles.json";
 
@@ -1955,19 +2038,33 @@ function getDashboardHTML(user, token) {
             .shop-buy-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
             .shop-buy-btn.owned { background: #10b981; cursor: default; }
             
-            .premium-categories { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
-            .premium-tab { padding: 0.75rem 1.25rem; background: rgba(30, 30, 60, 0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #8080a0; cursor: pointer; font-family: inherit; font-weight: 500; transition: all 0.3s; }
-            .premium-tab:hover { background: rgba(88, 101, 242, 0.2); color: white; }
-            .premium-tab.active { background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border-color: transparent; }
-            .premium-price { font-size: 1.25rem; font-weight: 700; color: #10b981; margin-bottom: 0.5rem; }
-            .premium-price-small { font-size: 0.8rem; color: #8080a0; }
-            .shop-item.premium-item { border: 1px solid rgba(88, 101, 242, 0.2); }
-            .shop-item.premium-item:hover { border-color: rgba(88, 101, 242, 0.5); }
-            .premium-buy-btn { width: 100%; padding: 0.75rem; background: linear-gradient(135deg, #10b981, #059669); color: white; border: none; border-radius: 10px; cursor: pointer; font-family: inherit; font-weight: 600; transition: all 0.3s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
-            .premium-buy-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4); }
-            .premium-buy-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-            .premium-buy-btn.owned { background: #6b7280; }
-            .premium-badge { position: absolute; top: 0.75rem; right: 0.75rem; background: linear-gradient(135deg, #f59e0b, #ef4444); padding: 0.25rem 0.5rem; border-radius: 6px; font-size: 0.7rem; font-weight: 600; color: white; }
+            .sub-hero { background: linear-gradient(135deg, rgba(88,101,242,0.15), rgba(124,58,237,0.15)); border: 1px solid rgba(88,101,242,0.3); border-radius: 20px; padding: 2rem; margin-bottom: 1.5rem; display: flex; gap: 2rem; align-items: center; flex-wrap: wrap; }
+            .sub-hero-left { flex: 1; min-width: 220px; }
+            .sub-hero-title { font-size: 1.8rem; font-weight: 800; background: linear-gradient(135deg, #a78bfa, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+            .sub-hero-price { font-size: 2.5rem; font-weight: 900; color: #10b981; margin: 0.75rem 0; }
+            .sub-hero-price span { font-size: 1rem; color: #8080a0; font-weight: 400; }
+            .sub-perks { list-style: none; padding: 0; margin: 1rem 0; display: flex; flex-direction: column; gap: 0.5rem; }
+            .sub-perks li { color: #c0c0e0; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
+            .sub-btn { padding: 0.9rem 2rem; background: linear-gradient(135deg, #5865f2, #7c3aed); color: white; border: none; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 1rem; transition: all 0.3s; display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+            .sub-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(88,101,242,0.5); }
+            .sub-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+            .sub-status-card { background: linear-gradient(135deg, rgba(16,185,129,0.1), rgba(5,150,105,0.1)); border: 1px solid rgba(16,185,129,0.3); border-radius: 16px; padding: 1.25rem 1.5rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+            .sub-status-active { color: #10b981; font-weight: 700; font-size: 1.1rem; }
+            .sub-status-date { color: #8080a0; font-size: 0.85rem; margin-top: 0.2rem; }
+            .rotation-section { margin-bottom: 1.5rem; }
+            .rotation-title { font-size: 1.1rem; font-weight: 700; color: #c0c0e0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+            .rotation-cards { display: flex; gap: 1rem; flex-wrap: wrap; }
+            .rotation-card { background: rgba(20,20,50,0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 1.25rem; flex: 1; min-width: 160px; max-width: 220px; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; transition: border-color 0.3s; }
+            .rotation-card:hover { border-color: rgba(88,101,242,0.4); }
+            .rotation-card-emoji { font-size: 2.5rem; }
+            .rotation-card-name { font-weight: 600; color: #e0e0ff; font-size: 0.9rem; }
+            .rotation-card-type { font-size: 0.75rem; color: #8080a0; }
+            .rotation-badge { background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.65rem; font-weight: 700; }
+            .perk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem; }
+            .perk-card { background: rgba(20,20,50,0.5); border: 1px solid rgba(255,255,255,0.07); border-radius: 14px; padding: 1.25rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
+            .perk-card-emoji { font-size: 2rem; }
+            .perk-card-name { font-weight: 600; color: #c0c0ff; font-size: 0.9rem; }
+            .perk-card-desc { font-size: 0.75rem; color: #8080a0; }
             .shop-item { position: relative; }
             
             @media (max-width: 768px) {
@@ -2022,8 +2119,8 @@ function getDashboardHTML(user, token) {
                 
                 <div class="nav-section">Extras</div>
                 <div class="nav-item" onclick="showPage('premium')">
-                    <span class="nav-icon">&#128142;</span>
-                    <span>Loja</span>
+                    <span class="nav-icon">&#11088;</span>
+                    <span>Premium</span>
                 </div>
                 <div class="nav-item" onclick="showPage('profile')">
                     <span class="nav-icon">&#127912;</span>
@@ -2338,20 +2435,31 @@ function getDashboardHTML(user, token) {
             
             <div id="page-premium" class="page">
                 <div class="top-bar">
-                    <h1>&#128142; Loja</h1>
-                    <div class="top-bar-subtitle">Pague com Pix, Cartão ou Boleto via MercadoPago</div>
+                    <h1>&#11088; Premium Mensal</h1>
+                    <div class="top-bar-subtitle">Badges e molduras exclusivas que rotacionam todo dia automaticamente</div>
                 </div>
                 <div class="content">
-                    <div class="premium-categories">
-                        <button class="premium-tab active" onclick="showPremiumCategory('badges', event)">&#127942; Badges</button>
-                        <button class="premium-tab" onclick="showPremiumCategory('frames', event)">&#128444; Molduras</button>
-                        <button class="premium-tab" onclick="showPremiumCategory('banners', event)">&#127912; Banners</button>
-                        <button class="premium-tab" onclick="showPremiumCategory('boosts', event)">&#9889; Boosts</button>
-                        <button class="premium-tab" onclick="showPremiumCategory('dnx', event)">&#128176; Noxis</button>
-                        <button class="premium-tab" onclick="showPremiumCategory('titles', event)">&#127775; Títulos</button>
+                    <div id="sub-status-container"></div>
+
+                    <div class="rotation-section">
+                        <div class="rotation-title">&#128197; Itens de Hoje no Premium</div>
+                        <div class="rotation-cards" id="rotation-cards">
+                            <div class="loading"><div class="loading-spinner"></div></div>
+                        </div>
                     </div>
-                    <div id="premium-grid" class="shop-grid">
-                        <div class="loading"><div class="loading-spinner"></div><p>Carregando loja premium...</p></div>
+
+                    <div id="sub-offer-container"></div>
+
+                    <div class="rotation-section" style="margin-top:2rem;">
+                        <div class="rotation-title">&#127775; O que está incluído</div>
+                        <div class="perk-grid">
+                            <div class="perk-card"><div class="perk-card-emoji">&#127942;</div><div class="perk-card-name">Badges Exclusivos</div><div class="perk-card-desc">12 badges premium rotativos no seu perfil</div></div>
+                            <div class="perk-card"><div class="perk-card-emoji">&#128444;</div><div class="perk-card-name">Molduras Exclusivas</div><div class="perk-card-desc">8 molduras de avatar que mudam diariamente</div></div>
+                            <div class="perk-card"><div class="perk-card-emoji">&#128197;</div><div class="perk-card-name">Rotação Diária</div><div class="perk-card-desc">Itens novos todo dia, automaticamente</div></div>
+                            <div class="perk-card"><div class="perk-card-emoji">&#9889;</div><div class="perk-card-name">Perfil Destacado</div><div class="perk-card-desc">Badge e moldura visíveis em todos os servidores</div></div>
+                            <div class="perk-card"><div class="perk-card-emoji">&#128081;</div><div class="perk-card-name">Status Premium</div><div class="perk-card-desc">Símbolo especial no seu perfil do bot</div></div>
+                            <div class="perk-card"><div class="perk-card-emoji">&#128302;</div><div class="perk-card-name">Suporte Prioritário</div><div class="perk-card-desc">Atendimento preferencial no servidor</div></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -3927,101 +4035,102 @@ function getDashboardHTML(user, token) {
                 }
             }
             
-            let premiumProducts = null;
-            let premiumInventory = null;
-            let currentPremiumCategory = 'badges';
-            
-            async function loadPremiumProducts() {
+            async function loadSubscriptionPage() {
                 try {
-                    const [productsRes, inventoryRes] = await Promise.all([
-                        fetch('/api/premium/products'),
-                        fetch('/api/premium/inventory?token=' + getToken())
-                    ]);
-                    premiumProducts = await productsRes.json();
-                    premiumInventory = await inventoryRes.json();
-                    renderPremiumGrid();
+                    const res = await fetch('/api/subscription/status?token=' + getToken());
+                    const data = await res.json();
+                    renderSubscriptionStatus(data);
+                    renderTodayRotation(data.today);
+                    renderSubscriptionOffer(data);
                 } catch (err) {
-                    document.getElementById('premium-grid').innerHTML = '<p style="color:#ef4444;text-align:center;padding:2rem;">Erro ao carregar loja premium</p>';
+                    document.getElementById('sub-status-container').innerHTML = '<p style="color:#ef4444;padding:1rem;">Erro ao carregar página premium</p>';
                 }
             }
-            
-            function showPremiumCategory(category, evt) {
-                currentPremiumCategory = category;
-                document.querySelectorAll('.premium-tab').forEach(t => t.classList.remove('active'));
-                if (evt && evt.currentTarget) evt.currentTarget.classList.add('active');
-                renderPremiumGrid();
-            }
-            
-            function renderPremiumGrid() {
-                if (!premiumProducts) return;
-                
-                const items = premiumProducts[currentPremiumCategory] || [];
-                const ownedItems = premiumInventory[currentPremiumCategory] || [];
-                
-                const html = items.map(item => {
-                    const isOwned = Array.isArray(ownedItems) 
-                        ? ownedItems.includes(item.id) || ownedItems.some(o => o.productId === item.id)
-                        : false;
-                    const priceInReais = (item.price / 100).toFixed(2).replace('.', ',');
-                    
-                    let itemPreview;
-                    if (item.gradient) {
-                        itemPreview = \`<div class="banner-gradient-preview" style="width:100%;height:70px;background:\${item.gradient};border-radius:10px;margin-bottom:10px;box-shadow:0 4px 15px rgba(0,0,0,0.3);"></div>\`;
-                    } else if (item.image) {
-                        itemPreview = \`<div class="banner-image-preview" style="width:100%;height:70px;background:url('\${item.image}') center/cover;border-radius:10px;margin-bottom:10px;"></div>\`;
-                    } else {
-                        itemPreview = \`<div class="shop-item-icon">\${item.emoji}</div>\`;
-                    }
-                    
-                    return \`
-                        <div class="shop-item premium-item \${isOwned ? 'owned' : ''}">
-                            <div class="premium-badge">PREMIUM</div>
-                            \${itemPreview}
-                            <div class="shop-item-name">\${item.name}</div>
-                            <div class="shop-item-desc">\${item.description}</div>
-                            <div class="premium-price">R$ \${priceInReais}</div>
-                            <button class="premium-buy-btn \${isOwned ? 'owned' : ''}" 
-                                onclick="buyPremiumItem('\${item.id}', event)" 
-                                \${isOwned ? 'disabled' : ''}>
-                                \${isOwned ? '&#9989; Adquirido' : '&#128176; Comprar'}
+
+            function renderSubscriptionStatus(data) {
+                const container = document.getElementById('sub-status-container');
+                if (data.active) {
+                    const expiry = new Date(data.expiresAt).toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' });
+                    container.innerHTML = \`
+                        <div class="sub-status-card" style="margin-bottom:1.5rem;">
+                            <div style="font-size:2rem;">&#11088;</div>
+                            <div>
+                                <div class="sub-status-active">&#9989; Premium Ativo</div>
+                                <div class="sub-status-date">Válido até \${expiry}</div>
+                            </div>
+                            <button class="sub-btn" onclick="subscribeNow()" style="margin-top:0;margin-left:auto;font-size:0.85rem;padding:0.6rem 1.2rem;">
+                                &#128257; Renovar
                             </button>
                         </div>
                     \`;
-                }).join('');
-                
-                document.getElementById('premium-grid').innerHTML = html || '<p style="color:#8080a0;text-align:center;padding:2rem;">Nenhum item disponível nesta categoria</p>';
+                } else {
+                    container.innerHTML = '';
+                }
             }
-            
-            async function buyPremiumItem(productId, evt) {
+
+            function renderTodayRotation(today) {
+                if (!today) return;
+                document.getElementById('rotation-cards').innerHTML = \`
+                    <div class="rotation-card">
+                        <div class="rotation-card-emoji">\${today.badgeEmoji}</div>
+                        <div class="rotation-card-name">\${today.badgeName}</div>
+                        <div class="rotation-card-type">Badge do Dia</div>
+                        <div class="rotation-badge">HOJE</div>
+                    </div>
+                    <div class="rotation-card">
+                        <div class="rotation-card-emoji">\${today.frameEmoji}</div>
+                        <div class="rotation-card-name">\${today.frameName}</div>
+                        <div class="rotation-card-type">Moldura do Dia</div>
+                        <div class="rotation-badge">HOJE</div>
+                    </div>
+                \`;
+            }
+
+            function renderSubscriptionOffer(data) {
+                const container = document.getElementById('sub-offer-container');
+                if (data.active) {
+                    container.innerHTML = '';
+                    return;
+                }
+                container.innerHTML = \`
+                    <div class="sub-hero">
+                        <div class="sub-hero-left">
+                            <div class="sub-hero-title">&#11088; Premium Mensal</div>
+                            <div class="sub-hero-price">R$ \${data.price} <span>/ mês</span></div>
+                            <ul class="sub-perks">
+                                <li>&#9989; Badge exclusivo todo dia no seu perfil</li>
+                                <li>&#9989; Moldura de avatar rotativa diariamente</li>
+                                <li>&#9989; 12 badges e 8 molduras no ciclo mensal</li>
+                                <li>&#9989; Itens mudam automaticamente à meia-noite</li>
+                                <li>&#9989; Visível em todos os servidores</li>
+                            </ul>
+                            <button class="sub-btn" onclick="subscribeNow()" id="sub-cta-btn">
+                                &#128176; Assinar por R$ \${data.price}/mês
+                            </button>
+                        </div>
+                    </div>
+                \`;
+            }
+
+            async function subscribeNow() {
+                const btn = document.getElementById('sub-cta-btn') || document.activeElement;
+                if (btn) { btn.disabled = true; btn.innerHTML = '&#8987; Gerando Pix...'; }
                 try {
-                    const btn = evt ? evt.currentTarget : document.activeElement;
-                    if (btn) {
-                        btn.disabled = true;
-                        btn.innerHTML = '&#8987; Gerando Pix...';
-                    }
-                    
-                    const res = await fetch('/api/premium/checkout?token=' + getToken(), {
+                    const res = await fetch('/api/subscription/checkout?token=' + getToken(), {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ productId })
+                        headers: { 'Content-Type': 'application/json' }
                     });
                     const data = await res.json();
-                    
                     if (data.pix) {
                         showPixModal(data);
-                        if (btn) {
-                            btn.disabled = false;
-                            btn.innerHTML = '&#128176; Comprar';
-                        }
+                        if (btn) { btn.disabled = false; btn.innerHTML = '&#128176; Assinar agora'; }
                     } else {
-                        alert(data.error || 'Erro ao processar compra');
-                        if (btn) {
-                            btn.disabled = false;
-                            btn.innerHTML = '&#128176; Comprar';
-                        }
+                        alert(data.error || 'Erro ao processar assinatura');
+                        if (btn) { btn.disabled = false; btn.innerHTML = '&#128176; Assinar agora'; }
                     }
                 } catch (err) {
-                    alert('Erro ao processar compra');
+                    alert('Erro ao processar assinatura');
+                    if (btn) { btn.disabled = false; btn.innerHTML = '&#128176; Assinar agora'; }
                 }
             }
             
@@ -4084,7 +4193,7 @@ function getDashboardHTML(user, token) {
                 if (pageName === 'stats') loadStats();
                 if (pageName === 'ranking') loadRanking();
                 if (pageName === 'achievements') loadAchievements();
-                if (pageName === 'premium') loadPremiumProducts();
+                if (pageName === 'premium') loadSubscriptionPage();
             }
         </script>
     </body>

@@ -126,19 +126,24 @@ Preferred communication style: Simple, everyday language.
   - Payment amount verification
   - Role assignment fallback in status check
 
-### Premium Store (MercadoPago Integration)
-- Real-money purchases via MercadoPago Checkout
-- Payment methods: Pix, Cartão de Crédito/Débito, Boleto
-- Webhook handling with idempotency for payment confirmation
-- Premium product categories:
-  - **Badges** (12 options): Verificado, VIP, Premium, Lendário, OG, Gamer, Músico, Artista, Programador, Estrela, Fogo, Coração (R$ 2,99 - R$ 14,99)
-  - **Molduras** (8 options): Diamante, Arco-íris, Neon, Galáxia, Sakura, Cyber, Real, Natureza (R$ 8,99 - R$ 19,99)
-  - **Banners** (8 options): Pôr do Sol, Oceano, Espacial, Floresta, Cidade, Aurora, Abstrato, Anime (R$ 5,99 - R$ 11,99)
-  - **Boosts** (5 options): XP 1h/24h/7d, Noxis 2x, Daily 2x (R$ 1,99 - R$ 14,99)
-  - **Pacotes Noxis** (4 options): 1k, 5k, 15k, 50k Noxis (R$ 1,99 - R$ 24,99)
-  - **Títulos** (6 options): Lendário, Campeão, Mestre, Elite, Guerreiro, Místico (R$ 4,99 - R$ 9,99)
-- Premium inventory stored in PostgreSQL (tables: premium_purchases, premium_inventory)
-- Automatic item delivery after successful payment
+### Premium Mensal (Subscription System)
+- Monthly subscription at R$ 14,99/month via MercadoPago (Pix)
+- Replaces the old per-item premium store
+- **Daily rotating items**: 30-entry rotation array cycles through 12 badges + 8 frames
+  - `getTodayRotation()` uses `Math.floor(Date.now()/86400000) % 30`
+  - Rotation defined in `subscriptionUtils.js` (shared between server.js and profile.js)
+- **Auto-apply**: Active subscribers automatically get today's badge shown on their profile
+  - Frame auto-applies if the user has no custom frame set
+  - Badge is appended to `getPremiumBadges()` result for rendering
+- **Dashboard page** ("Premium Mensal" in nav): shows today's rotation, subscription status, subscription offer with Pix payment
+- **API endpoints**:
+  - `GET /api/subscription/status` — returns active status, expiry, today's rotation, price
+  - `POST /api/subscription/checkout` — generates MercadoPago Pix payment
+- **Webhook**: handles `subscription_` prefixed external references in MercadoPago webhook
+- **Database tables**:
+  - `premium_subscriptions` — stores active subscriptions (user_id, expires_at, mp_payment_id, renewed_count)
+  - `premium_purchases` / `premium_inventory` — legacy tables still used for manual badge deliveries
+- **Shared module**: `subscriptionUtils.js` exports `DAILY_ROTATION`, `getTodayRotation()`, `getActiveSubscription(userId)`
 
 ## External Dependencies
 
