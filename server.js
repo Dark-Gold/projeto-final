@@ -131,6 +131,20 @@ const { Pool } = require("pg");
 const vipPool = new Pool({ connectionString: process.env.DATABASE_URL });
 const { getClient: getDiscordClient } = require("./utils/discordClient");
 
+// Cria tabela de servidores parceiros se não existir
+vipPool.query(`
+  CREATE TABLE IF NOT EXISTS partner_servers (
+    id SERIAL PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    guild_id TEXT UNIQUE NOT NULL,
+    guild_name TEXT NOT NULL,
+    guild_icon TEXT,
+    invite_link TEXT NOT NULL,
+    description TEXT,
+    added_at TIMESTAMP DEFAULT NOW()
+  )
+`).catch(e => console.error("Erro ao criar tabela partner_servers:", e.message));
+
 app.post('/api/vip-webhook', express.json(), async (req, res) => {
   try {
     const { type, data } = req.body;
@@ -1409,6 +1423,62 @@ app.get("/api/settings", authMiddleware, (req, res) => {
   }
 });
 
+// ================= SERVIDORES PARCEIROS =================
+app.get("/api/partner-servers", async (req, res) => {
+  try {
+    const result = await vipPool.query(
+      "SELECT user_id, guild_id, guild_name, guild_icon, invite_link, description, added_at FROM partner_servers ORDER BY added_at DESC"
+    );
+    res.json({ partners: result.rows });
+  } catch (e) {
+    res.status(500).json({ error: "Erro ao buscar parceiros" });
+  }
+});
+
+app.post("/api/partner-servers", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const sub = await getActiveSubscription(userId);
+    if (!sub) return res.status(403).json({ error: "Apenas assinantes Premium podem cadastrar servidores parceiros." });
+
+    const { guild_id, guild_name, guild_icon, invite_link, description } = req.body;
+    if (!guild_id || !guild_name || !invite_link) return res.status(400).json({ error: "Campos obrigatórios: guild_id, guild_name, invite_link" });
+    if (description && description.length > 150) return res.status(400).json({ error: "Descrição máxima: 150 caracteres" });
+    if (!invite_link.match(/^https?:\/\/(discord\.gg|discord\.com\/invite)\/.+/)) return res.status(400).json({ error: "Link de convite Discord inválido. Use discord.gg/... ou discord.com/invite/..." });
+
+    // Verifica se o usuário já tem um servidor cadastrado
+    const existing = await vipPool.query("SELECT id, guild_id FROM partner_servers WHERE user_id = $1", [userId]);
+    if (existing.rows.length > 0) {
+      // Atualiza o servidor existente do usuário
+      await vipPool.query(
+        "UPDATE partner_servers SET guild_id=$1, guild_name=$2, guild_icon=$3, invite_link=$4, description=$5, added_at=NOW() WHERE user_id=$6",
+        [guild_id, guild_name, guild_icon || null, invite_link, description || null, userId]
+      );
+      return res.json({ success: true, updated: true });
+    }
+
+    await vipPool.query(
+      "INSERT INTO partner_servers (user_id, guild_id, guild_name, guild_icon, invite_link, description) VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT (guild_id) DO UPDATE SET user_id=$1, guild_name=$3, guild_icon=$4, invite_link=$5, description=$6, added_at=NOW()",
+      [userId, guild_id, guild_name, guild_icon || null, invite_link, description || null]
+    );
+    res.json({ success: true });
+  } catch (e) {
+    console.error("Erro partner POST:", e.message);
+    res.status(500).json({ error: "Erro ao cadastrar servidor parceiro" });
+  }
+});
+
+app.delete("/api/partner-servers", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const result = await vipPool.query("DELETE FROM partner_servers WHERE user_id = $1 RETURNING guild_name", [userId]);
+    if (result.rowCount === 0) return res.status(404).json({ error: "Nenhum servidor parceiro encontrado para remover." });
+    res.json({ success: true, removed: result.rows[0].guild_name });
+  } catch (e) {
+    res.status(500).json({ error: "Erro ao remover parceiro" });
+  }
+});
+
 // ================= COMANDOS =================
 app.get("/commands", (req, res) => {
   res.send(`
@@ -2191,10 +2261,53 @@ function getDashboardHTML(user, token) {
             .demo-tab { padding: 0.4rem 1rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); color: #8080a0; font-size: 0.85rem; cursor: pointer; font-family: inherit; font-weight: 500; transition: all 0.2s; }
             .demo-tab.active { background: rgba(88,101,242,0.25); border-color: rgba(88,101,242,0.5); color: #a0a8ff; }
             .shop-item { position: relative; }
-            
+
+            /* ===== SERVIDORES PARCEIROS ===== */
+            .partner-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
+            .partner-count { font-size: 0.85rem; color: #6b6b80; background: rgba(88,101,242,0.1); padding: 0.4rem 0.9rem; border-radius: 20px; border: 1px solid rgba(88,101,242,0.2); }
+            .partner-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+            .partner-card { background: rgba(30, 30, 60, 0.7); border: 1px solid rgba(88,101,242,0.2); border-radius: 16px; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; transition: all 0.2s; }
+            .partner-card:hover { border-color: rgba(88,101,242,0.5); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(88,101,242,0.15); }
+            .partner-card-header { display: flex; align-items: center; gap: 1rem; }
+            .partner-icon { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(88,101,242,0.4); background: rgba(88,101,242,0.1); }
+            .partner-icon-placeholder { width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(135deg,#5865f2,#7c3aed); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink:0; }
+            .partner-name { font-weight: 700; font-size: 1.05rem; color: white; }
+            .partner-date { font-size: 0.75rem; color: #6b6b80; margin-top: 2px; }
+            .partner-desc { font-size: 0.88rem; color: #a0a0b8; line-height: 1.5; flex: 1; }
+            .partner-invite-btn { display: block; text-align: center; padding: 0.65rem 1rem; background: linear-gradient(135deg,#5865f2,#7c3aed); color: white; text-decoration: none; border-radius: 10px; font-size: 0.9rem; font-weight: 600; transition: opacity 0.2s; }
+            .partner-invite-btn:hover { opacity: 0.85; }
+            .partner-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 0.7rem; background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); border-radius: 20px; padding: 2px 8px; }
+            .partner-empty { text-align: center; padding: 3rem 1rem; color: #6b6b80; }
+            .partner-empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+            /* Formulário de cadastro */
+            .partner-form-card { background: linear-gradient(135deg, rgba(88,101,242,0.12), rgba(124,58,237,0.08)); border: 1px solid rgba(88,101,242,0.3); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; }
+            .partner-form-title { font-size: 1.1rem; font-weight: 700; color: white; margin-bottom: 0.3rem; }
+            .partner-form-sub { font-size: 0.85rem; color: #8080a0; margin-bottom: 1.25rem; }
+            .partner-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+            .partner-form-full { grid-column: 1 / -1; }
+            .partner-label { font-size: 0.8rem; color: #8080a0; margin-bottom: 0.4rem; display: block; }
+            .partner-input, .partner-select, .partner-textarea { width: 100%; background: rgba(10,10,30,0.6); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 0.65rem 0.9rem; color: white; font-family: inherit; font-size: 0.9rem; transition: border-color 0.2s; }
+            .partner-input:focus, .partner-select:focus, .partner-textarea:focus { outline: none; border-color: rgba(88,101,242,0.6); }
+            .partner-select option { background: #1a1a35; }
+            .partner-textarea { resize: vertical; min-height: 70px; }
+            .partner-form-actions { display: flex; gap: 0.75rem; margin-top: 1.25rem; flex-wrap: wrap; }
+            .partner-submit-btn { padding: 0.7rem 1.5rem; background: linear-gradient(135deg,#5865f2,#7c3aed); color: white; border: none; border-radius: 10px; font-size: 0.9rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity 0.2s; }
+            .partner-submit-btn:hover { opacity: 0.85; }
+            .partner-remove-btn { padding: 0.7rem 1.2rem; background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); border-radius: 10px; font-size: 0.9rem; cursor: pointer; font-family: inherit; transition: all 0.2s; }
+            .partner-remove-btn:hover { background: rgba(239,68,68,0.25); }
+            .partner-locked-card { background: rgba(88,101,242,0.06); border: 1px dashed rgba(88,101,242,0.25); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; text-align: center; }
+            .partner-locked-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+            .partner-locked-title { font-weight: 700; color: white; margin-bottom: 0.3rem; }
+            .partner-locked-sub { font-size: 0.85rem; color: #6b6b80; }
+            .partner-msg { padding: 0.75rem 1rem; border-radius: 10px; font-size: 0.88rem; margin-bottom: 1rem; display: none; }
+            .partner-msg.success { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.3); display: block; }
+            .partner-msg.error { background: rgba(239,68,68,0.15); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); display: block; }
+
             @media (max-width: 768px) {
                 .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
                 .ranking-tabs { flex-wrap: wrap; }
+                .partner-form-grid { grid-template-columns: 1fr; }
+                .partner-grid { grid-template-columns: 1fr; }
             }
         </style>
     </head>
@@ -2240,6 +2353,10 @@ function getDashboardHTML(user, token) {
                 <div class="nav-item" onclick="showPage('achievements')">
                     <span class="nav-icon">&#127941;</span>
                     <span>Conquistas</span>
+                </div>
+                <div class="nav-item" onclick="showPage('partners')">
+                    <span class="nav-icon">🤝</span>
+                    <span>Servidores Parceiros</span>
                 </div>
                 
                 <div class="nav-section">Extras</div>
@@ -2691,6 +2808,23 @@ function getDashboardHTML(user, token) {
                     </div>
                 </div>
             </div>
+
+            <!-- ===== PÁGINA: SERVIDORES PARCEIROS ===== -->
+            <div id="page-partners" class="page">
+                <div class="top-bar">
+                    <h1>🤝 Servidores Parceiros</h1>
+                    <div class="top-bar-subtitle">Servidores divulgados pela comunidade Denoxis Premium</div>
+                </div>
+                <div class="content">
+                    <!-- Bloco do assinante: formulário -->
+                    <div id="partner-premium-section"></div>
+                    <!-- Lista de parceiros -->
+                    <div id="partner-list-container">
+                        <div class="loading-spinner" style="margin:3rem auto;display:block;"></div>
+                    </div>
+                </div>
+            </div>
+
         </main>
 
         <script>
@@ -4519,6 +4653,218 @@ function getDashboardHTML(user, token) {
                 if (pageName === 'ranking') loadRanking();
                 if (pageName === 'achievements') loadAchievements();
                 if (pageName === 'premium') loadSubscriptionPage();
+                if (pageName === 'partners') loadPartners();
+            }
+
+            // ===== SERVIDORES PARCEIROS =====
+            let partnerGuilds = [];
+
+            async function loadPartners() {
+                const token = getToken();
+
+                // Verifica status premium do usuário
+                let isPremium = false;
+                let userPartner = null;
+                try {
+                    const subRes = await fetch('/api/subscription/status?token=' + token);
+                    const subData = await subRes.json();
+                    isPremium = subData.active === true;
+                } catch(e) {}
+
+                // Busca lista de todos os parceiros
+                const res = await fetch('/api/partner-servers?token=' + token);
+                const data = await res.json();
+                const partners = data.partners || [];
+
+                // Verifica se o usuário já tem um servidor cadastrado
+                try {
+                    const guildsRes = await fetch('/api/guilds?token=' + token);
+                    const guildsData = await guildsRes.json();
+                    partnerGuilds = (guildsData.guilds || []).filter(g => (parseInt(g.permissions) & 0x20) !== 0);
+                } catch(e) {}
+
+                // Detecta servidor do usuário logado (pelo userId)
+                const verifyRes = await fetch('/api/verify?token=' + token).catch(() => null);
+                if (verifyRes && verifyRes.ok) {
+                    const vd = await verifyRes.json().catch(() => ({}));
+                    const userId = vd.user?.id;
+                    if (userId) userPartner = partners.find(p => p.user_id === userId) || null;
+                }
+
+                renderPartnerPremiumSection(isPremium, userPartner);
+                renderPartnerList(partners);
+            }
+
+            function renderPartnerPremiumSection(isPremium, userPartner) {
+                const el = document.getElementById('partner-premium-section');
+                if (!el) return;
+
+                if (!isPremium) {
+                    el.innerHTML = \`
+                        <div class="partner-locked-card">
+                            <div class="partner-locked-icon">🔒</div>
+                            <div class="partner-locked-title">Benefício exclusivo Premium</div>
+                            <div class="partner-locked-sub">Assinantes Premium podem cadastrar seu servidor aqui gratuitamente como forma de divulgação para toda a comunidade Denoxis.</div>
+                            <button class="hero-cta-btn" style="margin-top:1rem;font-size:0.9rem;padding:0.65rem 1.5rem;" onclick="showPage('premium')">⭐ Ver Premium</button>
+                        </div>
+                    \`;
+                    return;
+                }
+
+                const guildsOptions = partnerGuilds.map(g =>
+                    \`<option value="\${g.id}" data-name="\${g.name}" data-icon="\${g.icon ? 'https://cdn.discordapp.com/icons/'+g.id+'/'+g.icon+'.png' : ''}" \${userPartner && userPartner.guild_id === g.id ? 'selected' : ''}>\${g.name}</option>\`
+                ).join('');
+
+                el.innerHTML = \`
+                    <div class="partner-form-card">
+                        <div class="partner-form-title">🤝 \${userPartner ? 'Seu servidor parceiro' : 'Cadastrar servidor parceiro'}</div>
+                        <div class="partner-form-sub">\${userPartner ? 'Você pode atualizar as informações do seu servidor a qualquer momento.' : 'Divulgue seu servidor para toda a comunidade Denoxis. Cada assinante pode cadastrar um servidor.'}</div>
+                        <div id="partner-msg" class="partner-msg"></div>
+                        <div class="partner-form-grid">
+                            <div>
+                                <label class="partner-label">Servidor *</label>
+                                <select class="partner-select" id="pf-guild" onchange="onPartnerGuildChange()">
+                                    <option value="">Selecione um servidor...</option>
+                                    \${guildsOptions}
+                                </select>
+                            </div>
+                            <div>
+                                <label class="partner-label">Link de convite * (discord.gg/...)</label>
+                                <input class="partner-input" id="pf-invite" type="url" placeholder="https://discord.gg/meuservidor" value="\${userPartner ? userPartner.invite_link : ''}" />
+                            </div>
+                            <div class="partner-form-full">
+                                <label class="partner-label">Descrição (máx. 150 caracteres)</label>
+                                <textarea class="partner-textarea" id="pf-desc" maxlength="150" placeholder="Fale um pouco sobre seu servidor...">\${userPartner ? (userPartner.description || '') : ''}</textarea>
+                            </div>
+                        </div>
+                        <div class="partner-form-actions">
+                            <button class="partner-submit-btn" onclick="submitPartner()">\${userPartner ? '💾 Atualizar servidor' : '🚀 Cadastrar servidor'}</button>
+                            \${userPartner ? '<button class="partner-remove-btn" onclick="removePartner()">🗑️ Remover parceria</button>' : ''}
+                        </div>
+                    </div>
+                \`;
+
+                if (!userPartner && partnerGuilds.length > 0) {
+                    document.getElementById('pf-guild').value = partnerGuilds[0].id;
+                }
+            }
+
+            function onPartnerGuildChange() {}
+
+            async function submitPartner() {
+                const token = getToken();
+                const guildEl = document.getElementById('pf-guild');
+                const inviteEl = document.getElementById('pf-invite');
+                const descEl = document.getElementById('pf-desc');
+                const msgEl = document.getElementById('partner-msg');
+                if (!guildEl || !inviteEl) return;
+
+                const guildId = guildEl.value;
+                const selectedOption = guildEl.options[guildEl.selectedIndex];
+                const guildName = selectedOption?.dataset?.name || selectedOption?.text || '';
+                const guildIcon = selectedOption?.dataset?.icon || '';
+                const inviteLink = inviteEl.value.trim();
+                const description = descEl?.value?.trim() || '';
+
+                if (!guildId) { showPartnerMsg('error', 'Selecione um servidor.'); return; }
+                if (!inviteLink) { showPartnerMsg('error', 'Informe o link de convite.'); return; }
+
+                const btn = document.querySelector('.partner-submit-btn');
+                if (btn) { btn.textContent = 'Salvando...'; btn.disabled = true; }
+
+                try {
+                    const res = await fetch('/api/partner-servers?token=' + token, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ guild_id: guildId, guild_name: guildName, guild_icon: guildIcon, invite_link: inviteLink, description })
+                    });
+                    const data = await res.json();
+                    if (data.success) {
+                        showPartnerMsg('success', data.updated ? '✅ Servidor atualizado com sucesso!' : '✅ Servidor cadastrado com sucesso!');
+                        setTimeout(() => loadPartners(), 1500);
+                    } else {
+                        showPartnerMsg('error', data.error || 'Erro ao cadastrar.');
+                    }
+                } catch(e) {
+                    showPartnerMsg('error', 'Erro de conexão.');
+                } finally {
+                    if (btn) { btn.textContent = btn.textContent.includes('Atualizar') ? '💾 Atualizar servidor' : '🚀 Cadastrar servidor'; btn.disabled = false; }
+                }
+            }
+
+            async function removePartner() {
+                if (!confirm('Tem certeza que deseja remover seu servidor da lista de parceiros?')) return;
+                const token = getToken();
+                try {
+                    const res = await fetch('/api/partner-servers?token=' + token, { method: 'DELETE' });
+                    const data = await res.json();
+                    if (data.success) {
+                        showPartnerMsg('success', '✅ Parceria removida com sucesso.');
+                        setTimeout(() => loadPartners(), 1200);
+                    } else {
+                        showPartnerMsg('error', data.error || 'Erro ao remover.');
+                    }
+                } catch(e) {
+                    showPartnerMsg('error', 'Erro de conexão.');
+                }
+            }
+
+            function showPartnerMsg(type, text) {
+                const el = document.getElementById('partner-msg');
+                if (!el) return;
+                el.className = 'partner-msg ' + type;
+                el.textContent = text;
+                setTimeout(() => { if (el) el.className = 'partner-msg'; }, 4000);
+            }
+
+            function renderPartnerList(partners) {
+                const el = document.getElementById('partner-list-container');
+                if (!el) return;
+
+                if (!partners.length) {
+                    el.innerHTML = \`
+                        <div class="partner-header">
+                            <h2 style="font-size:1.1rem;color:white;">Servidores cadastrados</h2>
+                            <span class="partner-count">0 servidores</span>
+                        </div>
+                        <div class="partner-empty">
+                            <div class="partner-empty-icon">🏰</div>
+                            <p>Nenhum servidor parceiro ainda.</p>
+                            <p style="font-size:0.8rem;margin-top:0.5rem;">Seja o primeiro a cadastrar o seu!</p>
+                        </div>
+                    \`;
+                    return;
+                }
+
+                const cards = partners.map(p => {
+                    const date = new Date(p.added_at).toLocaleDateString('pt-BR', { month: 'short', year: 'numeric' });
+                    const icon = p.guild_icon
+                        ? \`<img class="partner-icon" src="\${p.guild_icon}" alt="\${p.guild_name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">\`
+                        : '';
+                    const placeholder = \`<div class="partner-icon-placeholder" \${p.guild_icon ? 'style="display:none"' : ''}>🏰</div>\`;
+                    return \`
+                        <div class="partner-card">
+                            <div class="partner-card-header">
+                                \${icon}\${placeholder}
+                                <div>
+                                    <div class="partner-name">\${p.guild_name}</div>
+                                    <div class="partner-date">Parceiro desde \${date}</div>
+                                </div>
+                            </div>
+                            \${p.description ? \`<div class="partner-desc">\${p.description}</div>\` : ''}
+                            <span class="partner-badge">✅ Parceiro Verificado</span>
+                            <a class="partner-invite-btn" href="\${p.invite_link}" target="_blank" rel="noopener">🔗 Entrar no servidor</a>
+                        </div>
+                    \`;
+                }).join('');
+
+                el.innerHTML = \`
+                    <div class="partner-header">
+                        <h2 style="font-size:1.1rem;color:white;">Servidores cadastrados</h2>
+                        <span class="partner-count">\${partners.length} \${partners.length === 1 ? 'servidor' : 'servidores'}</span>
+                    </div>
+                    <div class="partner-grid">\${cards}</div>
+                \`;
             }
         </script>
     </body>

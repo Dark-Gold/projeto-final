@@ -60,6 +60,7 @@ Preferred communication style: Simple, everyday language.
   - **Comunidade:**
     - **Ranking** - Global leaderboard with Top Dnx and Top XP tabs
     - **Conquistas** - 9 achievements to unlock based on progress
+    - **Servidores Parceiros** - Partner servers page; Premium subscribers can register one server for promotion; shown as cards with icon, description, and invite button
   - **Extras:**
     - **Loja** - Buy items (titles, badges, boosts, frames) with Dnx currency
     - **Loja Premium** - Buy exclusive items with real money (Stripe integration)

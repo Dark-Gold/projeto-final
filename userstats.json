@@ -355,7 +355,7 @@
     },
     "722828613530943569": {
       "messages": {
-        "total": 3,
+        "total": 5,
         "daily": [
           {
             "time": 1774050326243,
@@ -368,6 +368,14 @@
           {
             "time": 1774051339944,
             "count": 1
+          },
+          {
+            "time": 1774051547322,
+            "count": 1
+          },
+          {
+            "time": 1774051589607,
+            "count": 1
           }
         ]
       },
@@ -376,7 +384,7 @@
         "daily": []
       },
       "channels": {
-        "🤖・comandos-staff": 3
+        "🤖・comandos-staff": 5
       },
       "voiceChannels": {}
     },
@@ -496,6 +504,37 @@
       },
       "channels": {
         "💬・bate-papo": 2
+      },
+      "voiceChannels": {}
+    },
+    "1465722587035209801": {
+      "messages": {
+        "total": 4,
+        "daily": [
+          {
+            "time": 1774051622715,
+            "count": 1
+          },
+          {
+            "time": 1774051698282,
+            "count": 1
+          },
+          {
+            "time": 1774051708261,
+            "count": 1
+          },
+          {
+            "time": 1774051712779,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "📫・chat-liders": 4
       },
       "voiceChannels": {}
     }
