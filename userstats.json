@@ -301,7 +301,7 @@
     },
     "1019580497875189830": {
       "messages": {
-        "total": 7,
+        "total": 13,
         "daily": [
           {
             "time": 1774049249087,
@@ -330,6 +330,30 @@
           {
             "time": 1774061232613,
             "count": 1
+          },
+          {
+            "time": 1774062225206,
+            "count": 1
+          },
+          {
+            "time": 1774062225581,
+            "count": 1
+          },
+          {
+            "time": 1774062227255,
+            "count": 1
+          },
+          {
+            "time": 1774062247428,
+            "count": 1
+          },
+          {
+            "time": 1774062379711,
+            "count": 1
+          },
+          {
+            "time": 1774062402174,
+            "count": 1
           }
         ]
       },
@@ -339,8 +363,9 @@
       },
       "channels": {
         "📸・midia": 1,
-        "💬・bate-papo": 5,
-        "🌈・cores": 1
+        "💬・bate-papo": 10,
+        "🌈・cores": 1,
+        "📫・chat-liders": 1
       },
       "voiceChannels": {}
     },
@@ -392,7 +417,7 @@
     },
     "722828613530943569": {
       "messages": {
-        "total": 22,
+        "total": 23,
         "daily": [
           {
             "time": 1774050326243,
@@ -481,6 +506,10 @@
           {
             "time": 1774061544338,
             "count": 1
+          },
+          {
+            "time": 1774062251009,
+            "count": 1
           }
         ]
       },
@@ -491,7 +520,7 @@
       "channels": {
         "🤖・comandos-staff": 6,
         "💬・bate-papo": 11,
-        "📫・chat-liders": 3,
+        "📫・chat-liders": 4,
         "🤖・comandos": 2
       },
       "voiceChannels": {}
@@ -700,6 +729,31 @@
       },
       "channels": {
         "🛠・comandos": 1
+      },
+      "voiceChannels": {}
+    }
+  },
+  "1023357445063581776": {
+    "722828613530943569": {
+      "messages": {
+        "total": 2,
+        "daily": [
+          {
+            "time": 1774061954675,
+            "count": 1
+          },
+          {
+            "time": 1774061966626,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "geral": 2
       },
       "voiceChannels": {}
     }
