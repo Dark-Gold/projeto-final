@@ -1810,7 +1810,7 @@ client.on("interactionCreate", async (interaction) => {
     }
 
     // MODAIS DO MEUVIP
-    if (interaction.isModalSubmit() && interaction.customId === "meuvip_modal_name") {
+    if (interaction.isModalSubmit() && interaction.customId.startsWith("meuvip_modal_")) {
       const meuvipCmd = client.commands.get("meuvip");
       if (meuvipCmd && meuvipCmd.handleModal) {
         await meuvipCmd.handleModal(interaction);

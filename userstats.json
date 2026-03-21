@@ -517,7 +517,7 @@
     },
     "1468523842405400672": {
       "messages": {
-        "total": 6,
+        "total": 11,
         "daily": [
           {
             "time": 1774127861330,
@@ -542,6 +542,26 @@
           {
             "time": 1774128257149,
             "count": 1
+          },
+          {
+            "time": 1774132611380,
+            "count": 1
+          },
+          {
+            "time": 1774132622679,
+            "count": 1
+          },
+          {
+            "time": 1774132680777,
+            "count": 1
+          },
+          {
+            "time": 1774132684777,
+            "count": 1
+          },
+          {
+            "time": 1774132686887,
+            "count": 1
           }
         ]
       },
@@ -550,13 +570,14 @@
         "daily": []
       },
       "channels": {
-        "💬︰chat-geral": 6
+        "💬︰chat-geral": 10,
+        "🎫・sarital337-700330024955281410": 1
       },
       "voiceChannels": {}
     },
     "1482372019101106368": {
       "messages": {
-        "total": 10,
+        "total": 11,
         "daily": [
           {
             "time": 1774127907419,
@@ -597,6 +618,10 @@
           {
             "time": 1774131120509,
             "count": 1
+          },
+          {
+            "time": 1774132670394,
+            "count": 1
           }
         ]
       },
@@ -605,7 +630,7 @@
         "daily": []
       },
       "channels": {
-        "💬︰chat-geral": 10
+        "💬︰chat-geral": 11
       },
       "voiceChannels": {}
     },
@@ -660,6 +685,30 @@
       },
       "channels": {
         "💬︰chat-geral": 4
+      },
+      "voiceChannels": {}
+    },
+    "700330024955281410": {
+      "messages": {
+        "total": 2,
+        "daily": [
+          {
+            "time": 1774132107909,
+            "count": 1
+          },
+          {
+            "time": 1774132126293,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬︰chat-geral": 1,
+        "🎫・sarital337-700330024955281410": 1
       },
       "voiceChannels": {}
     }
