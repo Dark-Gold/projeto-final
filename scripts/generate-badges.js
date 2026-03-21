@@ -1,89 +1,406 @@
-const { createCanvas, loadImage } = require('canvas');
+const { createCanvas } = require('canvas');
 const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 
 const BADGES_DIR = path.join(__dirname, '../assets/badges');
 
-// Render at 2x for quality, output at 64x64
 const RENDER_SIZE = 128;
 const OUTPUT_SIZE = 64;
 
+// Each badge: bg gradient (light → saturated → dark), icon drawn in WHITE
 const BADGES = {
   badge_verificado: {
     name: 'Verificado',
-    colors: { primary: '#3B82F6', secondary: '#60A5FA', dark: '#1D4ED8', glow: 'rgba(59,130,246,0.8)' },
-    draw: drawVerificado
+    bg: ['#60A5FA', '#2563EB', '#1E3A8A'],
+    glow: '#3B82F6',
+    draw: (ctx, cx, cy, s) => {
+      // Shield
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - s * 0.54);
+      ctx.bezierCurveTo(cx - s * 0.44, cy - s * 0.44, cx - s * 0.44, cy - s * 0.06, cx - s * 0.44, cy + s * 0.08);
+      ctx.bezierCurveTo(cx - s * 0.44, cy + s * 0.36, cx, cy + s * 0.56, cx, cy + s * 0.56);
+      ctx.bezierCurveTo(cx + s * 0.44, cy + s * 0.36, cx + s * 0.44, cy + s * 0.08, cx + s * 0.44, cy + s * 0.08);
+      ctx.bezierCurveTo(cx + s * 0.44, cy - s * 0.06, cx + s * 0.44, cy - s * 0.44, cx, cy - s * 0.54);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+      ctx.lineWidth = s * 0.055;
+      ctx.stroke();
+      // Checkmark
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = s * 0.13;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.22, cy + s * 0.05);
+      ctx.lineTo(cx - s * 0.03, cy + s * 0.26);
+      ctx.lineTo(cx + s * 0.28, cy - s * 0.22);
+      ctx.stroke();
+    }
   },
   badge_vip: {
     name: 'VIP',
-    colors: { primary: '#FFD700', secondary: '#FFF176', dark: '#B8860B', glow: 'rgba(255,215,0,0.9)' },
-    draw: drawVip
+    bg: ['#FDE68A', '#F59E0B', '#92400E'],
+    glow: '#F59E0B',
+    draw: (ctx, cx, cy, s) => {
+      // Crown
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.46, cy + s * 0.28);
+      ctx.lineTo(cx - s * 0.46, cy - s * 0.06);
+      ctx.lineTo(cx - s * 0.2, cy - s * 0.44);
+      ctx.lineTo(cx, cy - s * 0.12);
+      ctx.lineTo(cx + s * 0.2, cy - s * 0.44);
+      ctx.lineTo(cx + s * 0.46, cy - s * 0.06);
+      ctx.lineTo(cx + s * 0.46, cy + s * 0.28);
+      ctx.closePath();
+      ctx.fill();
+      // Crown base band
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
+      ctx.fillRect(cx - s * 0.46, cy + s * 0.16, s * 0.92, s * 0.14);
+      // Gems
+      const gems = [[cx - s * 0.2, cy - s * 0.44], [cx, cy - s * 0.12], [cx + s * 0.2, cy - s * 0.44]];
+      const gemCols = ['#EF4444', '#fff', '#EF4444'];
+      gems.forEach(([gx, gy], i) => {
+        ctx.beginPath(); ctx.arc(gx, gy, s * 0.08, 0, Math.PI * 2);
+        ctx.fillStyle = gemCols[i]; ctx.fill();
+      });
+      // VIP text
+      ctx.fillStyle = '#92400E';
+      ctx.font = `900 ${Math.round(s * 0.26)}px Arial`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('VIP', cx, cy + s * 0.24);
+    }
   },
   badge_premium: {
     name: 'Premium',
-    colors: { primary: '#A855F7', secondary: '#D8B4FE', dark: '#6B21A8', glow: 'rgba(168,85,247,0.8)' },
-    draw: drawPremium
+    bg: ['#E9D5FF', '#9333EA', '#581C87'],
+    glow: '#A855F7',
+    draw: (ctx, cx, cy, s) => {
+      const facets = [
+        { pts: [[cx, cy - s * 0.54], [cx - s * 0.19, cy - s * 0.14], [cx, cy - s * 0.14]], col: 'rgba(255,255,255,0.95)' },
+        { pts: [[cx, cy - s * 0.54], [cx, cy - s * 0.14], [cx + s * 0.19, cy - s * 0.14]], col: 'rgba(255,255,255,0.7)' },
+        { pts: [[cx, cy - s * 0.54], [cx - s * 0.4, cy - s * 0.04], [cx - s * 0.19, cy - s * 0.14]], col: 'rgba(255,255,255,0.8)' },
+        { pts: [[cx, cy - s * 0.54], [cx + s * 0.19, cy - s * 0.14], [cx + s * 0.4, cy - s * 0.04]], col: 'rgba(255,255,255,0.55)' },
+        { pts: [[cx - s * 0.4, cy - s * 0.04], [cx - s * 0.19, cy - s * 0.14], [cx + s * 0.19, cy - s * 0.14], [cx + s * 0.4, cy - s * 0.04]], col: 'rgba(255,255,255,0.65)' },
+        { pts: [[cx - s * 0.4, cy - s * 0.04], [cx, cy + s * 0.54], [cx, cy + s * 0.12]], col: 'rgba(255,255,255,0.85)' },
+        { pts: [[cx, cy + s * 0.12], [cx, cy + s * 0.54], [cx + s * 0.4, cy - s * 0.04]], col: 'rgba(255,255,255,0.5)' },
+        { pts: [[cx - s * 0.4, cy - s * 0.04], [cx, cy + s * 0.12], [cx + s * 0.4, cy - s * 0.04]], col: 'rgba(255,255,255,0.4)' }
+      ];
+      facets.forEach(f => {
+        ctx.beginPath(); ctx.moveTo(f.pts[0][0], f.pts[0][1]);
+        f.pts.slice(1).forEach(([x, y]) => ctx.lineTo(x, y)); ctx.closePath();
+        ctx.fillStyle = f.col; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1; ctx.stroke();
+      });
+      ctx.beginPath(); ctx.arc(cx - s * 0.04, cy - s * 0.5, s * 0.05, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+    }
   },
   badge_legend: {
     name: 'Lendário',
-    colors: { primary: '#FF6B6B', secondary: '#FFA07A', dark: '#B22222', glow: 'rgba(255,107,107,0.8)' },
-    draw: drawLegend
+    bg: ['#FCA5A5', '#DC2626', '#7F1D1D'],
+    glow: '#EF4444',
+    draw: (ctx, cx, cy, s) => {
+      star(ctx, cx, cy, 8, s * 0.52, s * 0.26);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = s * 0.03; ctx.stroke();
+      star(ctx, cx, cy, 5, s * 0.28, s * 0.12);
+      ctx.fillStyle = '#DC2626'; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.07, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+    }
   },
   badge_og: {
     name: 'OG',
-    colors: { primary: '#22C55E', secondary: '#86EFAC', dark: '#15803D', glow: 'rgba(34,197,94,0.8)' },
-    draw: drawOG
+    bg: ['#86EFAC', '#16A34A', '#14532D'],
+    glow: '#22C55E',
+    draw: (ctx, cx, cy, s) => {
+      hex(ctx, cx, cy, s * 0.52);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = s * 0.055; ctx.stroke();
+      hex(ctx, cx, cy, s * 0.36);
+      ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = s * 0.025; ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `900 ${Math.round(s * 0.42)}px Arial`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 6;
+      ctx.fillText('OG', cx, cy + s * 0.03);
+      ctx.shadowBlur = 0;
+    }
   },
   badge_gamer: {
     name: 'Gamer',
-    colors: { primary: '#EC4899', secondary: '#F9A8D4', dark: '#9D174D', glow: 'rgba(236,72,153,0.8)' },
-    draw: drawGamer
+    bg: ['#F9A8D4', '#DB2777', '#831843'],
+    glow: '#EC4899',
+    draw: (ctx, cx, cy, s) => {
+      roundRect(ctx, cx - s * 0.48, cy - s * 0.26, s * 0.96, s * 0.52, s * 0.16);
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = s * 0.055; ctx.stroke();
+      // Grips
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath(); ctx.ellipse(cx - s * 0.32, cy + s * 0.38, s * 0.2, s * 0.15, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cx + s * 0.32, cy + s * 0.38, s * 0.2, s * 0.15, 0, 0, Math.PI * 2); ctx.fill();
+      // D-pad
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.fillRect(cx - s * 0.38, cy - s * 0.1, s * 0.1, s * 0.26);
+      ctx.fillRect(cx - s * 0.43, cy - s * 0.02, s * 0.2, s * 0.1);
+      // Buttons
+      const btns = [[cx + s * 0.22, cy - s * 0.09, '#FFF'], [cx + s * 0.33, cy + s * 0.01, '#FFF'], [cx + s * 0.22, cy + s * 0.11, '#FFF'], [cx + s * 0.11, cy + s * 0.01, '#FFF']];
+      btns.forEach(([bx, by, col]) => {
+        ctx.beginPath(); ctx.arc(bx, by, s * 0.065, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fill();
+        ctx.beginPath(); ctx.arc(bx, by, s * 0.038, 0, Math.PI * 2);
+        ctx.fillStyle = '#DB2777'; ctx.fill();
+      });
+    }
   },
   badge_music: {
     name: 'Músico',
-    colors: { primary: '#F97316', secondary: '#FED7AA', dark: '#C2410C', glow: 'rgba(249,115,22,0.8)' },
-    draw: drawMusic
+    bg: ['#FED7AA', '#EA580C', '#7C2D12'],
+    glow: '#F97316',
+    draw: (ctx, cx, cy, s) => {
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = s * 0.1; ctx.lineCap = 'round';
+      // Stems
+      [[cx + s * 0.1, cy - s * 0.46, cx + s * 0.1, cy + s * 0.14],
+       [cx + s * 0.36, cy - s * 0.34, cx + s * 0.36, cy + s * 0.26]].forEach(([x1,y1,x2,y2]) => {
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+      });
+      // Beam
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(cx + s * 0.05, cy - s * 0.46); ctx.lineTo(cx + s * 0.41, cy - s * 0.34);
+      ctx.lineTo(cx + s * 0.41, cy - s * 0.24); ctx.lineTo(cx + s * 0.05, cy - s * 0.36);
+      ctx.closePath(); ctx.fill();
+      // Note heads
+      [[cx + s * 0.1, cy + s * 0.19], [cx + s * 0.36, cy + s * 0.31], [cx - s * 0.24, cy + s * 0.12]].forEach(([nx, ny]) => {
+        ctx.save(); ctx.translate(nx, ny); ctx.rotate(-0.3);
+        ctx.beginPath(); ctx.ellipse(0, 0, s * 0.13, s * 0.09, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#fff'; ctx.fill(); ctx.restore();
+      });
+      // Left stem
+      ctx.strokeStyle = '#fff'; ctx.lineWidth = s * 0.1;
+      ctx.beginPath(); ctx.moveTo(cx - s * 0.24, cy - s * 0.42); ctx.lineTo(cx - s * 0.24, cy + s * 0.07); ctx.stroke();
+    }
   },
   badge_artist: {
     name: 'Artista',
-    colors: { primary: '#F472B6', secondary: '#FBCFE8', dark: '#9D174D', glow: 'rgba(244,114,182,0.8)' },
-    draw: drawArtist
+    bg: ['#FBCFE8', '#BE185D', '#831843'],
+    glow: '#EC4899',
+    draw: (ctx, cx, cy, s) => {
+      ctx.beginPath(); ctx.arc(cx, cy + s * 0.05, s * 0.46, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = s * 0.055; ctx.stroke();
+      // Thumb hole
+      ctx.beginPath(); ctx.arc(cx + s * 0.24, cy + s * 0.36, s * 0.13, 0, Math.PI * 2);
+      ctx.fillStyle = '#BE185D'; ctx.fill();
+      // Paint dots
+      const dots = [[cx - s * 0.26, cy - s * 0.13, '#FBBF24'], [cx + s * 0.02, cy - s * 0.27, '#60A5FA'], [cx + s * 0.27, cy - s * 0.08, '#4ADE80'], [cx + s * 0.28, cy + s * 0.14, '#F87171'], [cx - s * 0.13, cy + s * 0.26, '#C084FC']];
+      dots.forEach(([dx, dy, col]) => {
+        ctx.beginPath(); ctx.arc(dx, dy, s * 0.095, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+        ctx.beginPath(); ctx.arc(dx - s * 0.03, dy - s * 0.03, s * 0.04, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fill();
+      });
+      // Brush
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = s * 0.07; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - s * 0.4, cy - s * 0.42); ctx.bezierCurveTo(cx - s * 0.08, cy - s * 0.36, cx + s * 0.08, cy - s * 0.28, cx + s * 0.02, cy - s * 0.47); ctx.stroke();
+    }
   },
   badge_coder: {
     name: 'Dev',
-    colors: { primary: '#06B6D4', secondary: '#A5F3FC', dark: '#0E7490', glow: 'rgba(6,182,212,0.8)' },
-    draw: drawCoder
+    bg: ['#A5F3FC', '#0891B2', '#164E63'],
+    glow: '#06B6D4',
+    draw: (ctx, cx, cy, s) => {
+      roundRect(ctx, cx - s * 0.5, cy - s * 0.42, s, s * 0.88, s * 0.08);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = s * 0.055; ctx.stroke();
+      // Title bar
+      roundRect(ctx, cx - s * 0.5, cy - s * 0.42, s, s * 0.19, s * 0.08);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
+      [[cx - s * 0.36, cy - s * 0.34], [cx - s * 0.24, cy - s * 0.34], [cx - s * 0.12, cy - s * 0.34]].forEach(([dx, dy], i) => {
+        ctx.beginPath(); ctx.arc(dx, dy, s * 0.05, 0, Math.PI * 2);
+        ctx.fillStyle = ['#EF4444', '#FBBF24', '#22C55E'][i]; ctx.fill();
+      });
+      // Code lines
+      const lines = [
+        [cx - s * 0.38, cy - s * 0.09, s * 0.16, '#60A5FA'],
+        [cx - s * 0.18, cy - s * 0.09, s * 0.3, '#fff'],
+        [cx - s * 0.38, cy + s * 0.07, s * 0.12, '#FB923C'],
+        [cx - s * 0.22, cy + s * 0.07, s * 0.22, '#fff'],
+        [cx + s * 0.04, cy + s * 0.07, s * 0.12, '#C084FC'],
+        [cx - s * 0.3, cy + s * 0.23, s * 0.46, '#A5F3FC']
+      ];
+      lines.forEach(([x, y, w, col]) => {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(x, y, s * 0.038, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(x + s * 0.05, y - s * 0.032, w, s * 0.064);
+        ctx.beginPath(); ctx.arc(x + s * 0.05 + w, y, s * 0.038, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = '#A5F3FC';
+      ctx.fillRect(cx + s * 0.22, cy + s * 0.21, s * 0.065, s * 0.13);
+    }
   },
   badge_star: {
     name: 'Estrela',
-    colors: { primary: '#FBBF24', secondary: '#FDE68A', dark: '#92400E', glow: 'rgba(251,191,36,0.9)' },
-    draw: drawStar6
+    bg: ['#FEF08A', '#CA8A04', '#713F12'],
+    glow: '#EAB308',
+    draw: (ctx, cx, cy, s) => {
+      star(ctx, cx, cy, 6, s * 0.53, s * 0.24);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = s * 0.03; ctx.stroke();
+      star(ctx, cx, cy, 6, s * 0.25, s * 0.11);
+      ctx.fillStyle = '#CA8A04'; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.08, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+      // Rays
+      for (let i = 0; i < 12; i++) {
+        const a = (Math.PI / 6) * i;
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = s * 0.02;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * s * 0.56, cy + Math.sin(a) * s * 0.56);
+        ctx.lineTo(cx + Math.cos(a) * s * 0.68, cy + Math.sin(a) * s * 0.68);
+        ctx.stroke();
+      }
+    }
   },
   badge_fire: {
     name: 'Fogo',
-    colors: { primary: '#FF4500', secondary: '#FF8C00', dark: '#8B1A00', glow: 'rgba(255,69,0,0.9)' },
-    draw: drawFire
+    bg: ['#FCA5A5', '#DC2626', '#7F1D1D'],
+    glow: '#EF4444',
+    draw: (ctx, cx, cy, s) => {
+      // Outer flame
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + s * 0.54);
+      ctx.bezierCurveTo(cx - s * 0.44, cy + s * 0.28, cx - s * 0.48, cy - s * 0.1, cx - s * 0.18, cy - s * 0.36);
+      ctx.bezierCurveTo(cx - s * 0.16, cy - s * 0.04, cx - s * 0.04, cy + s * 0.06, cx, cy - s * 0.04);
+      ctx.bezierCurveTo(cx + s * 0.04, cy + s * 0.06, cx + s * 0.16, cy - s * 0.04, cx + s * 0.18, cy - s * 0.36);
+      ctx.bezierCurveTo(cx + s * 0.48, cy - s * 0.1, cx + s * 0.44, cy + s * 0.28, cx, cy + s * 0.54);
+      const fg = ctx.createLinearGradient(cx, cy + s * 0.54, cx, cy - s * 0.54);
+      fg.addColorStop(0, 'rgba(255,255,255,0.7)');
+      fg.addColorStop(0.4, 'rgba(255,220,100,0.9)');
+      fg.addColorStop(0.75, 'rgba(255,140,0,0.8)');
+      fg.addColorStop(1, 'rgba(255,80,0,0.6)');
+      ctx.fillStyle = fg; ctx.fill();
+      // Inner
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + s * 0.46);
+      ctx.bezierCurveTo(cx - s * 0.26, cy + s * 0.22, cx - s * 0.28, cy + s * 0.0, cx - s * 0.06, cy - s * 0.28);
+      ctx.bezierCurveTo(cx - s * 0.04, cy + s * 0.02, cx, cy + s * 0.08, cx, cy + s * 0.0);
+      ctx.bezierCurveTo(cx, cy + s * 0.08, cx + s * 0.04, cy + s * 0.02, cx + s * 0.06, cy - s * 0.28);
+      ctx.bezierCurveTo(cx + s * 0.28, cy + s * 0.0, cx + s * 0.26, cy + s * 0.22, cx, cy + s * 0.46);
+      const ig = ctx.createLinearGradient(cx, cy + s * 0.46, cx, cy - s * 0.3);
+      ig.addColorStop(0, 'rgba(255,255,255,0.95)');
+      ig.addColorStop(0.6, 'rgba(255,230,100,0.9)');
+      ig.addColorStop(1, 'rgba(255,180,0,0.7)');
+      ctx.fillStyle = ig; ctx.fill();
+      // Embers
+      [[cx - s * 0.3, cy - s * 0.28], [cx + s * 0.28, cy - s * 0.2], [cx - s * 0.08, cy - s * 0.5]].forEach(([x,y]) => {
+        ctx.beginPath(); ctx.arc(x, y, s * 0.04, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,240,100,0.9)'; ctx.fill();
+      });
+    }
   },
   badge_heart: {
     name: 'Coração',
-    colors: { primary: '#EF4444', secondary: '#FCA5A5', dark: '#7F1D1D', glow: 'rgba(239,68,68,0.8)' },
-    draw: drawHeart
+    bg: ['#FCA5A5', '#DC2626', '#7F1D1D'],
+    glow: '#EF4444',
+    draw: (ctx, cx, cy, s) => {
+      heart(ctx, cx, cy - s * 0.02, s * 1.08);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.fill();
+      // Shine left
+      ctx.beginPath();
+      ctx.moveTo(cx - s * 0.32, cy - s * 0.3);
+      ctx.bezierCurveTo(cx - s * 0.52, cy - s * 0.06, cx - s * 0.48, cy + s * 0.18, cx - s * 0.08, cy + s * 0.38);
+      ctx.bezierCurveTo(cx - s * 0.14, cy + s * 0.16, ctx - s * 0.18, cy - s * 0.12, cx - s * 0.26, cy - s * 0.34);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fill();
+      // Top-left highlight
+      ctx.beginPath(); ctx.arc(cx - s * 0.2, cy - s * 0.3, s * 0.1, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fill();
+      // Small inner heart
+      heart(ctx, cx + s * 0.15, cy - s * 0.08, s * 0.28);
+      ctx.fillStyle = 'rgba(220,38,38,0.35)'; ctx.fill();
+    }
   },
   badge_diamond: {
     name: 'Diamante',
-    colors: { primary: '#00BFFF', secondary: '#B0E0FF', dark: '#005F8F', glow: 'rgba(0,191,255,0.9)' },
-    draw: drawDiamondBadge
+    bg: ['#BAE6FD', '#0284C7', '#0C4A6E'],
+    glow: '#38BDF8',
+    draw: (ctx, cx, cy, s) => {
+      const facets = [
+        { pts: [[cx, cy-s*0.54], [cx-s*0.18, cy-s*0.13], [cx, cy-s*0.13]], col: 'rgba(255,255,255,0.95)' },
+        { pts: [[cx, cy-s*0.54], [cx, cy-s*0.13], [cx+s*0.18, cy-s*0.13]], col: 'rgba(255,255,255,0.7)' },
+        { pts: [[cx, cy-s*0.54], [cx-s*0.4, cy-s*0.03], [cx-s*0.18, cy-s*0.13]], col: 'rgba(255,255,255,0.8)' },
+        { pts: [[cx, cy-s*0.54], [cx+s*0.18, cy-s*0.13], [cx+s*0.4, cy-s*0.03]], col: 'rgba(255,255,255,0.55)' },
+        { pts: [[cx-s*0.4, cy-s*0.03], [cx-s*0.18, cy-s*0.13], [cx+s*0.18, cy-s*0.13], [cx+s*0.4, cy-s*0.03]], col: 'rgba(255,255,255,0.65)' },
+        { pts: [[cx-s*0.4, cy-s*0.03], [cx, cy+s*0.54], [cx, cy+s*0.12]], col: 'rgba(255,255,255,0.85)' },
+        { pts: [[cx, cy+s*0.12], [cx, cy+s*0.54], [cx+s*0.4, cy-s*0.03]], col: 'rgba(255,255,255,0.5)' },
+        { pts: [[cx-s*0.4, cy-s*0.03], [cx, cy+s*0.12], [cx+s*0.4, cy-s*0.03]], col: 'rgba(255,255,255,0.35)' }
+      ];
+      facets.forEach(f => {
+        ctx.beginPath(); ctx.moveTo(f.pts[0][0], f.pts[0][1]);
+        f.pts.slice(1).forEach(([x,y]) => ctx.lineTo(x,y)); ctx.closePath();
+        ctx.fillStyle = f.col; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)'; ctx.lineWidth = 1; ctx.stroke();
+      });
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath(); ctx.moveTo(cx-s*0.04, cy-s*0.5); ctx.lineTo(cx-s*0.18, cy-s*0.27); ctx.lineTo(cx-s*0.04, cy-s*0.29); ctx.closePath(); ctx.fill();
+    }
   },
   badge_subscriber: {
     name: 'Assinante',
-    colors: { primary: '#F59E0B', secondary: '#FDE68A', dark: '#92400E', glow: 'rgba(245,158,11,0.9)' },
-    draw: drawSubscriber
+    bg: ['#FDE68A', '#D97706', '#78350F'],
+    glow: '#F59E0B',
+    draw: (ctx, cx, cy, s) => {
+      star(ctx, cx, cy - s * 0.07, 5, s * 0.46, s * 0.2);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = s * 0.03; ctx.stroke();
+      star(ctx, cx, cy - s * 0.07, 5, s * 0.24, s * 0.11);
+      ctx.fillStyle = '#D97706'; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy - s * 0.07, s * 0.07, 0, Math.PI * 2);
+      ctx.fillStyle = '#fff'; ctx.fill();
+      roundRect(ctx, cx - s * 0.28, cy + s * 0.3, s * 0.56, s * 0.22, s * 0.05);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = s * 0.04; ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = `900 ${Math.round(s * 0.2)}px Arial`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('SUB', cx, cy + s * 0.41);
+    }
   },
   badge_luck: {
     name: 'Sorte',
-    colors: { primary: '#4ADE80', secondary: '#BBF7D0', dark: '#14532D', glow: 'rgba(74,222,128,0.8)' },
-    draw: drawLuck
+    bg: ['#86EFAC', '#16A34A', '#14532D'],
+    glow: '#22C55E',
+    draw: (ctx, cx, cy, s) => {
+      const leaves = [[cx, cy - s * 0.2], [cx + s * 0.2, cy], [cx, cy + s * 0.2], [cx - s * 0.2, cy]];
+      leaves.forEach(([lx, ly]) => {
+        ctx.beginPath(); ctx.arc(lx, ly, s * 0.27, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = s * 0.05; ctx.stroke();
+      });
+      // Veins
+      ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = s * 0.02;
+      leaves.forEach(([lx, ly]) => {
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(lx, ly); ctx.stroke();
+        const a = Math.atan2(ly - cy, lx - cx) + Math.PI / 2;
+        const mx = (lx + cx) / 2, my = (ly + cy) / 2;
+        ctx.beginPath();
+        ctx.moveTo(mx - Math.cos(a) * s * 0.13, my - Math.sin(a) * s * 0.13);
+        ctx.lineTo(mx + Math.cos(a) * s * 0.13, my + Math.sin(a) * s * 0.13);
+        ctx.stroke();
+      });
+      // Stem
+      ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = s * 0.065; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx, cy + s * 0.04);
+      ctx.bezierCurveTo(cx + s * 0.14, cy + s * 0.24, cx - s * 0.05, cy + s * 0.42, cx, cy + s * 0.54); ctx.stroke();
+      // Center
+      ctx.beginPath(); ctx.arc(cx, cy, s * 0.09, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+      // Sparkles
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      [[cx - s * 0.42, cy - s * 0.4, s * 0.04], [cx + s * 0.42, cy - s * 0.38, s * 0.032]].forEach(([x, y, r]) => {
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+      });
+    }
   }
 };
 
@@ -110,6 +427,16 @@ function heart(ctx, cx, cy, size) {
   ctx.closePath();
 }
 
+function hex(ctx, cx, cy, r) {
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = (Math.PI / 3) * i - Math.PI / 6;
+    i === 0 ? ctx.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a))
+             : ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+  }
+  ctx.closePath();
+}
+
 function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -124,655 +451,6 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// ─── Icon drawers (ctx, cx, cy, s = unit size ~40 at 128px) ──────────────────
-
-function drawVerificado(ctx, cx, cy, s, colors) {
-  // Shield shape
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - s * 0.58);
-  ctx.bezierCurveTo(cx - s * 0.48, cy - s * 0.48, cx - s * 0.48, cy - s * 0.1, cx - s * 0.48, cy + s * 0.05);
-  ctx.bezierCurveTo(cx - s * 0.48, cy + s * 0.38, cx, cy + s * 0.6, cx, cy + s * 0.6);
-  ctx.bezierCurveTo(cx + s * 0.48, cy + s * 0.38, cx + s * 0.48, cy + s * 0.05, cx + s * 0.48, cy + s * 0.05);
-  ctx.bezierCurveTo(cx + s * 0.48, cy - s * 0.1, cx + s * 0.48, cy - s * 0.48, cx, cy - s * 0.58);
-
-  const shieldGrad = ctx.createLinearGradient(cx - s * 0.5, cy - s * 0.6, cx + s * 0.5, cy + s * 0.6);
-  shieldGrad.addColorStop(0, colors.secondary);
-  shieldGrad.addColorStop(0.5, colors.primary);
-  shieldGrad.addColorStop(1, colors.dark);
-  ctx.fillStyle = shieldGrad;
-  ctx.fill();
-
-  // Shield border
-  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-  ctx.lineWidth = s * 0.06;
-  ctx.stroke();
-
-  // Check mark
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = s * 0.13;
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx - s * 0.25, cy + s * 0.06);
-  ctx.lineTo(cx - s * 0.04, cy + s * 0.28);
-  ctx.lineTo(cx + s * 0.3, cy - s * 0.2);
-  ctx.stroke();
-}
-
-function drawVip(ctx, cx, cy, s, colors) {
-  // Crown base with metallic gold gradient
-  const cGrad = ctx.createLinearGradient(cx - s * 0.5, cy - s * 0.4, cx + s * 0.5, cy + s * 0.3);
-  cGrad.addColorStop(0, '#FFF9C4');
-  cGrad.addColorStop(0.3, colors.primary);
-  cGrad.addColorStop(0.7, colors.dark);
-  cGrad.addColorStop(1, '#B8860B');
-
-  // Crown body
-  ctx.beginPath();
-  ctx.moveTo(cx - s * 0.5, cy + s * 0.3);
-  ctx.lineTo(cx - s * 0.5, cy - s * 0.08);
-  ctx.lineTo(cx - s * 0.22, cy - s * 0.45);
-  ctx.lineTo(cx, cy - s * 0.15);
-  ctx.lineTo(cx + s * 0.22, cy - s * 0.45);
-  ctx.lineTo(cx + s * 0.5, cy - s * 0.08);
-  ctx.lineTo(cx + s * 0.5, cy + s * 0.3);
-  ctx.closePath();
-  ctx.fillStyle = cGrad;
-  ctx.fill();
-
-  // Crown base band
-  ctx.fillStyle = colors.dark;
-  ctx.fillRect(cx - s * 0.5, cy + s * 0.18, s, s * 0.18);
-
-  // Gems on crown tips
-  const gemPositions = [
-    [cx - s * 0.22, cy - s * 0.45],
-    [cx, cy - s * 0.15],
-    [cx + s * 0.22, cy - s * 0.45]
-  ];
-  const gemColors = ['#FF6B6B', '#4FC3F7', '#FF6B6B'];
-  gemPositions.forEach(([gx, gy], i) => {
-    ctx.beginPath();
-    ctx.arc(gx, gy, s * 0.09, 0, Math.PI * 2);
-    ctx.fillStyle = gemColors[i];
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)';
-    ctx.lineWidth = s * 0.04;
-    ctx.stroke();
-  });
-
-  // Shine on crown
-  ctx.fillStyle = 'rgba(255,255,255,0.18)';
-  ctx.beginPath();
-  ctx.moveTo(cx - s * 0.45, cy - s * 0.06);
-  ctx.lineTo(cx - s * 0.18, cy - s * 0.43);
-  ctx.lineTo(cx - s * 0.04, cy - s * 0.28);
-  ctx.lineTo(cx - s * 0.4, cy + s * 0.02);
-  ctx.closePath();
-  ctx.fill();
-
-  // VIP text
-  ctx.fillStyle = '#FFF9C4';
-  ctx.font = `bold ${Math.round(s * 0.28)}px Arial`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.shadowColor = colors.dark;
-  ctx.shadowBlur = 4;
-  ctx.fillText('VIP', cx, cy + s * 0.27);
-  ctx.shadowBlur = 0;
-}
-
-function drawPremium(ctx, cx, cy, s, colors) {
-  // Multi-facet diamond
-  const facets = [
-    // Top center triangle
-    { pts: [[cx, cy - s * 0.55], [cx - s * 0.32, cy - s * 0.08], [cx + s * 0.32, cy - s * 0.08]], fill: colors.secondary },
-    // Left upper
-    { pts: [[cx, cy - s * 0.55], [cx - s * 0.55, cy + s * 0.08], [cx - s * 0.32, cy - s * 0.08]], fill: colors.primary },
-    // Right upper
-    { pts: [[cx, cy - s * 0.55], [cx + s * 0.32, cy - s * 0.08], [cx + s * 0.55, cy + s * 0.08]], fill: colors.dark },
-    // Center band
-    { pts: [[cx - s * 0.32, cy - s * 0.08], [cx - s * 0.55, cy + s * 0.08], [cx + s * 0.55, cy + s * 0.08], [cx + s * 0.32, cy - s * 0.08]], fill: colors.primary },
-    // Bottom left
-    { pts: [[cx - s * 0.55, cy + s * 0.08], [cx, cy + s * 0.55], [cx, cy + s * 0.08]], fill: colors.secondary },
-    // Bottom right
-    { pts: [[cx + s * 0.55, cy + s * 0.08], [cx, cy + s * 0.55], [cx, cy + s * 0.08]], fill: colors.dark },
-    // Bottom center
-    { pts: [[cx - s * 0.55, cy + s * 0.08], [cx, cy + s * 0.55], [cx + s * 0.55, cy + s * 0.08]], fill: 'rgba(168,85,247,0.6)' }
-  ];
-
-  facets.forEach(f => {
-    ctx.beginPath();
-    ctx.moveTo(f.pts[0][0], f.pts[0][1]);
-    f.pts.slice(1).forEach(([x, y]) => ctx.lineTo(x, y));
-    ctx.closePath();
-    ctx.fillStyle = f.fill;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.15)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  });
-
-  // Sparkle top
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  ctx.beginPath(); ctx.arc(cx - s * 0.05, cy - s * 0.52, s * 0.06, 0, Math.PI * 2); ctx.fill();
-}
-
-function drawLegend(ctx, cx, cy, s, colors) {
-  // Outer star (8-point)
-  star(ctx, cx, cy, 8, s * 0.55, s * 0.28);
-  const starGrad = ctx.createRadialGradient(cx, cy - s * 0.1, s * 0.05, cx, cy, s * 0.55);
-  starGrad.addColorStop(0, colors.secondary);
-  starGrad.addColorStop(0.5, colors.primary);
-  starGrad.addColorStop(1, colors.dark);
-  ctx.fillStyle = starGrad;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-  ctx.lineWidth = s * 0.04;
-  ctx.stroke();
-
-  // Inner star (5-point)
-  star(ctx, cx, cy, 5, s * 0.3, s * 0.13);
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  ctx.fill();
-
-  // Center dot
-  ctx.beginPath(); ctx.arc(cx, cy, s * 0.08, 0, Math.PI * 2);
-  ctx.fillStyle = colors.primary; ctx.fill();
-}
-
-function drawOG(ctx, cx, cy, s, colors) {
-  // Hexagon badge shape
-  const hex = (r) => {
-    ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 3) * i - Math.PI / 6;
-      i === 0 ? ctx.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a))
-               : ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
-    }
-    ctx.closePath();
-  };
-
-  hex(s * 0.55);
-  const hexGrad = ctx.createLinearGradient(cx - s * 0.5, cy - s * 0.5, cx + s * 0.5, cy + s * 0.5);
-  hexGrad.addColorStop(0, colors.secondary);
-  hexGrad.addColorStop(1, colors.dark);
-  ctx.fillStyle = hexGrad;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-  ctx.lineWidth = s * 0.05;
-  ctx.stroke();
-
-  // Inner hexagon
-  hex(s * 0.38);
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-  ctx.lineWidth = s * 0.03;
-  ctx.stroke();
-
-  // OG text
-  ctx.fillStyle = '#fff';
-  ctx.font = `900 ${Math.round(s * 0.44)}px Arial`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.shadowColor = colors.dark;
-  ctx.shadowBlur = 6;
-  ctx.fillText('OG', cx, cy + s * 0.03);
-  ctx.shadowBlur = 0;
-}
-
-function drawGamer(ctx, cx, cy, s, colors) {
-  // Controller body
-  const bGrad = ctx.createLinearGradient(cx, cy - s * 0.35, cx, cy + s * 0.35);
-  bGrad.addColorStop(0, colors.secondary);
-  bGrad.addColorStop(1, colors.primary);
-
-  roundRect(ctx, cx - s * 0.5, cy - s * 0.28, s, s * 0.56, s * 0.18);
-  ctx.fillStyle = bGrad;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-  ctx.lineWidth = s * 0.05;
-  ctx.stroke();
-
-  // Left grip
-  ctx.beginPath();
-  ctx.moveTo(cx - s * 0.5, cy + s * 0.08);
-  ctx.bezierCurveTo(cx - s * 0.58, cy + s * 0.22, cx - s * 0.54, cy + s * 0.42, cx - s * 0.3, cy + s * 0.42);
-  ctx.lineTo(cx - s * 0.12, cy + s * 0.28);
-  ctx.lineTo(cx - s * 0.5, cy + s * 0.28);
-  ctx.closePath();
-  ctx.fillStyle = bGrad;
-  ctx.fill();
-
-  // Right grip
-  ctx.beginPath();
-  ctx.moveTo(cx + s * 0.5, cy + s * 0.08);
-  ctx.bezierCurveTo(cx + s * 0.58, cy + s * 0.22, cx + s * 0.54, cy + s * 0.42, cx + s * 0.3, cy + s * 0.42);
-  ctx.lineTo(cx + s * 0.12, cy + s * 0.28);
-  ctx.lineTo(cx + s * 0.5, cy + s * 0.28);
-  ctx.closePath();
-  ctx.fillStyle = bGrad;
-  ctx.fill();
-
-  // D-pad
-  ctx.fillStyle = colors.dark;
-  ctx.fillRect(cx - s * 0.37, cy - s * 0.12, s * 0.11, s * 0.29);
-  ctx.fillRect(cx - s * 0.42, cy - s * 0.04, s * 0.21, s * 0.13);
-
-  // Action buttons (ABXY style)
-  const btns = [
-    [cx + s * 0.22, cy - s * 0.1, '#22C55E'],
-    [cx + s * 0.35, cy + s * 0.02, '#3B82F6'],
-    [cx + s * 0.22, cy + s * 0.14, '#EF4444'],
-    [cx + s * 0.09, cy + s * 0.02, '#FBBF24']
-  ];
-  btns.forEach(([bx, by, col]) => {
-    ctx.beginPath(); ctx.arc(bx, by, s * 0.07, 0, Math.PI * 2);
-    ctx.fillStyle = col; ctx.fill();
-    ctx.beginPath(); ctx.arc(bx, by, s * 0.04, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fill();
-  });
-
-  // Center buttons
-  ctx.beginPath(); ctx.arc(cx - s * 0.08, cy - s * 0.06, s * 0.05, 0, Math.PI * 2);
-  ctx.fillStyle = colors.dark; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx + s * 0.08, cy - s * 0.06, s * 0.05, 0, Math.PI * 2);
-  ctx.fillStyle = colors.dark; ctx.fill();
-}
-
-function drawMusic(ctx, cx, cy, s, colors) {
-  const mGrad = ctx.createLinearGradient(cx - s * 0.3, cy - s * 0.5, cx + s * 0.3, cy + s * 0.5);
-  mGrad.addColorStop(0, colors.secondary);
-  mGrad.addColorStop(1, colors.primary);
-
-  // Note stem
-  ctx.strokeStyle = mGrad;
-  ctx.lineWidth = s * 0.1;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx + s * 0.12, cy - s * 0.48);
-  ctx.lineTo(cx + s * 0.12, cy + s * 0.15);
-  ctx.stroke();
-
-  // Second note stem
-  ctx.beginPath();
-  ctx.moveTo(cx + s * 0.38, cy - s * 0.36);
-  ctx.lineTo(cx + s * 0.38, cy + s * 0.27);
-  ctx.stroke();
-
-  // Beam connecting notes
-  ctx.fillStyle = mGrad;
-  ctx.beginPath();
-  ctx.moveTo(cx + s * 0.07, cy - s * 0.48);
-  ctx.lineTo(cx + s * 0.43, cy - s * 0.36);
-  ctx.lineTo(cx + s * 0.43, cy - s * 0.26);
-  ctx.lineTo(cx + s * 0.07, cy - s * 0.38);
-  ctx.closePath();
-  ctx.fill();
-
-  // Note heads
-  ctx.fillStyle = mGrad;
-  ctx.save(); ctx.translate(cx + s * 0.12, cy + s * 0.2); ctx.rotate(-0.3);
-  ctx.beginPath(); ctx.ellipse(0, 0, s * 0.14, s * 0.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-
-  ctx.save(); ctx.translate(cx + s * 0.38, cy + s * 0.32); ctx.rotate(-0.3);
-  ctx.beginPath(); ctx.ellipse(0, 0, s * 0.14, s * 0.1, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-
-  // Left note (single)
-  ctx.strokeStyle = mGrad;
-  ctx.lineWidth = s * 0.1;
-  ctx.beginPath();
-  ctx.moveTo(cx - s * 0.22, cy - s * 0.44);
-  ctx.lineTo(cx - s * 0.22, cy + s * 0.1);
-  ctx.stroke();
-
-  ctx.save(); ctx.translate(cx - s * 0.22, cy + s * 0.15); ctx.rotate(-0.3);
-  ctx.beginPath(); ctx.ellipse(0, 0, s * 0.14, s * 0.1, 0, 0, Math.PI * 2);
-  ctx.fillStyle = mGrad; ctx.fill(); ctx.restore();
-
-  // Sparkles
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  [[cx - s * 0.42, cy - s * 0.32, s * 0.04], [cx - s * 0.08, cy - s * 0.55, s * 0.03]].forEach(([x, y, r]) => {
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  });
-}
-
-function drawArtist(ctx, cx, cy, s, colors) {
-  // Palette body
-  ctx.beginPath();
-  ctx.arc(cx, cy + s * 0.06, s * 0.48, 0, Math.PI * 2);
-  const palGrad = ctx.createRadialGradient(cx - s * 0.1, cy - s * 0.15, s * 0.05, cx, cy + s * 0.06, s * 0.48);
-  palGrad.addColorStop(0, colors.secondary);
-  palGrad.addColorStop(1, colors.primary);
-  ctx.fillStyle = palGrad;
-  ctx.fill();
-
-  // Thumb hole
-  ctx.beginPath();
-  ctx.arc(cx + s * 0.25, cy + s * 0.38, s * 0.14, 0, Math.PI * 2);
-  ctx.fillStyle = '#0a0a1e';
-  ctx.fill();
-
-  // Paint dots
-  const dots = [
-    [cx - s * 0.28, cy - s * 0.15, '#EF4444'],
-    [cx + s * 0.02, cy - s * 0.28, '#3B82F6'],
-    [cx + s * 0.28, cy - s * 0.1, '#FBBF24'],
-    [cx + s * 0.3, cy + s * 0.12, '#22C55E'],
-    [cx - s * 0.15, cy + s * 0.25, '#A855F7']
-  ];
-  dots.forEach(([dx, dy, col]) => {
-    ctx.beginPath();
-    ctx.arc(dx, dy, s * 0.1, 0, Math.PI * 2);
-    ctx.fillStyle = col;
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(dx - s * 0.03, dy - s * 0.03, s * 0.04, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.fill();
-  });
-
-  // Brush stroke
-  ctx.strokeStyle = colors.dark;
-  ctx.lineWidth = s * 0.07;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx - s * 0.38, cy - s * 0.42);
-  ctx.bezierCurveTo(cx - s * 0.1, cy - s * 0.38, cx + s * 0.1, cy - s * 0.3, cx + s * 0.05, cy - s * 0.48);
-  ctx.stroke();
-}
-
-function drawCoder(ctx, cx, cy, s, colors) {
-  // Terminal window
-  roundRect(ctx, cx - s * 0.52, cy - s * 0.44, s * 1.04, s * 0.92, s * 0.08);
-  const winGrad = ctx.createLinearGradient(cx, cy - s * 0.44, cx, cy + s * 0.48);
-  winGrad.addColorStop(0, '#1a1a3e');
-  winGrad.addColorStop(1, '#0a0a20');
-  ctx.fillStyle = winGrad;
-  ctx.fill();
-  ctx.strokeStyle = colors.primary;
-  ctx.lineWidth = s * 0.05;
-  ctx.stroke();
-
-  // Title bar
-  roundRect(ctx, cx - s * 0.52, cy - s * 0.44, s * 1.04, s * 0.2, s * 0.08);
-  ctx.fillStyle = colors.dark;
-  ctx.fill();
-
-  // Title bar dots
-  [[cx - s * 0.36, cy - s * 0.35], [cx - s * 0.24, cy - s * 0.35], [cx - s * 0.12, cy - s * 0.35]].forEach(([dx, dy], i) => {
-    ctx.beginPath(); ctx.arc(dx, dy, s * 0.05, 0, Math.PI * 2);
-    ctx.fillStyle = ['#EF4444', '#FBBF24', '#22C55E'][i];
-    ctx.fill();
-  });
-
-  // Code lines
-  ctx.lineCap = 'round';
-  const codeLines = [
-    { x: cx - s * 0.38, y: cy - s * 0.1, w: s * 0.18, col: colors.primary },
-    { x: cx - s * 0.15, y: cy - s * 0.1, w: s * 0.32, col: colors.secondary },
-    { x: cx - s * 0.38, y: cy + s * 0.07, w: s * 0.12, col: '#F97316' },
-    { x: cx - s * 0.22, y: cy + s * 0.07, w: s * 0.24, col: colors.secondary },
-    { x: cx + s * 0.06, y: cy + s * 0.07, w: s * 0.14, col: '#A855F7' },
-    { x: cx - s * 0.3, y: cy + s * 0.24, w: s * 0.5, col: colors.primary },
-  ];
-  codeLines.forEach(({ x, y, w, col }) => {
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.arc(x, y, s * 0.04, 0, Math.PI * 2); ctx.fill();
-    ctx.fillRect(x + s * 0.06, y - s * 0.035, w, s * 0.07);
-    ctx.beginPath();
-    ctx.arc(x + s * 0.06 + w, y, s * 0.04, 0, Math.PI * 2); ctx.fill();
-  });
-
-  // Cursor blink
-  ctx.fillStyle = colors.primary;
-  ctx.fillRect(cx + s * 0.24, cy + s * 0.22, s * 0.07, s * 0.14);
-}
-
-function drawStar6(ctx, cx, cy, s, colors) {
-  // Outer 6-point star
-  star(ctx, cx, cy, 6, s * 0.55, s * 0.25);
-  const sGrad = ctx.createRadialGradient(cx, cy - s * 0.15, s * 0.05, cx, cy, s * 0.55);
-  sGrad.addColorStop(0, '#FFFDE7');
-  sGrad.addColorStop(0.4, colors.primary);
-  sGrad.addColorStop(1, colors.dark);
-  ctx.fillStyle = sGrad;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.4)';
-  ctx.lineWidth = s * 0.04;
-  ctx.stroke();
-
-  // Inner 6-point star
-  star(ctx, cx, cy, 6, s * 0.26, s * 0.12);
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.fill();
-
-  // Center circle
-  ctx.beginPath(); ctx.arc(cx, cy, s * 0.09, 0, Math.PI * 2);
-  ctx.fillStyle = colors.primary; ctx.fill();
-
-  // Rays of light around star
-  ctx.strokeStyle = 'rgba(255,255,255,0.25)';
-  ctx.lineWidth = s * 0.025;
-  for (let i = 0; i < 12; i++) {
-    const a = (Math.PI / 6) * i;
-    const r1 = s * 0.58, r2 = s * 0.7;
-    ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
-    ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
-    ctx.stroke();
-  }
-}
-
-function drawFire(ctx, cx, cy, s, colors) {
-  // Outer flame
-  ctx.beginPath();
-  ctx.moveTo(cx, cy + s * 0.55);
-  ctx.bezierCurveTo(cx - s * 0.45, cy + s * 0.3, cx - s * 0.5, cy - s * 0.1, cx - s * 0.2, cy - s * 0.35);
-  ctx.bezierCurveTo(cx - s * 0.18, cy - s * 0.05, cx - s * 0.05, cy + s * 0.05, cx, cy - s * 0.05);
-  ctx.bezierCurveTo(cx + s * 0.05, cy + s * 0.05, cx + s * 0.18, cy - s * 0.05, cx + s * 0.2, cy - s * 0.35);
-  ctx.bezierCurveTo(cx + s * 0.5, cy - s * 0.1, cx + s * 0.45, cy + s * 0.3, cx, cy + s * 0.55);
-  const fireGrad = ctx.createLinearGradient(cx, cy + s * 0.55, cx, cy - s * 0.55);
-  fireGrad.addColorStop(0, '#FF4500');
-  fireGrad.addColorStop(0.4, '#FF8C00');
-  fireGrad.addColorStop(0.7, '#FFD700');
-  fireGrad.addColorStop(1, '#FFF9C4');
-  ctx.fillStyle = fireGrad;
-  ctx.fill();
-
-  // Middle flame
-  ctx.beginPath();
-  ctx.moveTo(cx, cy + s * 0.5);
-  ctx.bezierCurveTo(cx - s * 0.28, cy + s * 0.25, cx - s * 0.32, cy - s * 0.05, cx - s * 0.08, cy - s * 0.32);
-  ctx.bezierCurveTo(cx - s * 0.06, cy - s * 0.02, cx, cy + s * 0.08, cx, cy - s * 0.02);
-  ctx.bezierCurveTo(cx, cy + s * 0.08, cx + s * 0.06, cy - s * 0.02, cx + s * 0.08, cy - s * 0.32);
-  ctx.bezierCurveTo(cx + s * 0.32, cy - s * 0.05, cx + s * 0.28, cy + s * 0.25, cx, cy + s * 0.5);
-  const midGrad = ctx.createLinearGradient(cx, cy + s * 0.5, cx, cy - s * 0.35);
-  midGrad.addColorStop(0, '#FF6500');
-  midGrad.addColorStop(0.5, '#FFB300');
-  midGrad.addColorStop(1, '#FFEB3B');
-  ctx.fillStyle = midGrad;
-  ctx.fill();
-
-  // Inner hot core
-  ctx.beginPath();
-  ctx.moveTo(cx, cy + s * 0.42);
-  ctx.bezierCurveTo(cx - s * 0.14, cy + s * 0.2, cx - s * 0.16, cy + s * 0.05, cx, cy - s * 0.05);
-  ctx.bezierCurveTo(cx + s * 0.16, cy + s * 0.05, cx + s * 0.14, cy + s * 0.2, cx, cy + s * 0.42);
-  ctx.fillStyle = '#FFF9C4';
-  ctx.fill();
-
-  // Embers
-  [[cx - s * 0.28, cy - s * 0.28, s * 0.04], [cx + s * 0.3, cy - s * 0.18, s * 0.03], [cx - s * 0.1, cy - s * 0.52, s * 0.03]].forEach(([x, y, r]) => {
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFD700'; ctx.fill();
-  });
-}
-
-function drawHeart(ctx, cx, cy, s, colors) {
-  // Outer heart
-  heart(ctx, cx, cy - s * 0.02, s * 1.1);
-  const hGrad = ctx.createRadialGradient(cx - s * 0.12, cy - s * 0.25, s * 0.05, cx, cy, s * 0.55);
-  hGrad.addColorStop(0, colors.secondary);
-  hGrad.addColorStop(0.5, colors.primary);
-  hGrad.addColorStop(1, colors.dark);
-  ctx.fillStyle = hGrad;
-  ctx.fill();
-
-  // Inner shine
-  ctx.beginPath();
-  ctx.moveTo(cx - s * 0.35, cy - s * 0.3);
-  ctx.bezierCurveTo(cx - s * 0.55, cy - s * 0.08, cx - s * 0.5, cy + s * 0.15, cx - s * 0.1, cy + s * 0.35);
-  ctx.bezierCurveTo(cx - s * 0.15, cy + s * 0.15, cx - s * 0.2, cy - s * 0.15, cx - s * 0.28, cy - s * 0.35);
-  ctx.closePath();
-  ctx.fillStyle = 'rgba(255,255,255,0.2)';
-  ctx.fill();
-
-  // Highlight top-left
-  ctx.beginPath();
-  ctx.arc(cx - s * 0.22, cy - s * 0.3, s * 0.1, 0, Math.PI * 2);
-  ctx.fillStyle = 'rgba(255,255,255,0.35)';
-  ctx.fill();
-
-  // Small hearts
-  ctx.fillStyle = 'rgba(255,255,255,0.25)';
-  heart(ctx, cx + s * 0.18, cy - s * 0.12, s * 0.3);
-  ctx.fill();
-}
-
-function drawDiamondBadge(ctx, cx, cy, s, colors) {
-  // 3D diamond with many facets
-  const facets = [
-    // Top crown
-    { pts: [[cx, cy - s * 0.55], [cx - s * 0.2, cy - s * 0.15], [cx, cy - s * 0.15]], col: '#E0F7FF' },
-    { pts: [[cx, cy - s * 0.55], [cx, cy - s * 0.15], [cx + s * 0.2, cy - s * 0.15]], col: '#B0E0FF' },
-    { pts: [[cx, cy - s * 0.55], [cx - s * 0.42, cy - s * 0.05], [cx - s * 0.2, cy - s * 0.15]], col: '#90CFFF' },
-    { pts: [[cx, cy - s * 0.55], [cx + s * 0.2, cy - s * 0.15], [cx + s * 0.42, cy - s * 0.05]], col: '#70BFFF' },
-    // Girdle
-    { pts: [[cx - s * 0.42, cy - s * 0.05], [cx - s * 0.2, cy - s * 0.15], [cx, cy - s * 0.15], [cx + s * 0.2, cy - s * 0.15], [cx + s * 0.42, cy - s * 0.05]], col: colors.secondary },
-    // Pavilion
-    { pts: [[cx - s * 0.42, cy - s * 0.05], [cx, cy + s * 0.55], [cx - s * 0.2, cy + s * 0.15]], col: '#4DAADD' },
-    { pts: [[cx - s * 0.2, cy + s * 0.15], [cx, cy + s * 0.55], [cx + s * 0.2, cy + s * 0.15]], col: colors.primary },
-    { pts: [[cx + s * 0.42, cy - s * 0.05], [cx + s * 0.2, cy + s * 0.15], [cx, cy + s * 0.55]], col: '#2090CC' },
-    { pts: [[cx - s * 0.42, cy - s * 0.05], [cx - s * 0.2, cy + s * 0.15], [cx + s * 0.2, cy + s * 0.15], [cx + s * 0.42, cy - s * 0.05]], col: colors.dark }
-  ];
-
-  facets.forEach(f => {
-    ctx.beginPath();
-    ctx.moveTo(f.pts[0][0], f.pts[0][1]);
-    f.pts.slice(1).forEach(([x, y]) => ctx.lineTo(x, y));
-    ctx.closePath();
-    ctx.fillStyle = f.col;
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  });
-
-  // Flash reflection
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.beginPath();
-  ctx.moveTo(cx - s * 0.05, cy - s * 0.52);
-  ctx.lineTo(cx - s * 0.2, cy - s * 0.28);
-  ctx.lineTo(cx - s * 0.05, cy - s * 0.3);
-  ctx.closePath();
-  ctx.fill();
-}
-
-function drawSubscriber(ctx, cx, cy, s, colors) {
-  // Crown star hybrid
-  star(ctx, cx, cy - s * 0.07, 5, s * 0.48, s * 0.22);
-  const subGrad = ctx.createRadialGradient(cx, cy - s * 0.2, s * 0.05, cx, cy - s * 0.07, s * 0.5);
-  subGrad.addColorStop(0, '#FFF9C4');
-  subGrad.addColorStop(0.4, colors.primary);
-  subGrad.addColorStop(1, colors.dark);
-  ctx.fillStyle = subGrad;
-  ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.35)';
-  ctx.lineWidth = s * 0.04;
-  ctx.stroke();
-
-  // Inner star
-  star(ctx, cx, cy - s * 0.07, 5, s * 0.26, s * 0.12);
-  ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  ctx.fill();
-
-  // SUB badge
-  roundRect(ctx, cx - s * 0.3, cy + s * 0.3, s * 0.6, s * 0.22, s * 0.05);
-  ctx.fillStyle = colors.dark;
-  ctx.fill();
-  ctx.strokeStyle = colors.primary;
-  ctx.lineWidth = s * 0.04;
-  ctx.stroke();
-
-  ctx.fillStyle = '#FFF9C4';
-  ctx.font = `900 ${Math.round(s * 0.2)}px Arial`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('SUB', cx, cy + s * 0.41);
-}
-
-function drawLuck(ctx, cx, cy, s, colors) {
-  // Four-leaf clover
-  const leafGrad = (dx, dy) => {
-    const g = ctx.createRadialGradient(dx, dy, s * 0.02, dx, dy, s * 0.28);
-    g.addColorStop(0, colors.secondary);
-    g.addColorStop(1, colors.dark);
-    return g;
-  };
-
-  // 4 leaves
-  const leaves = [
-    [cx, cy - s * 0.2],
-    [cx + s * 0.2, cy],
-    [cx, cy + s * 0.2],
-    [cx - s * 0.2, cy]
-  ];
-  leaves.forEach(([lx, ly]) => {
-    ctx.beginPath();
-    ctx.arc(lx, ly, s * 0.28, 0, Math.PI * 2);
-    ctx.fillStyle = leafGrad(lx, ly);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-    ctx.lineWidth = s * 0.03;
-    ctx.stroke();
-  });
-
-  // Stem
-  ctx.strokeStyle = colors.dark;
-  ctx.lineWidth = s * 0.07;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(cx, cy + s * 0.04);
-  ctx.bezierCurveTo(cx + s * 0.15, cy + s * 0.25, cx - s * 0.05, cy + s * 0.42, cx, cy + s * 0.55);
-  ctx.stroke();
-
-  // Leaf veins
-  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
-  ctx.lineWidth = s * 0.025;
-  leaves.forEach(([lx, ly]) => {
-    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(lx, ly); ctx.stroke();
-    const perpAngle = Math.atan2(ly - cy, lx - cx) + Math.PI / 2;
-    const mid = [(lx + cx) / 2, (ly + cy) / 2];
-    ctx.beginPath();
-    ctx.moveTo(mid[0] - Math.cos(perpAngle) * s * 0.14, mid[1] - Math.sin(perpAngle) * s * 0.14);
-    ctx.lineTo(mid[0] + Math.cos(perpAngle) * s * 0.14, mid[1] + Math.sin(perpAngle) * s * 0.14);
-    ctx.stroke();
-  });
-
-  // Center circle
-  ctx.beginPath(); ctx.arc(cx, cy, s * 0.1, 0, Math.PI * 2);
-  ctx.fillStyle = colors.primary; ctx.fill();
-  ctx.beginPath(); ctx.arc(cx, cy, s * 0.05, 0, Math.PI * 2);
-  ctx.fillStyle = colors.secondary; ctx.fill();
-
-  // Lucky sparkles
-  ctx.fillStyle = 'rgba(255,255,255,0.8)';
-  [[cx - s * 0.42, cy - s * 0.4, s * 0.04], [cx + s * 0.42, cy - s * 0.38, s * 0.03], [cx + s * 0.15, cy - s * 0.52, s * 0.03]].forEach(([x, y, r]) => {
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-  });
-}
-
 // ─── Badge rendering ──────────────────────────────────────────────────────────
 
 async function generateBadge(id, config) {
@@ -782,61 +460,59 @@ async function generateBadge(id, config) {
   const cx = S / 2, cy = S / 2;
   const r = S / 2 - 3;
 
-  // Outer ambient glow ring
-  const outerGlow = ctx.createRadialGradient(cx, cy, r * 0.55, cx, cy, r);
-  outerGlow.addColorStop(0, 'rgba(0,0,0,0)');
-  outerGlow.addColorStop(1, config.colors.glow.replace('0.8', '0.5').replace('0.9', '0.5'));
+  // Colorful gradient background (the key fix — not dark)
+  const bgGrad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.35, r * 0.06, cx, cy, r * 0.95);
+  bgGrad.addColorStop(0, config.bg[0]);   // light shade top-left
+  bgGrad.addColorStop(0.55, config.bg[1]); // main saturated color
+  bgGrad.addColorStop(1, config.bg[2]);    // dark shade at edges
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fillStyle = outerGlow; ctx.fill();
-
-  // Main dark background
-  const bgGrad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.25, r * 0.08, cx, cy, r * 0.92);
-  bgGrad.addColorStop(0, '#1e1e4e');
-  bgGrad.addColorStop(0.6, '#0d0d2b');
-  bgGrad.addColorStop(1, '#060614');
-  ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
   ctx.fillStyle = bgGrad; ctx.fill();
 
-  // Subtle color wash from badge color
-  const colorWash = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 0.9);
-  colorWash.addColorStop(0, config.colors.primary + '18');
-  colorWash.addColorStop(1, 'rgba(0,0,0,0)');
-  ctx.beginPath(); ctx.arc(cx, cy, r - 1, 0, Math.PI * 2);
-  ctx.fillStyle = colorWash; ctx.fill();
+  // Subtle noise texture overlay for depth
+  ctx.fillStyle = 'rgba(0,0,0,0.08)';
+  for (let i = 0; i < 60; i++) {
+    const px = Math.random() * S, py = Math.random() * S;
+    ctx.beginPath(); ctx.arc(px, py, 0.8, 0, Math.PI * 2); ctx.fill();
+  }
 
-  // Metallic border ring (double)
-  // Outer ring shadow
+  // Inner vignette (edges slightly darker)
+  const vignette = ctx.createRadialGradient(cx, cy, r * 0.45, cx, cy, r);
+  vignette.addColorStop(0, 'rgba(0,0,0,0)');
+  vignette.addColorStop(1, 'rgba(0,0,0,0.3)');
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  ctx.fillStyle = vignette; ctx.fill();
+
+  // Outer dark shadow ring
   ctx.strokeStyle = 'rgba(0,0,0,0.5)';
   ctx.lineWidth = 5;
   ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, Math.PI * 2); ctx.stroke();
 
-  // Main border gradient
+  // White metallic border ring
   const ringGrad = ctx.createLinearGradient(0, 0, S, S);
-  ringGrad.addColorStop(0, config.colors.secondary);
-  ringGrad.addColorStop(0.35, config.colors.primary);
-  ringGrad.addColorStop(0.65, config.colors.dark);
-  ringGrad.addColorStop(1, config.colors.secondary);
+  ringGrad.addColorStop(0, 'rgba(255,255,255,0.9)');
+  ringGrad.addColorStop(0.4, 'rgba(255,255,255,0.5)');
+  ringGrad.addColorStop(0.7, 'rgba(255,255,255,0.7)');
+  ringGrad.addColorStop(1, 'rgba(255,255,255,0.85)');
   ctx.strokeStyle = ringGrad;
   ctx.lineWidth = 4;
   ctx.beginPath(); ctx.arc(cx, cy, r - 2, 0, Math.PI * 2); ctx.stroke();
 
   // Inner thin bright ring
-  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.strokeStyle = 'rgba(255,255,255,0.2)';
   ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(cx, cy, r - 6, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, r - 7, 0, Math.PI * 2); ctx.stroke();
 
-  // Draw icon (with glow)
+  // Draw icon with white glow
   ctx.save();
-  ctx.shadowColor = config.colors.primary;
-  ctx.shadowBlur = 16;
-  const unit = S * 0.38; // icon unit size
-  config.draw(ctx, cx, cy, unit, config.colors);
+  ctx.shadowColor = 'rgba(255,255,255,0.6)';
+  ctx.shadowBlur = 10;
+  config.draw(ctx, cx, cy, S * 0.38);
   ctx.restore();
 
-  // Glass shine / gloss top
-  const gloss = ctx.createRadialGradient(cx, cy - r * 0.4, r * 0.05, cx, cy - r * 0.2, r * 0.75);
-  gloss.addColorStop(0, 'rgba(255,255,255,0.18)');
-  gloss.addColorStop(0.5, 'rgba(255,255,255,0.06)');
+  // Glass gloss — top half bright sheen
+  const gloss = ctx.createRadialGradient(cx, cy - r * 0.45, r * 0.05, cx, cy - r * 0.15, r * 0.7);
+  gloss.addColorStop(0, 'rgba(255,255,255,0.25)');
+  gloss.addColorStop(0.5, 'rgba(255,255,255,0.08)');
   gloss.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.beginPath(); ctx.arc(cx, cy, r - 6, 0, Math.PI * 2);
   ctx.fillStyle = gloss; ctx.fill();
@@ -846,18 +522,16 @@ async function generateBadge(id, config) {
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
   ctx.globalCompositeOperation = 'source-over';
 
-  // Downscale to OUTPUT_SIZE
+  // Downscale
   const outCanvas = createCanvas(OUTPUT_SIZE, OUTPUT_SIZE);
   const outCtx = outCanvas.getContext('2d');
   outCtx.drawImage(canvas, 0, 0, S, S, 0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
-
   return outCanvas.toBuffer('image/png');
 }
 
 async function main() {
   if (!fs.existsSync(BADGES_DIR)) fs.mkdirSync(BADGES_DIR, { recursive: true });
-
-  console.log('🎨 Gerando badges Denoxis (qualidade HD)...\n');
+  console.log('🎨 Gerando badges Denoxis (fundos coloridos vibrantes)...\n');
   const generated = [];
 
   for (const [id, config] of Object.entries(BADGES)) {
@@ -872,12 +546,12 @@ async function main() {
     }
   }
 
-  console.log(`\n✨ ${generated.length}/${Object.keys(BADGES).length} badges geradas em ./assets/badges/`);
+  console.log(`\n✨ ${generated.length}/${Object.keys(BADGES).length} badges geradas`);
 
   if (process.env.TOKEN) {
     await uploadToDiscord(generated);
   } else {
-    console.log('\n⚠️  TOKEN não encontrado, pulando upload para Discord.');
+    console.log('\n⚠️  TOKEN não encontrado, pulando upload.');
   }
 }
 
@@ -887,62 +561,49 @@ async function uploadToDiscord(badges) {
   const EMOJI_LIMIT = 50;
   const rest = new REST().setToken(process.env.TOKEN);
 
-  console.log('\n📤 Fazendo upload dos emojis para o Discord...\n');
+  console.log('\n📤 Fazendo upload para o Discord...\n');
 
   const guildData = {};
   for (const guildId of EMOJI_GUILDS) {
     try {
       const existing = await rest.get(Routes.guildEmojis(guildId));
       guildData[guildId] = { existing, slots: EMOJI_LIMIT - existing.length };
-      console.log(`  📋 Servidor ${guildId}: ${existing.length}/${EMOJI_LIMIT} emojis (${EMOJI_LIMIT - existing.length} livres)`);
+      console.log(`  📋 Servidor ${guildId}: ${existing.length}/${EMOJI_LIMIT} (${EMOJI_LIMIT - existing.length} livres)`);
     } catch (e) {
-      console.error(`  ❌ Erro ao buscar emojis do servidor ${guildId}:`, e.message);
       guildData[guildId] = { existing: [], slots: 0 };
     }
   }
 
   const uploaded = {};
-
   for (const badge of badges) {
     const emojiName = badge.id.replace(/-/g, '_');
-
-    let targetGuild = null;
-    let existingEmoji = null;
+    let targetGuild = null, existingEmoji = null;
     for (const guildId of EMOJI_GUILDS) {
       const found = guildData[guildId].existing.find(e => e.name === emojiName);
       if (found) { targetGuild = guildId; existingEmoji = found; break; }
     }
     if (!targetGuild) targetGuild = EMOJI_GUILDS.find(g => guildData[g].slots > 0);
-    if (!targetGuild) { console.error(`  ❌ ${emojiName}: todos os servidores estão cheios!`); continue; }
+    if (!targetGuild) { console.error(`  ❌ ${emojiName}: servidores cheios!`); continue; }
 
     if (existingEmoji) {
-      try {
-        await rest.delete(Routes.guildEmoji(targetGuild, existingEmoji.id));
-        guildData[targetGuild].slots++;
-        console.log(`  🗑️  Removido emoji antigo: ${emojiName}`);
-      } catch (e) { console.log(`  ⚠️  Não removeu ${emojiName}: ${e.message}`); }
+      try { await rest.delete(Routes.guildEmoji(targetGuild, existingEmoji.id)); guildData[targetGuild].slots++; } catch {}
       await new Promise(r => setTimeout(r, 500));
     }
 
     try {
       const b64 = `data:image/png;base64,${badge.buffer.toString('base64')}`;
-      const result = await rest.post(Routes.guildEmojis(targetGuild), {
-        body: { name: emojiName, image: b64 }
-      });
+      const result = await rest.post(Routes.guildEmojis(targetGuild), { body: { name: emojiName, image: b64 } });
       uploaded[badge.id] = { id: result.id, name: result.name, guildId: targetGuild };
       guildData[targetGuild].slots--;
-      const serverLabel = targetGuild === EMOJI_GUILDS[0] ? 'servidor 1' : 'servidor 2';
-      console.log(`  ✅ <:${result.name}:${result.id}> — ${badge.name} [${serverLabel}]`);
+      console.log(`  ✅ <:${result.name}:${result.id}> — ${badge.name}`);
       await new Promise(r => setTimeout(r, 600));
     } catch (e) {
-      console.error(`  ❌ Erro ao fazer upload de ${emojiName}:`, e.message);
+      console.error(`  ❌ ${emojiName}:`, e.message);
     }
   }
 
-  const mapPath = path.join(__dirname, '../assets/badge_emoji_ids.json');
-  fs.writeFileSync(mapPath, JSON.stringify(uploaded, null, 2));
-  console.log(`\n💾 IDs salvos em assets/badge_emoji_ids.json`);
-  console.log(`✅ Upload concluído! ${Object.keys(uploaded).length}/${badges.length} emojis enviados.`);
+  fs.writeFileSync(path.join(__dirname, '../assets/badge_emoji_ids.json'), JSON.stringify(uploaded, null, 2));
+  console.log(`\n✅ Upload concluído! ${Object.keys(uploaded).length}/${badges.length} emojis enviados.`);
 }
 
 main().catch(console.error);
