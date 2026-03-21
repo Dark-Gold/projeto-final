@@ -6,7 +6,8 @@ const {
   PermissionFlagsBits,
   ActionRowBuilder,
   ButtonBuilder,
-  ButtonStyle
+  ButtonStyle,
+  EmbedBuilder
 } = require("discord.js");
 
 const fs = require("fs");
@@ -16,6 +17,7 @@ const { getActiveSubscription } = require("./subscriptionUtils");
 const subCache = new Map();
 const { isBlacklisted, addToBlacklist, scanGuild, formatViolations } = require("./utils/blacklist");
 const { checkAndRecord, isBannedFromBot, checkHarassment, flagUser, FLAG_TYPES } = require("./utils/userWatch");
+const { getUser } = require("./economy");
 const OWNER_ID = "722828613530943569";
 
 // ===============================
@@ -549,12 +551,88 @@ function createFakeInteraction(message, args, command) {
   };
 }
 
+// ===== URL do Dashboard =====
+function getDashboardURL() {
+  const domain = process.env.REPLIT_DOMAINS?.split(',')[0];
+  return domain ? `https://${domain}` : null;
+}
+
 // Comandos especiais só para prefixo
 const prefixOnlyCommands = {
   ping: {
     execute: async (message) => {
       const latency = Date.now() - message.createdTimestamp;
       await message.reply(`🏓 Pong! Latência: **${latency}ms**`);
+    }
+  },
+  daily: {
+    execute: async (message) => {
+      const userId = message.author.id;
+      const dashURL = getDashboardURL();
+
+      // Verifica cooldown
+      let lastDaily = 0;
+      try {
+        const userData = getUser(userId);
+        lastDaily = userData.lastDaily || 0;
+      } catch (e) {}
+
+      const now = Date.now();
+      const cooldown = 24 * 60 * 60 * 1000;
+      const diff = now - lastDaily;
+      const onCooldown = diff < cooldown;
+
+      // Monta embed
+      const embed = new EmbedBuilder()
+        .setColor(onCooldown ? 0x5865F2 : 0x57F287)
+        .setAuthor({
+          name: `Daily de ${message.author.username}`,
+          iconURL: message.author.displayAvatarURL({ dynamic: true })
+        })
+        .setThumbnail(message.client.user.displayAvatarURL());
+
+      if (onCooldown) {
+        const remaining = cooldown - diff;
+        const hours = Math.floor(remaining / 3600000);
+        const mins = Math.floor((remaining % 3600000) / 60000);
+        const timeStr = hours > 0 ? `${hours}h ${mins}m` : `${mins}m`;
+
+        embed
+          .setTitle("⏳ Daily já coletado!")
+          .setDescription(
+            `Você já coletou seu daily hoje, **${message.author.username}**!\n\n` +
+            `> ⏰ Disponível novamente em **${timeStr}**`
+          );
+      } else {
+        embed
+          .setTitle("🎁 Daily disponível!")
+          .setDescription(
+            `Seu daily está disponível, **${message.author.username}**!\n\n` +
+            `> 💰 Ganhe entre **500 e 1000 Noxis** ao coletar\n` +
+            `> ⭐ Assinantes Premium recebem **3x mais!**\n\n` +
+            `Clique no botão abaixo para acessar o dashboard e resgatar sua recompensa:`
+          );
+      }
+
+      embed
+        .setFooter({ text: "Denoxis Bot • Reset diário às 24h do horário da coleta" })
+        .setTimestamp();
+
+      const row = new ActionRowBuilder();
+
+      if (dashURL) {
+        row.addComponents(
+          new ButtonBuilder()
+            .setLabel(onCooldown ? "Ver Dashboard" : "🎁 Coletar Daily")
+            .setStyle(ButtonStyle.Link)
+            .setURL(dashURL)
+        );
+      }
+
+      await message.reply({
+        embeds: [embed],
+        ...(dashURL ? { components: [row] } : {})
+      });
     }
   },
   ajuda: {
@@ -642,6 +720,51 @@ client.on("messageCreate", async (message) => {
     }
   }
   
+  // ===== RESPOSTA À MENÇÃO DO BOT =====
+  const botMentionRegex = new RegExp(`^<@!?${message.client.user.id}>\\s*$`);
+  if (botMentionRegex.test(message.content.trim())) {
+    const guildConfig = getGuildConfig(message.guild.id);
+    const prefix = guildConfig.prefix || 'd.';
+    const dashURL = getDashboardURL();
+
+    const mentionEmbed = new EmbedBuilder()
+      .setColor(0x5865F2)
+      .setAuthor({
+        name: message.client.user.username,
+        iconURL: message.client.user.displayAvatarURL()
+      })
+      .setDescription(
+        `Olá, **${message.author.username}**! 👋\n\n` +
+        `Sou o **Denoxis**, bot de suporte emocional, economia e diversão!\n\n` +
+        `> 📌 Meu prefixo aqui é \`${prefix}\`\n` +
+        `> 📖 Use \`${prefix}ajuda\` para ver os comandos\n` +
+        `> 🎁 Use \`${prefix}daily\` para coletar sua recompensa diária\n` +
+        `> 💬 Use \`/\` para ver todos os comandos de barra`
+      )
+      .setFooter({ text: "Denoxis Bot", iconURL: message.client.user.displayAvatarURL() })
+      .setTimestamp();
+
+    const row = new ActionRowBuilder();
+    if (dashURL) {
+      row.addComponents(
+        new ButtonBuilder()
+          .setLabel("🌐 Acessar Dashboard")
+          .setStyle(ButtonStyle.Link)
+          .setURL(dashURL),
+        new ButtonBuilder()
+          .setLabel("🎁 Coletar Daily")
+          .setStyle(ButtonStyle.Link)
+          .setURL(dashURL)
+      );
+    }
+
+    await message.reply({
+      embeds: [mentionEmbed],
+      ...(dashURL ? { components: [row] } : {})
+    }).catch(() => {});
+    return;
+  }
+
   const afkData = loadAFKData();
   
   if (afkData[message.author.id]) {
