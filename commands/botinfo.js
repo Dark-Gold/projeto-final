@@ -74,7 +74,8 @@ module.exports = {
       `Warns, bans, kicks, anti-spam, anti-link, logs detalhados e moderação assistida por IA.\n\n` +
 
       `${socialE} **Social & Diversão**\n` +
-      `Abraços, tapas, histórias geradas por IA, perfis personalizados, avatar ampliado, ship de casais e muito mais.\n\n` +
+      `Ship de casais, perfis personalizados, avatares e banners ampliados, bola mágica, ` +
+      `sorteios, enquetes, moeda, dado, clima e lembretes — diversão que nunca acaba.\n\n` +
 
       `${funE} **Atualmente estou em ${formatNum(totalServers)} servidores**, ao lado de **${formatNum(totalUsers)} usuários** ` +
       `que podem contar comigo. São **${totalCommands} comandos** disponíveis para deixar seu servidor único.\n` +
@@ -106,7 +107,12 @@ module.exports = {
         .setLabel("Dashboard")
         .setStyle(ButtonStyle.Link)
         .setEmoji("🌐")
-        .setURL(DASHBOARD_URL)
+        .setURL(DASHBOARD_URL),
+      new ButtonBuilder()
+        .setLabel("Seja Premium")
+        .setStyle(ButtonStyle.Link)
+        .setEmoji(getEmoji("vip") || "⭐")
+        .setURL(`${DASHBOARD_URL}/premium`)
     );
 
     await interaction.reply({ embeds: [embed], components: [row] });
