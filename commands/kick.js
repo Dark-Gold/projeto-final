@@ -70,7 +70,9 @@ module.exports = {
     if (target.id === interaction.user.id) return interaction.reply({ content: `${getEmoji("error")} | Você não pode se expulsar.`, ephemeral: true });
     if (target.id === interaction.client.user.id) return interaction.reply({ content: `${getEmoji("error")} | Eu não posso me expulsar.`, ephemeral: true });
     if (!member.kickable) return interaction.reply({ content: `${getEmoji("error")} | Não tenho permissão para expulsar este usuário.`, ephemeral: true });
-    if (member.roles.highest.position >= interaction.member.roles.highest.position) {
+    const isOwner = interaction.guild.ownerId === interaction.user.id;
+    const isAdmin = interaction.member.permissions.has(8n);
+    if (!isOwner && !isAdmin && member.roles.highest.position >= interaction.member.roles.highest.position) {
       return interaction.reply({ content: `${getEmoji("error")} | Você não pode expulsar alguém com cargo igual ou superior ao seu.`, ephemeral: true });
     }
 

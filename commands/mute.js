@@ -93,7 +93,9 @@ module.exports = {
 
     if (!member) return interaction.reply({ content: `${getEmoji("error")} | Usuário não encontrado no servidor.`, ephemeral: true });
     if (!member.moderatable) return interaction.reply({ content: `${getEmoji("error")} | Não tenho permissão para silenciar este usuário.`, ephemeral: true });
-    if (member.roles.highest.position >= interaction.member.roles.highest.position) {
+    const isOwner = interaction.guild.ownerId === interaction.user.id;
+    const isAdmin = interaction.member.permissions.has(8n);
+    if (!isOwner && !isAdmin && member.roles.highest.position >= interaction.member.roles.highest.position) {
       return interaction.reply({ content: `${getEmoji("error")} | Você não pode silenciar alguém com cargo igual ou superior ao seu.`, ephemeral: true });
     }
 

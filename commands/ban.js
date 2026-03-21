@@ -93,7 +93,9 @@ module.exports = {
       if (!memberInGuild.bannable) {
         return interaction.reply({ content: `${getEmoji("error")} | Não tenho permissão para banir este usuário.`, ephemeral: true });
       }
-      if (memberInGuild.roles.highest.position >= interaction.member.roles.highest.position) {
+      const isOwner = interaction.guild.ownerId === interaction.user.id;
+      const isAdmin = interaction.member.permissions.has(8n);
+      if (!isOwner && !isAdmin && memberInGuild.roles.highest.position >= interaction.member.roles.highest.position) {
         return interaction.reply({ content: `${getEmoji("error")} | Você não pode banir alguém com cargo igual ou superior ao seu.`, ephemeral: true });
       }
     }
