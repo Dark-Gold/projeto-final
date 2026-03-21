@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("clear")
-    .setDescription("Limpar mensagens do canal")
+    .setDescription("🧹 Limpar mensagens do canal")
     .addIntegerOption(opt =>
       opt.setName("quantidade")
         .setDescription("Quantidade de mensagens a apagar (1-100)")

@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("emoji")
-    .setDescription("Mostrar emoji em tamanho grande")
+    .setDescription("😄 Mostrar emoji em tamanho grande")
     .addStringOption(opt =>
       opt.setName("emoji")
         .setDescription("O emoji para ampliar (emoji customizado do servidor)")

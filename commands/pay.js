@@ -22,7 +22,7 @@ function getGuildConfig(guildId) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("pay")
-    .setDescription("Envie dinheiro para outro usuário.")
+    .setDescription("💸 Envie Noxis para outro usuário")
     .addUserOption(option =>
       option
         .setName("user")

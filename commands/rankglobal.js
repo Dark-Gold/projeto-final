@@ -218,7 +218,7 @@ async function createRankingCanvas(users, type, client) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("rankglobal")
-    .setDescription("Veja o ranking global de Noxis e XP"),
+    .setDescription("🌍 Veja o ranking global de Noxis e XP"),
 
   async execute(interaction) {
     await interaction.deferReply();

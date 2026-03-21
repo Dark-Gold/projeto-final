@@ -49,7 +49,7 @@ function formatPermissions(perms) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("userinfo")
-    .setDescription("Ver informações detalhadas de um usuário")
+    .setDescription("👤 Ver informações detalhadas de um usuário")
     .addStringOption(opt =>
       opt
         .setName("usuario")

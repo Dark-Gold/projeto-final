@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("slowmode")
-    .setDescription("Definir modo lento no canal")
+    .setDescription("⏱️ Definir modo lento no canal")
     .addIntegerOption(opt =>
       opt.setName("segundos")
         .setDescription("Intervalo entre mensagens (0 = desativar)")

@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("hackban")
-    .setDescription("Banir um usuário pelo ID ou menção (mesmo fora do servidor)")
+    .setDescription("🔨 Banir um usuário mesmo fora do servidor (por ID)")
     .addStringOption(opt =>
       opt
         .setName("usuario")

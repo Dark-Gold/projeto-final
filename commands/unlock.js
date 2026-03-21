@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("unlock")
-    .setDescription("Destrancar o canal (permitir mensagens)")
+    .setDescription("🔓 Destrancar o canal (permitir mensagens)")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),
 
   async execute(interaction) {

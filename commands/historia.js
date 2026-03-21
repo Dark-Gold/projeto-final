@@ -5,7 +5,7 @@ const { generateStory, getGenres, GENRES } = require("../utils/storyGenerator");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("historia")
-    .setDescription("Gera uma história original com IA!")
+    .setDescription("📖 Gera uma história original com IA!")
     .addStringOption(opt =>
       opt.setName("tema")
         .setDescription("Sobre o que será a história? (ex: dragão perdido, astronauta solitário)")

@@ -22,7 +22,7 @@ function getUser(id) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("loteria")
-    .setDescription("Tentar a sorte na loteria")
+    .setDescription("🎰 Tentar a sorte na loteria")
     .addIntegerOption(opt =>
       opt.setName("aposta")
         .setDescription("Quanto você quer apostar (mín: 100)")

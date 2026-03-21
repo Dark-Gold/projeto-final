@@ -17,7 +17,7 @@ function parseTime(timeStr) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("lembrete")
-    .setDescription("Definir um lembrete")
+    .setDescription("⏰ Definir um lembrete")
     .addStringOption(opt =>
       opt.setName("tempo")
         .setDescription("Tempo (ex: 10m, 1h, 2d)")

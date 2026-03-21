@@ -22,7 +22,7 @@ function saveWarns(data) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("warns")
-    .setDescription("Ver ou limpar avisos de um membro")
+    .setDescription("📋 Ver ou limpar avisos de um membro")
     .addUserOption(opt =>
       opt.setName("usuario")
         .setDescription("Selecione um usuário do servidor")

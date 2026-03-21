@@ -28,7 +28,7 @@ function formatUptime(ms) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("botinfo")
-    .setDescription("Conheça o Denoxis"),
+    .setDescription("🤖 Conheça o Denoxis"),
 
   async execute(interaction) {
     const { client } = interaction;

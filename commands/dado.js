@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("dado")
-    .setDescription("Rolar um dado")
+    .setDescription("🎲 Rolar um dado")
     .addIntegerOption(opt =>
       opt.setName("lados")
         .setDescription("Número de lados do dado (padrão: 6)")

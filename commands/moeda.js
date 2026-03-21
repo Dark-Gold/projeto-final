@@ -3,7 +3,7 @@ const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("moeda")
-    .setDescription("Jogar cara ou coroa"),
+    .setDescription("🪙 Jogar cara ou coroa"),
 
   async execute(interaction) {
     const result = Math.random() < 0.5 ? "cara" : "coroa";

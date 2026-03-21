@@ -1,11 +1,11 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { getEmoji } = require("../utils/emojis");
-const { addConfirmation, getConfirmation, removeConfirmation } = require("../utils/confirmations");
+const { addConfirmation, getConfirmation, removeConfirmation, sendConfirmation } = require("../utils/confirmations");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("ban")
-    .setDescription("Banir um usuário do servidor ou pelo ID")
+    .setDescription("🔨 Banir um usuário do servidor ou pelo ID")
     .addStringOption(opt =>
       opt.setName("usuario").setDescription("ID ou menção do usuário").setRequired(false)
     )
@@ -91,17 +91,17 @@ module.exports = {
       new ButtonBuilder().setCustomId(`${confirmId}_cancel`).setLabel("❌ Cancelar").setStyle(ButtonStyle.Secondary),
     );
 
-    await interaction.reply({ embeds: [confirmEmbed], components: [row], ephemeral: true });
+    await sendConfirmation(interaction, confirmEmbed, row);
 
-    // Auto-expirar botões após 30s
-    setTimeout(async () => {
-      if (getConfirmation(confirmId)) {
-        removeConfirmation(confirmId);
-        const expired = new EmbedBuilder()
-          .setColor(0x6b6b80).setDescription("⏰ Confirmação expirada. Nenhuma ação foi tomada.");
-        interaction.editReply({ embeds: [expired], components: [] }).catch(() => {});
-      }
-    }, 30000);
+    // Auto-expirar após 30s (só via slash command, DMs expiram silenciosamente)
+    if (!interaction._isPrefix) {
+      setTimeout(async () => {
+        if (getConfirmation(confirmId)) {
+          removeConfirmation(confirmId);
+          interaction.editReply({ embeds: [new EmbedBuilder().setColor(0x6b6b80).setDescription("⏰ Confirmação expirada. Nenhuma ação foi tomada.")], components: [] }).catch(() => {});
+        }
+      }, 30000);
+    }
   },
 
   async handleButton(interaction, confirmId, action) {
@@ -120,7 +120,7 @@ module.exports = {
     }
 
     try {
-      const guild = interaction.guild;
+      const guild = interaction.guild || interaction.client.guilds.cache.get(data.guildId);
       await guild.members.ban(data.userId, { reason: `${data.motivo} | Por: ${data.moderatorTag}` });
 
       const embed = new EmbedBuilder()

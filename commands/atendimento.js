@@ -5,6 +5,7 @@ const {
   ButtonStyle,
   PermissionFlagsBits
 } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -22,7 +23,7 @@ module.exports = {
 
     await interaction.reply({
       content:
-        "<:emoji_36:1455384544072040488> **Atendimento emocional**\n\n" +
+        `${getEmoji("acolhimento")} | **Atendimento emocional**\n\n` +
         "Clique no botão abaixo para iniciar um atendimento privado com o assistente emocional.",
       components: [row]
     });

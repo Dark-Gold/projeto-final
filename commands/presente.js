@@ -26,7 +26,7 @@ const gifts = [
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("presente")
-    .setDescription("Dar um presente para alguém")
+    .setDescription("🎁 Dar um presente para alguém")
     .addUserOption(opt =>
       opt.setName("usuario")
         .setDescription("Quem vai receber o presente")

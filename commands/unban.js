@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("unban")
-    .setDescription("Desbanir um usuário")
+    .setDescription("✅ Desbanir um usuário")
     .addStringOption(opt =>
       opt.setName("id")
         .setDescription("ID do usuário a ser desbanido")

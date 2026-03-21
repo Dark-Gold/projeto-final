@@ -1,11 +1,11 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { getEmoji } = require("../utils/emojis");
-const { addConfirmation, getConfirmation, removeConfirmation } = require("../utils/confirmations");
+const { addConfirmation, getConfirmation, removeConfirmation, sendConfirmation } = require("../utils/confirmations");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("mute")
-    .setDescription("Silenciar um membro do servidor")
+    .setDescription("🔇 Silenciar um membro do servidor")
     .addStringOption(opt =>
       opt.setName("usuario").setDescription("@menção ou ID do usuário a ser silenciado").setRequired(false)
     )
@@ -106,14 +106,16 @@ module.exports = {
       new ButtonBuilder().setCustomId(`${confirmId}_cancel`).setLabel("❌ Cancelar").setStyle(ButtonStyle.Secondary),
     );
 
-    await interaction.reply({ embeds: [confirmEmbed], components: [row], ephemeral: true });
+    await sendConfirmation(interaction, confirmEmbed, row);
 
-    setTimeout(async () => {
-      if (getConfirmation(confirmId)) {
-        removeConfirmation(confirmId);
-        interaction.editReply({ embeds: [new EmbedBuilder().setColor(0x6b6b80).setDescription("⏰ Confirmação expirada.")], components: [] }).catch(() => {});
-      }
-    }, 30000);
+    if (!interaction._isPrefix) {
+      setTimeout(async () => {
+        if (getConfirmation(confirmId)) {
+          removeConfirmation(confirmId);
+          interaction.editReply({ embeds: [new EmbedBuilder().setColor(0x6b6b80).setDescription("⏰ Confirmação expirada.")], components: [] }).catch(() => {});
+        }
+      }, 30000);
+    }
   },
 
   async handleButton(interaction, confirmId, action) {
@@ -132,7 +134,7 @@ module.exports = {
     }
 
     try {
-      const guild = interaction.guild;
+      const guild = interaction.guild || interaction.client.guilds.cache.get(data.guildId);
       const member = guild.members.cache.get(data.targetId) || await guild.members.fetch(data.targetId).catch(() => null);
       if (!member) {
         return interaction.update({ embeds: [new EmbedBuilder().setColor(0xED4245).setDescription(`${getEmoji("error")} | Usuário não encontrado.`)], components: [] });

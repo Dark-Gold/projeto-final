@@ -64,7 +64,7 @@ async function buildReply(interaction, page, sorted, isUpdate = false) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("rank")
-    .setDescription("Veja o ranking de XP dos membros do servidor")
+    .setDescription("📊 Veja o ranking de XP do servidor")
     .addIntegerOption(opt =>
       opt.setName("pagina").setDescription("Número da página").setRequired(false).setMinValue(1)
     ),

@@ -593,7 +593,7 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("profile")
-    .setDescription("Veja seu perfil ou de outro membro")
+    .setDescription("👤 Veja seu perfil ou de outro membro")
     .addUserOption(option =>
       option
         .setName("usuario")

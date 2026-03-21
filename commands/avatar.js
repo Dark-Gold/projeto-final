@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("avatar")
-    .setDescription("Ver o avatar de um usuário em tamanho grande")
+    .setDescription("🖼️ Ver o avatar de um usuário em tamanho grande")
     .addUserOption(opt =>
       opt.setName("usuario")
         .setDescription("Usuário para ver o avatar")

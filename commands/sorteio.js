@@ -17,7 +17,7 @@ const giveawayDrafts = new Map();
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("sorteio")
-    .setDescription("Criar um sorteio personalizado")
+    .setDescription("🎉 Criar um sorteio personalizado")
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
 
   async execute(interaction) {

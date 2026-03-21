@@ -36,7 +36,7 @@ async function getPixKey(guildId) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("vip")
-    .setDescription("Ver e comprar VIP do servidor")
+    .setDescription("⭐ Ver e comprar VIP do servidor")
     .addSubcommand(sub =>
       sub.setName("loja")
         .setDescription("Ver planos VIP disponíveis"))

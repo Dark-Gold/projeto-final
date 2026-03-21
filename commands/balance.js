@@ -22,7 +22,7 @@ function getGuildConfig(guildId) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("balance")
-    .setDescription("Veja seu saldo"),
+    .setDescription("💰 Veja seu saldo"),
 
   async execute(interaction) {
     const guildConfig = getGuildConfig(interaction.guild.id);

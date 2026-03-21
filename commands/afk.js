@@ -16,7 +16,7 @@ function saveAFK(data) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("afk")
-    .setDescription("Marcar como ausente")
+    .setDescription("💤 Marcar como ausente")
     .addStringOption(opt =>
       opt.setName("motivo")
         .setDescription("Motivo da ausência")

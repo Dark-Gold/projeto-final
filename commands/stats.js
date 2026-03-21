@@ -319,7 +319,7 @@ async function generateStatsCard(user, member, stats, guildName, messageRank, vo
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("stats")
-    .setDescription("Ver estatísticas de atividade no servidor")
+    .setDescription("📊 Ver estatísticas de atividade no servidor")
     .addUserOption(opt =>
       opt.setName("usuario")
         .setDescription("Usuário para ver estatísticas")

@@ -4,7 +4,7 @@ const { getAllEmojis, getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("emojis")
-    .setDescription("Lista todos os emojis do servidor de emojis do bot")
+    .setDescription("😄 Lista os emojis customizados do bot")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   async execute(interaction) {

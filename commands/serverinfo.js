@@ -3,7 +3,7 @@ const { SlashCommandBuilder, EmbedBuilder, ChannelType } = require("discord.js")
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("serverinfo")
-    .setDescription("Ver informações do servidor"),
+    .setDescription("🖥️ Ver informações do servidor"),
 
   async execute(interaction) {
     const guild = interaction.guild;

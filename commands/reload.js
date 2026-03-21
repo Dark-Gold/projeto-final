@@ -1,11 +1,12 @@
 const { SlashCommandBuilder, PermissionFlagsBits } = require("discord.js");
 const fs = require("fs");
 const path = require("path");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("reload")
-    .setDescription("Recarrega os slash commands")
+    .setDescription("🔄 Recarrega os slash commands")
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
   async execute(interaction) {
@@ -28,7 +29,7 @@ module.exports = {
     load(path.join(__dirname, ".."));
 
     await interaction.reply({
-      content: "🔄 Slash commands recarregados em memória.",
+      content: `${getEmoji("success")} | Slash commands recarregados em memória.`,
       ephemeral: true
     });
   }

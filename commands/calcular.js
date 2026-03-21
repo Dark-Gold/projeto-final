@@ -25,7 +25,7 @@ function safeEval(expression) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("calcular")
-    .setDescription("Calculadora matemática")
+    .setDescription("🧮 Calculadora matemática")
     .addStringOption(opt =>
       opt.setName("expressao")
         .setDescription("Expressão matemática (ex: 2+2, 10*5, 100/4)")

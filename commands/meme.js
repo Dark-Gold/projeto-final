@@ -5,7 +5,7 @@ const fetch = require("node-fetch");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("meme")
-    .setDescription("Ver um meme aleatório"),
+    .setDescription("😂 Ver um meme aleatório"),
 
   async execute(interaction) {
     await interaction.deferReply();

@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("ship")
-    .setDescription("Calcular compatibilidade entre duas pessoas")
+    .setDescription("❤️ Calcular compatibilidade entre dois usuários")
     .addUserOption(opt =>
       opt.setName("pessoa1")
         .setDescription("Primeira pessoa")

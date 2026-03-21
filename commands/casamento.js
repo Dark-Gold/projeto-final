@@ -20,7 +20,7 @@ function isMarried(userId) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("casamento")
-    .setDescription("Sistema de casamento")
+    .setDescription("💍 Sistema de casamento")
     .addSubcommand(sub =>
       sub.setName("pedir")
         .setDescription("Pedir alguém em casamento")

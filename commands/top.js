@@ -4,7 +4,7 @@ const rankCommand = require("./rank");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("top")
-    .setDescription("Veja o ranking de XP dos membros do servidor")
+    .setDescription("🏆 Veja o ranking de XP do servidor")
     .addIntegerOption(opt =>
       opt.setName("pagina").setDescription("Número da página").setRequired(false).setMinValue(1)
     ),

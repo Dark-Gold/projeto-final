@@ -12,7 +12,7 @@ const gifs = [
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("tapa")
-    .setDescription("Dar um tapa em alguém")
+    .setDescription("👋 Dar um tapa em alguém")
     .addUserOption(opt =>
       opt.setName("usuario")
         .setDescription("Quem você quer dar um tapa")

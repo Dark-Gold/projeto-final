@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { getEmoji } = require("../utils/emojis");
-const { addConfirmation, getConfirmation, removeConfirmation } = require("../utils/confirmations");
+const { addConfirmation, getConfirmation, removeConfirmation, sendConfirmation } = require("../utils/confirmations");
 const fs = require("fs");
 
 const WARNS_FILE = "./warns.json";
@@ -19,7 +19,7 @@ function saveWarns(data) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("warn")
-    .setDescription("Avisar um usuário do servidor")
+    .setDescription("⚠️ Avisar um usuário do servidor")
     .addStringOption(opt =>
       opt.setName("usuario").setDescription("Menção ou ID do usuário").setRequired(false)
     )
@@ -83,6 +83,7 @@ module.exports = {
       avatarURL: target.displayAvatarURL({ size: 256 }),
       motivo,
       guildId,
+      guildName: interaction.guild.name,
       moderatorTag: interaction.user.tag,
       moderatorAvatar: interaction.user.displayAvatarURL(),
     });
@@ -108,14 +109,16 @@ module.exports = {
     // Ajustando estilo do botão confirmar para amarelo (não existe, usa Primary)
     row.components[0].setStyle(ButtonStyle.Primary);
 
-    await interaction.reply({ embeds: [confirmEmbed], components: [row], ephemeral: true });
+    await sendConfirmation(interaction, confirmEmbed, row);
 
-    setTimeout(async () => {
-      if (getConfirmation(confirmId)) {
-        removeConfirmation(confirmId);
-        interaction.editReply({ embeds: [new EmbedBuilder().setColor(0x6b6b80).setDescription("⏰ Confirmação expirada.")], components: [] }).catch(() => {});
-      }
-    }, 30000);
+    if (!interaction._isPrefix) {
+      setTimeout(async () => {
+        if (getConfirmation(confirmId)) {
+          removeConfirmation(confirmId);
+          interaction.editReply({ embeds: [new EmbedBuilder().setColor(0x6b6b80).setDescription("⏰ Confirmação expirada.")], components: [] }).catch(() => {});
+        }
+      }, 30000);
+    }
   },
 
   async handleButton(interaction, confirmId, action) {
@@ -161,7 +164,7 @@ module.exports = {
         embeds: [new EmbedBuilder()
           .setColor(0xFEE75C)
           .setTitle(`${getEmoji("warn")} | Você recebeu um aviso`)
-          .setDescription(`Servidor: **${interaction.guild.name}**`)
+          .setDescription(`Servidor: **${data.guildName}**`)
           .addFields(
             { name: "Moderador", value: `\`${data.moderatorTag}\`` },
             { name: "Motivo", value: `\`${data.motivo}\`` },

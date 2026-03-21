@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("lock")
-    .setDescription("Trancar o canal (impedir mensagens)")
+    .setDescription("🔒 Trancar o canal (impedir mensagens)")
     .addStringOption(opt =>
       opt.setName("motivo")
         .setDescription("Motivo do trancamento")

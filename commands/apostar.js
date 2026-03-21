@@ -16,7 +16,7 @@ function saveEconomy(data) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("apostar")
-    .setDescription("Apostar Noxis em um jogo")
+    .setDescription("🎲 Apostar Noxis em um jogo")
     .addStringOption(opt =>
       opt.setName("jogo")
         .setDescription("Escolha o tipo de jogo (Maior/Menor, Par/Ímpar ou Carta Alta)")

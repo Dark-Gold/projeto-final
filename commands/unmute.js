@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("unmute")
-    .setDescription("Remover silenciamento de um membro")
+    .setDescription("🔊 Remover silenciamento de um membro")
     .addUserOption(opt =>
       opt.setName("usuario")
         .setDescription("Usuário a ser desmutado")

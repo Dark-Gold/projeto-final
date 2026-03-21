@@ -4,7 +4,7 @@ const { getEmoji } = require("../utils/emojis");
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("enquete")
-    .setDescription("Criar uma enquete/votação")
+    .setDescription("📊 Criar uma enquete/votação")
     .addStringOption(opt =>
       opt.setName("pergunta")
         .setDescription("A pergunta da enquete")

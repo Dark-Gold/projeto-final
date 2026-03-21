@@ -62,7 +62,7 @@ async function getWeather(lat, lon) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("clima")
-    .setDescription("Ver a previsão do tempo de uma cidade")
+    .setDescription("🌤️ Ver a previsão do tempo de uma cidade")
     .addStringOption(opt =>
       opt.setName("cidade")
         .setDescription("Nome da cidade")

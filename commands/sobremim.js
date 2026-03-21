@@ -18,7 +18,7 @@ function saveProfiles(data) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("sobremim")
-    .setDescription("Edite a seção 'Sobre Mim' do seu perfil")
+    .setDescription("📝 Edite a seção 'Sobre Mim' do seu perfil")
     .addStringOption(option =>
       option
         .setName("texto")

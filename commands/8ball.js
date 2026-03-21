@@ -27,7 +27,7 @@ const responses = [
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("8ball")
-    .setDescription("Pergunte algo à bola mágica")
+    .setDescription("🎱 Pergunte algo à bola mágica")
     .addStringOption(opt =>
       opt.setName("pergunta")
         .setDescription("Sua pergunta")
