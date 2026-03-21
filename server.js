@@ -609,8 +609,10 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     if (typeof contentFilter === 'boolean') config[guildId].contentFilter = contentFilter;
     
     // Logs da Moderação com IA
-    const { aiLogChannel } = req.body;
+    const { aiLogChannel, modIgnoredRole, aiIgnoredRole } = req.body;
     if (typeof aiLogChannel === 'string') config[guildId].aiLogChannel = aiLogChannel;
+    if (typeof modIgnoredRole === 'string') config[guildId].modIgnoredRole = modIgnoredRole;
+    if (typeof aiIgnoredRole === 'string') config[guildId].aiIgnoredRole = aiIgnoredRole;
     
     // Punições automáticas
     if (typeof modAction === 'string') config[guildId].modAction = modAction;
@@ -3388,13 +3390,18 @@ function getDashboardHTML(user, token) {
                     : server.name.charAt(0).toUpperCase();
                 
                 let channels = [];
+                let roles = [];
                 try {
-                    const res = await fetch('/api/guilds/' + server.id + '/channels?token=' + getToken());
-                    if (res.ok) channels = await res.json();
-                } catch (e) { console.error('Erro ao buscar canais:', e); }
+                    const [chRes, rolesRes] = await Promise.all([
+                        fetch('/api/guilds/' + server.id + '/channels?token=' + getToken()),
+                        fetch('/api/guilds/' + server.id + '/roles?token=' + getToken())
+                    ]);
+                    if (chRes.ok) channels = await chRes.json();
+                    if (rolesRes.ok) roles = await rolesRes.json();
+                } catch (e) { console.error('Erro ao buscar canais/cargos:', e); }
                 
                 const panel = document.getElementById('server-config-panel');
-                panel.innerHTML = createConfigPanelContent(server, cfg, iconHtml, channels);
+                panel.innerHTML = createConfigPanelContent(server, cfg, iconHtml, channels, roles);
                 panel.classList.add('active');
                 
                 panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -3423,8 +3430,18 @@ function getDashboardHTML(user, token) {
                 return '<select class="input-field wide channel-select" id="' + id + '">' + options + '</select>';
             }
             
-            function createConfigPanelContent(server, cfg, iconHtml, channels) {
+            function createRoleSelect(id, selectedId, roles) {
+                let options = '<option value="">Nenhum cargo</option>';
+                roles.forEach(role => {
+                    const selected = role.id === selectedId ? 'selected' : '';
+                    options += '<option value="' + role.id + '" ' + selected + '>@' + role.name + '</option>';
+                });
+                return '<select class="input-field wide channel-select" id="' + id + '">' + options + '</select>';
+            }
+            
+            function createConfigPanelContent(server, cfg, iconHtml, channels, roles) {
                 channels = channels || [];
+                roles = roles || [];
                 
                 return \`
                     <div class="config-panel-header">
@@ -3595,6 +3612,13 @@ function getDashboardHTML(user, token) {
                                         </div>
                                         \${createChannelSelect('modlog-' + server.id, cfg.modLogChannel, channels)}
                                     </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Cargo Ignorado</div>
+                                            <div class="config-hint">Cargo que ignora a moderação automática</div>
+                                        </div>
+                                        \${createRoleSelect('modignoredrole-' + server.id, cfg.modIgnoredRole, roles)}
+                                    </div>
                                 </div>
                                 
                                 <div class="config-card">
@@ -3628,6 +3652,13 @@ function getDashboardHTML(user, token) {
                                             <div class="config-hint">Canal para logs de moderação IA</div>
                                         </div>
                                         \${createChannelSelect('ailogchannel-' + server.id, cfg.aiLogChannel, channels)}
+                                    </div>
+                                    <div class="config-row">
+                                        <div>
+                                            <div class="config-label">Cargo Ignorado</div>
+                                            <div class="config-hint">Cargo que ignora a moderação por IA</div>
+                                        </div>
+                                        \${createRoleSelect('aiignoredrole-' + server.id, cfg.aiIgnoredRole, roles)}
                                     </div>
                                 </div>
                                 
@@ -4109,6 +4140,8 @@ function getDashboardHTML(user, token) {
                     toxicityDetector: document.getElementById('toxicity-' + guildId).checked,
                     contentFilter: document.getElementById('contentfilter-' + guildId).checked,
                     aiLogChannel: document.getElementById('ailogchannel-' + guildId).value || '',
+                    modIgnoredRole: document.getElementById('modignoredrole-' + guildId).value || '',
+                    aiIgnoredRole: document.getElementById('aiignoredrole-' + guildId).value || '',
                     modAction: document.getElementById('modaction-' + guildId).value || 'warn',
                     warnLimit: parseInt(document.getElementById('warnlimit-' + guildId).value) || 3,
                     muteTime: parseInt(document.getElementById('mutetime-' + guildId).value) || 10,

@@ -126,8 +126,13 @@ client.on("messageCreate", async (message) => {
   
   const guildConfig = getGuildConfig(message.guild.id);
   
+  // Verifica se membro tem cargo ignorado de moderação ou IA
+  const _modMember = message.member;
+  const modIgnored = _modMember && guildConfig.modIgnoredRole && _modMember.roles.cache.has(guildConfig.modIgnoredRole);
+  const aiIgnored = _modMember && guildConfig.aiIgnoredRole && _modMember.roles.cache.has(guildConfig.aiIgnoredRole);
+  
   // Anti-Link
-  if (guildConfig.antiLink) {
+  if (guildConfig.antiLink && !modIgnored) {
     const linkRegex = /(https?:\/\/[^\s]+)|(discord\.gg\/[^\s]+)|(www\.[^\s]+)/gi;
     if (linkRegex.test(message.content)) {
       const member = message.member;
@@ -147,7 +152,7 @@ client.on("messageCreate", async (message) => {
   }
   
   // Anti-Palavrões
-  if (guildConfig.antiBadWords) {
+  if (guildConfig.antiBadWords && !modIgnored) {
     const badWords = ["porra", "caralho", "merda", "foda", "pqp", "vsf", "fdp", "puta", "viado", "arrombado", "cuzão", "buceta", "piroca"];
     const lowerContent = message.content.toLowerCase();
     const hasBadWord = badWords.some(word => lowerContent.includes(word));
@@ -170,7 +175,7 @@ client.on("messageCreate", async (message) => {
   }
   
   // Anti-Spam
-  if (guildConfig.antiSpam) {
+  if (guildConfig.antiSpam && !modIgnored) {
     const member = message.member;
     if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
       const key = `${message.guild.id}:${message.author.id}`;
@@ -219,7 +224,7 @@ client.on("messageCreate", async (message) => {
   }
   
   // IA: Detector de Toxicidade
-  if (guildConfig.toxicityDetector) {
+  if (guildConfig.toxicityDetector && !aiIgnored) {
     const member = message.member;
     if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
       try {
@@ -260,7 +265,7 @@ client.on("messageCreate", async (message) => {
   }
   
   // IA: Filtro de Conteúdo
-  if (guildConfig.contentFilter) {
+  if (guildConfig.contentFilter && !aiIgnored) {
     const member = message.member;
     if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
       try {
