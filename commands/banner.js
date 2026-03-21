@@ -7,7 +7,7 @@ module.exports = {
     .setDescription("🖼️ Ver o banner de um usuário")
     .addUserOption(opt =>
       opt.setName("usuario")
-        .setDescription("Usuário para ver o banner")
+        .setDescription("🎯 Usuário para ver o banner (padrão: você mesmo)")
         .setRequired(false)
     ),
 

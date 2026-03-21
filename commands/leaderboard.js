@@ -12,14 +12,14 @@ module.exports = {
 
     try {
       if (!fs.existsSync("./xp.json")) {
-        return interaction.editReply(`${getEmoji("error")} Nenhum dado de XP encontrado.`);
+        return interaction.editReply(`${getEmoji("error")} | Nenhum dado de XP encontrado.`);
       }
 
       const db = JSON.parse(fs.readFileSync("./xp.json", "utf8"));
       const guildId = interaction.guild.id;
 
       if (!db[guildId]) {
-        return interaction.editReply(`${getEmoji("error")} Ninguém tem XP neste servidor ainda.`);
+        return interaction.editReply(`${getEmoji("error")} | Ninguém tem XP neste servidor ainda.`);
       }
 
       // usuários SOMENTE deste servidor
@@ -35,7 +35,7 @@ module.exports = {
       const top = users.slice(0, 5);
 
       if (top.length === 0) {
-        return interaction.editReply(`${getEmoji("error")} Ninguém tem XP ainda.`);
+        return interaction.editReply(`${getEmoji("error")} | Ninguém tem XP ainda.`);
       }
 
       let description = "";
@@ -66,7 +66,7 @@ module.exports = {
 
     } catch (err) {
       console.error("Erro no leaderboard:", err);
-      return interaction.editReply(`${getEmoji("error")} Ocorreu um erro ao gerar o leaderboard.`);
+      return interaction.editReply(`${getEmoji("error")} | Ocorreu um erro ao gerar o leaderboard.`);
     }
   }
 };
