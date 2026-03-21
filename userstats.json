@@ -546,6 +546,25 @@
         "📫・chat-liders": 4
       },
       "voiceChannels": {}
+    },
+    "1048650079214501928": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1774060611419,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "📸・memorias": 1
+      },
+      "voiceChannels": {}
     }
   },
   "1085393516693299270": {

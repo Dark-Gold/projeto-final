@@ -4,6 +4,7 @@ const fetch = require("node-fetch");
 const fs = require("fs");
 const crypto = require("crypto");
 require("dotenv").config();
+const { getRealIP, createRateLimit, checkDailyIP, isVPNOrProxy, securityHeaders, blockSuspiciousUA } = require("./utils/security");
 
 const { PREMIUM_PRODUCTS, getAllProducts, getProductById } = require('./premiumProducts');
 const { getUserPremiumItems, addPremiumItem, hasPremiumItem, getBoostExpiration, getPurchaseHistory, checkPurchaseByPaymentId } = require('./premiumInventory');
@@ -17,6 +18,15 @@ const { getTodayRotation, getActiveSubscription } = require('./subscriptionUtils
 
 const app = express();
 const PORT = 5000;
+
+// ===== MIDDLEWARES DE SEGURANÇA =====
+app.set("trust proxy", 1);
+app.use(securityHeaders);
+app.use(blockSuspiciousUA);
+// Rate limit global: 150 req/min por IP
+app.use(createRateLimit(150, 60 * 1000, "Muitas requisições. Aguarde um momento."));
+// Rate limit restrito na API: 60 req/min por IP
+app.use("/api", createRateLimit(60, 60 * 1000, "Limite de API atingido. Aguarde um momento."));
 
 app.use('/public', express.static(path.join(__dirname, 'public')));
 
@@ -1061,28 +1071,47 @@ function saveEconomy(data) {
   fs.writeFileSync(ECONOMY_FILE, JSON.stringify(data, null, 2));
 }
 
-app.post("/api/daily", authMiddleware, async (req, res) => {
+// Rate limit específico para o daily: máx 5 tentativas por minuto por IP
+app.post("/api/daily", authMiddleware, createRateLimit(5, 60 * 1000, "Muitas tentativas de daily. Aguarde."), async (req, res) => {
   try {
     const userId = req.userSession.user.id;
+    const ip = getRealIP(req);
+
+    // 1. Verificar cooldown por userId (24h)
     const economy = loadEconomy();
-    
-    if (!economy[userId]) {
-      economy[userId] = { money: 0, lastDaily: 0 };
-    }
-    
+    if (!economy[userId]) economy[userId] = { money: 0, lastDaily: 0 };
     const user = economy[userId];
     const now = Date.now();
     const cooldown = 24 * 60 * 60 * 1000;
-    
+
     if (now - user.lastDaily < cooldown) {
       const remaining = Math.ceil((cooldown - (now - user.lastDaily)) / 3600000);
-      return res.json({ 
-        success: false, 
-        error: "cooldown", 
-        hoursRemaining: remaining 
+      return res.json({ success: false, error: "cooldown", hoursRemaining: remaining });
+    }
+
+    // 2. Verificar limite de contas por IP (máx 2 contas por IP por dia)
+    const ipCheck = checkDailyIP(ip, userId, 2);
+    if (!ipCheck.allowed) {
+      console.warn(`[DAILY BLOCKED] IP ${ip} tentou claim em mais de 2 contas hoje.`);
+      return res.status(403).json({
+        success: false,
+        error: "ip_limit",
+        message: "Limite diário de resgates por conexão atingido."
       });
     }
-    
+
+    // 3. Verificar VPN/proxy (assíncrono, não bloqueia se API falhar)
+    const vpn = await isVPNOrProxy(ip);
+    if (vpn) {
+      console.warn(`[DAILY VPN] IP ${ip} detectado como VPN/proxy — bloqueado para userId ${userId}`);
+      return res.status(403).json({
+        success: false,
+        error: "vpn_detected",
+        message: "VPN e proxies não são permitidos para resgatar o daily. Desative e tente novamente."
+      });
+    }
+
+    // 4. Processar o daily
     const activeSub = await getActiveSubscription(userId);
     const baseAmount = Math.floor(Math.random() * 501) + 500;
     const amount = activeSub ? baseAmount * 3 : baseAmount;
@@ -1091,15 +1120,9 @@ app.post("/api/daily", authMiddleware, async (req, res) => {
     user.money = (user.money || 0) + amount;
     user.lastDaily = now;
     user.dailyCount = (user.dailyCount || 0) + 1;
-    
     saveEconomy(economy);
-    
-    res.json({ 
-      success: true, 
-      amount: amount,
-      isPremium,
-      newBalance: user.money 
-    });
+
+    res.json({ success: true, amount, isPremium, newBalance: user.money });
   } catch (err) {
     console.error("Erro no daily:", err);
     res.status(500).json({ error: "Erro interno" });
@@ -4147,17 +4170,27 @@ function getDashboardHTML(user, token) {
                             status.className = 'daily-status cooldown';
                             status.textContent = 'Disponível em 24 horas';
                         }, 3000);
+                    } else if (data.error === 'vpn_detected') {
+                        btn.disabled = true;
+                        document.getElementById('daily-btn-text').textContent = 'Bloqueado';
+                        status.className = 'daily-status error';
+                        status.textContent = '🚫 VPN/proxy detectado. Desative e tente novamente.';
+                    } else if (data.error === 'ip_limit') {
+                        btn.disabled = true;
+                        document.getElementById('daily-btn-text').textContent = 'Bloqueado';
+                        status.className = 'daily-status error';
+                        status.textContent = '🚫 Limite de resgates por conexão atingido hoje.';
                     } else {
                         btn.disabled = true;
                         document.getElementById('daily-btn-text').textContent = 'Aguarde...';
                         status.className = 'daily-status cooldown';
-                        status.textContent = 'Disponível em ' + data.hoursRemaining + ' horas';
+                        status.textContent = 'Disponível em ' + (data.hoursRemaining || 24) + ' horas';
                     }
                 } catch (err) {
                     btn.disabled = false;
                     document.getElementById('daily-btn-text').textContent = 'Coletar Recompensa';
                     status.className = 'daily-status error';
-                    status.textContent = 'Erro ao coletar';
+                    status.textContent = 'Erro ao coletar. Tente novamente.';
                 }
             }
             
