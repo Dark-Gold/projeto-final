@@ -61,8 +61,11 @@ module.exports = {
       `Tenho IA integrada para oferecer suporte emocional, um sistema de tickets privados para conversas confidenciais ` +
       `e respostas pensadas para quem precisa de alguém para ouvir.\n\n` +
 
-      `${coinsE} **Economia**\n` +
-      `Crie riqueza com **Noxis** — a moeda do servidor. Trabalhe, transfira, roube (com cuidado!) e gaste na loja.\n\n` +
+      `${coinsE} **Economia & Jogos**\n` +
+      `Accumule **Noxis** — a moeda virtual do Denoxis. Receba recompensas diárias, transfira para outros usuários ` +
+      `e gaste na loja em itens, badges e frames exclusivos. ` +
+      `Quer arriscar? Tente a sorte nos **jogos de azar**: Blackjack, Caça-níqueis, Apostas, Roleta, Loteria, Dado e muito mais — ` +
+      `tudo com Noxis em jogo.\n\n` +
 
       `${xpE} **Progressão & Perfis**\n` +
       `Suba de nível, conquiste badges, personalize seu perfil e apareça no ranking. Cada servidor tem seu próprio progresso.\n\n` +
