@@ -22,6 +22,7 @@ module.exports = {
     const userInput = interaction.options.getString("usuario");
     const minutes = interaction.options.getInteger("tempo");
     const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
+    const effectiveMinutes = minutes || 5;
 
     // ================= HELP =================
     if (!userInput) {
@@ -34,21 +35,21 @@ module.exports = {
           `> ⚠️ **Importante:** Você só pode silenciar membros com cargo inferior ao seu.`
         )
         .addFields(
-          { name: "📌 Sintaxe", value: "```\nd.mute <@usuário ou ID> <minutos> [motivo]\n```" },
+          { name: "📌 Sintaxe", value: "```\nd.mute <@usuário ou ID> [minutos] [motivo]\n```" },
           {
             name: "📋 Parâmetros",
             value:
               "**`@usuário ou ID`** — Menção ou ID do membro a silenciar. *(obrigatório)*\n" +
-              "**`minutos`** — Duração do silenciamento em minutos. Mínimo: `1`, Máximo: `40320` (28 dias). *(obrigatório)*\n" +
+              "**`minutos`** — Duração do silenciamento em minutos. Padrão: `5`. Máximo: `40320` (28 dias). *(opcional)*\n" +
               "**`motivo`** — Razão do silenciamento, registrada nos logs. *(opcional)*"
           },
           {
             name: "💡 Exemplos",
             value:
+              "`d.mute @Usuário` — silencia por 5 minutos (padrão)\n" +
               "`d.mute @Usuário 10 Flood no chat`\n" +
               "`d.mute @Usuário 60 Discussão desnecessária`\n" +
-              "`d.mute @Usuário 1440` — silencia por 1 dia (sem motivo)\n" +
-              "`d.mute @Usuário 40320` — silencia por 28 dias"
+              "`d.mute @Usuário 1440` — silencia por 1 dia"
           },
           {
             name: "⏱️ Conversão de tempo",
@@ -68,10 +69,6 @@ module.exports = {
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
       return interaction.reply({ embeds: [helpEmbed] });
-    }
-
-    if (!minutes) {
-      return interaction.reply({ content: `${getEmoji("error")} | Informe o tempo em minutos. Ex: \`d.mute @usuario 30\``, ephemeral: true });
     }
 
     // ================= RESOLVER USUÁRIO =================
@@ -100,7 +97,7 @@ module.exports = {
       return interaction.reply({ content: `${getEmoji("error")} | Você não pode silenciar alguém com cargo igual ou superior ao seu.`, ephemeral: true });
     }
 
-    const timeStr = minutes >= 60 ? `${Math.floor(minutes / 60)}h ${minutes % 60 > 0 ? minutes % 60 + "m" : ""}`.trim() : `${minutes}m`;
+    const timeStr = effectiveMinutes >= 60 ? `${Math.floor(effectiveMinutes / 60)}h ${effectiveMinutes % 60 > 0 ? effectiveMinutes % 60 + "m" : ""}`.trim() : `${effectiveMinutes}m`;
 
     // ========== CONFIRMAÇÃO ==========
     const confirmId = `modconfirm_mute_${interaction.user.id}_${Date.now()}`;
@@ -111,7 +108,7 @@ module.exports = {
       targetTag: target.tag,
       avatarURL: target.displayAvatarURL({ size: 256 }),
       reason,
-      minutes,
+      minutes: effectiveMinutes,
       timeStr,
       guildId: interaction.guild.id,
       moderatorTag: interaction.user.tag,
