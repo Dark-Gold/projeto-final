@@ -317,7 +317,7 @@
     },
     "1019580497875189830": {
       "messages": {
-        "total": 46,
+        "total": 47,
         "daily": [
           {
             "time": 1774049249087,
@@ -502,6 +502,10 @@
           {
             "time": 1774065368896,
             "count": 1
+          },
+          {
+            "time": 1774067217799,
+            "count": 1
           }
         ]
       },
@@ -513,7 +517,7 @@
         "📸・midia": 1,
         "💬・bate-papo": 21,
         "🌈・cores": 1,
-        "📫・chat-liders": 19,
+        "📫・chat-liders": 20,
         "🤖・comandos-staff": 4
       },
       "voiceChannels": {}

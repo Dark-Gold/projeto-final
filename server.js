@@ -1347,6 +1347,86 @@ app.post("/api/subscription/checkout", authMiddleware, async (req, res) => {
   }
 });
 
+app.post("/api/subscription/claim-daily", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+
+    const sub = await getActiveSubscription(userId);
+    if (!sub) {
+      return res.status(403).json({ error: "Você precisa de uma assinatura ativa para resgatar." });
+    }
+
+    const today = getTodayRotation();
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const claimMarkerId = `daily_claim_${todayStr}`;
+
+    const { Pool } = require('pg');
+    const pool = new (Pool)({ connectionString: process.env.DATABASE_URL });
+
+    const alreadyClaimed = await pool.query(
+      `SELECT id FROM premium_inventory WHERE user_id = $1 AND product_id = $2`,
+      [userId, claimMarkerId]
+    );
+    if (alreadyClaimed.rows.length > 0) {
+      return res.status(409).json({ error: "Você já resgatou os itens de hoje. Volte amanhã!" });
+    }
+
+    await pool.query(
+      `INSERT INTO premium_inventory (user_id, product_id, category) VALUES ($1, $2, $3) ON CONFLICT DO NOTHING`,
+      [userId, claimMarkerId, 'daily_claim']
+    );
+
+    const badgeExists = await pool.query(
+      `SELECT id FROM premium_inventory WHERE user_id = $1 AND product_id = $2 AND category = 'badges'`,
+      [userId, today.badge]
+    );
+    if (badgeExists.rows.length === 0) {
+      await pool.query(
+        `INSERT INTO premium_inventory (user_id, product_id, category) VALUES ($1, $2, 'badges')`,
+        [userId, today.badge]
+      );
+    }
+
+    const frameExists = await pool.query(
+      `SELECT id FROM premium_inventory WHERE user_id = $1 AND product_id = $2 AND category = 'frames'`,
+      [userId, today.frame]
+    );
+    if (frameExists.rows.length === 0) {
+      await pool.query(
+        `INSERT INTO premium_inventory (user_id, product_id, category) VALUES ($1, $2, 'frames')`,
+        [userId, today.frame]
+      );
+    }
+
+    res.json({
+      success: true,
+      badge: { id: today.badge, name: today.badgeName, emoji: today.badgeEmoji },
+      frame: { id: today.frame, name: today.frameName, emoji: today.frameEmoji }
+    });
+  } catch (err) {
+    console.error("Erro ao resgatar itens do dia:", err);
+    res.status(500).json({ error: "Erro interno ao resgatar itens." });
+  }
+});
+
+app.get("/api/subscription/claimed-today", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const claimMarkerId = `daily_claim_${todayStr}`;
+    const { Pool } = require('pg');
+    const pool = new (Pool)({ connectionString: process.env.DATABASE_URL });
+    const result = await pool.query(
+      `SELECT id FROM premium_inventory WHERE user_id = $1 AND product_id = $2`,
+      [userId, claimMarkerId]
+    );
+    res.json({ claimed: result.rows.length > 0 });
+  } catch (err) {
+    res.json({ claimed: false });
+  }
+});
+
+
 // ================= PERFIL =================
 const PROFILES_FILE = "./profiles.json";
 
@@ -2861,6 +2941,7 @@ function getDashboardHTML(user, token) {
                         <div class="rotation-cards" id="rotation-cards">
                             <div class="loading"><div class="loading-spinner"></div></div>
                         </div>
+                        <div id="rotation-claim-area" style="margin-top:1rem;text-align:center;"></div>
                     </div>
 
                     <div class="demo-section">
@@ -4585,10 +4666,15 @@ function getDashboardHTML(user, token) {
 
             async function loadSubscriptionPage() {
                 try {
-                    const res = await fetch('/api/subscription/status?token=' + getToken());
+                    const token = getToken();
+                    const [res, claimedRes] = await Promise.all([
+                        fetch('/api/subscription/status?token=' + token),
+                        fetch('/api/subscription/claimed-today?token=' + token)
+                    ]);
                     const data = await res.json();
+                    const claimedData = claimedRes.ok ? await claimedRes.json() : { claimed: false };
                     renderSubscriptionStatus(data);
-                    renderTodayRotation(data.today);
+                    renderTodayRotation(data.today, data.active, claimedData.claimed);
                     renderSubscriptionOffer(data);
                     buildDemoGalleries();
                 } catch (err) {
@@ -4626,7 +4712,7 @@ function getDashboardHTML(user, token) {
                 }
             }
 
-            function renderTodayRotation(today) {
+            function renderTodayRotation(today, isSubscriber, alreadyClaimed) {
                 if (!today) return;
                 document.getElementById('rotation-cards').innerHTML = \`
                     <div class="rotation-card">
@@ -4642,6 +4728,44 @@ function getDashboardHTML(user, token) {
                         <div class="rotation-badge">HOJE</div>
                     </div>
                 \`;
+                const claimArea = document.getElementById('rotation-claim-area');
+                if (!claimArea) return;
+                if (isSubscriber) {
+                    if (alreadyClaimed) {
+                        claimArea.innerHTML = \`<div style="display:inline-block;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#10b981;border-radius:10px;padding:0.6rem 1.4rem;font-size:0.9rem;font-weight:600;">&#9989; Itens de hoje já resgatados! Volte amanhã.</div>\`;
+                    } else {
+                        claimArea.innerHTML = \`<button id="claim-daily-btn" onclick="claimDailyItems()" style="background:linear-gradient(135deg,#f59e0b,#ef4444);color:white;border:none;border-radius:10px;padding:0.75rem 2rem;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity 0.2s;box-shadow:0 4px 16px rgba(239,68,68,0.3);">&#127873; Resgatar Itens do Dia</button>\`;
+                    }
+                } else {
+                    claimArea.innerHTML = '';
+                }
+            }
+
+            async function claimDailyItems() {
+                const btn = document.getElementById('claim-daily-btn');
+                if (btn) { btn.disabled = true; btn.innerHTML = '&#8987; Resgatando...'; }
+                try {
+                    const res = await fetch('/api/subscription/claim-daily?token=' + getToken(), {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' }
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        const claimArea = document.getElementById('rotation-claim-area');
+                        if (claimArea) claimArea.innerHTML = \`<div style="display:inline-block;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#10b981;border-radius:10px;padding:0.6rem 1.4rem;font-size:0.9rem;font-weight:600;">&#9989; Itens de hoje já resgatados! Volte amanhã.</div>\`;
+                        const msg = document.createElement('div');
+                        msg.style.cssText = 'position:fixed;bottom:24px;right:24px;background:linear-gradient(135deg,#10b981,#059669);color:white;padding:14px 20px;border-radius:12px;font-weight:600;font-size:0.95rem;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,0.4);max-width:320px;';
+                        msg.innerHTML = \`&#127873; \${data.badge.emoji} <b>\${data.badge.name}</b> e \${data.frame.emoji} <b>\${data.frame.name}</b> adicionados ao seu perfil!\`;
+                        document.body.appendChild(msg);
+                        setTimeout(() => msg.remove(), 6000);
+                    } else {
+                        if (btn) { btn.disabled = false; btn.innerHTML = '&#127873; Resgatar Itens do Dia'; }
+                        alert(data.error || 'Erro ao resgatar itens.');
+                    }
+                } catch (err) {
+                    if (btn) { btn.disabled = false; btn.innerHTML = '&#127873; Resgatar Itens'; }
+                    alert('Erro ao conectar. Tente novamente.');
+                }
             }
 
             function renderSubscriptionOffer(data) { }
