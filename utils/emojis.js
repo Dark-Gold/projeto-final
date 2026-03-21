@@ -68,7 +68,22 @@ const emojiNames = {
   thumbsdown: ['denoxis_thumbsdown', 'denoxis_mascot_thumbsdown', 'emoji_thumbsdown', 'thumbsdown'],
   eating: ['denoxis_eating', 'denoxis_mascot_eating', 'emoji_eating', 'eating'],
   coffee: ['denoxis_coffee', 'denoxis_mascot_coffee', 'emoji_coffee', 'coffee'],
-  gaming: ['denoxis_gaming', 'denoxis_mascot_gaming', 'emoji_gaming', 'gaming']
+  gaming: ['denoxis_gaming', 'denoxis_mascot_gaming', 'emoji_gaming', 'gaming'],
+  badge_verificado: ['badge_verificado'],
+  badge_vip: ['badge_vip'],
+  badge_premium: ['badge_premium'],
+  badge_legend: ['badge_legend'],
+  badge_og: ['badge_og'],
+  badge_gamer: ['badge_gamer'],
+  badge_music: ['badge_music'],
+  badge_artist: ['badge_artist'],
+  badge_coder: ['badge_coder'],
+  badge_star: ['badge_star'],
+  badge_fire: ['badge_fire'],
+  badge_heart: ['badge_heart'],
+  badge_diamond: ['badge_diamond'],
+  badge_subscriber: ['badge_subscriber'],
+  badge_luck: ['badge_luck']
 };
 
 const fallbackEmojis = {
@@ -143,38 +158,41 @@ const fallbackEmojis = {
 };
 
 async function loadEmojis(client) {
-  const emojiGuildId = '1023357445063581776';
-  
-  try {
-    const guild = await client.guilds.fetch(emojiGuildId);
-    if (!guild) return;
-    
-    const emojis = await guild.emojis.fetch();
-    
-    emojis.forEach(emoji => {
-      const emojiName = emoji.name.toLowerCase();
-      emojiCache.set(emojiName, emoji.toString());
-    });
-    
-    console.log(`✅ Carregados ${emojiCache.size} emojis do servidor`);
+  const emojiGuildIds = ['1023357445063581776', '722831862623633488'];
+  let totalLoaded = 0;
 
-    // Salva URLs dos emojis em arquivo para o dashboard usar
-    const fs = require('fs');
-    const urlMap = {};
-    for (const [name] of emojiCache.entries()) {
-      for (const [type, aliases] of Object.entries(emojiNames)) {
-        if (aliases.map(a => a.toLowerCase()).includes(name)) {
-          const url = getEmojiImageUrl(type);
-          if (url) urlMap[type] = url;
-        }
+  for (const guildId of emojiGuildIds) {
+    try {
+      const guild = await client.guilds.fetch(guildId);
+      if (!guild) continue;
+
+      const emojis = await guild.emojis.fetch();
+      emojis.forEach(emoji => {
+        const emojiName = emoji.name.toLowerCase();
+        emojiCache.set(emojiName, emoji.toString());
+      });
+      totalLoaded += emojis.size;
+    } catch (error) {
+      console.log(`⚠️ Não foi possível carregar emojis do servidor ${guildId}:`, error.message);
+    }
+  }
+
+  console.log(`✅ Carregados ${totalLoaded} emojis dos servidores`);
+
+  // Salva URLs dos emojis em arquivo para o dashboard usar
+  const fs = require('fs');
+  const urlMap = {};
+  for (const [name] of emojiCache.entries()) {
+    for (const [type, aliases] of Object.entries(emojiNames)) {
+      if (aliases.map(a => a.toLowerCase()).includes(name)) {
+        const url = getEmojiImageUrl(type);
+        if (url) urlMap[type] = url;
       }
     }
-    // Também salva o avatar do bot
-    if (client.user) urlMap['_botAvatar'] = client.user.displayAvatarURL({ size: 64, format: 'png' });
-    fs.writeFileSync('./emoji_urls.json', JSON.stringify(urlMap, null, 2));
-  } catch (error) {
-    console.log('⚠️ Não foi possível carregar emojis do servidor:', error.message);
   }
+  // Também salva o avatar do bot
+  if (client.user) urlMap['_botAvatar'] = client.user.displayAvatarURL({ size: 64, format: 'png' });
+  fs.writeFileSync('./emoji_urls.json', JSON.stringify(urlMap, null, 2));
 }
 
 function getEmoji(type) {

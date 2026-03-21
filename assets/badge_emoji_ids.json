@@ -1,1 +1,77 @@
-{}
+{
+  "badge_verificado": {
+    "id": "1484821406503141448",
+    "name": "badge_verificado",
+    "guildId": "722831862623633488"
+  },
+  "badge_vip": {
+    "id": "1484821410994978887",
+    "name": "badge_vip",
+    "guildId": "722831862623633488"
+  },
+  "badge_premium": {
+    "id": "1484821415000539296",
+    "name": "badge_premium",
+    "guildId": "722831862623633488"
+  },
+  "badge_legend": {
+    "id": "1484821420935745698",
+    "name": "badge_legend",
+    "guildId": "722831862623633488"
+  },
+  "badge_og": {
+    "id": "1484821424920330414",
+    "name": "badge_og",
+    "guildId": "722831862623633488"
+  },
+  "badge_gamer": {
+    "id": "1484821428250480691",
+    "name": "badge_gamer",
+    "guildId": "722831862623633488"
+  },
+  "badge_music": {
+    "id": "1484821431916302396",
+    "name": "badge_music",
+    "guildId": "722831862623633488"
+  },
+  "badge_artist": {
+    "id": "1484821435581992970",
+    "name": "badge_artist",
+    "guildId": "722831862623633488"
+  },
+  "badge_coder": {
+    "id": "1484821439164186654",
+    "name": "badge_coder",
+    "guildId": "722831862623633488"
+  },
+  "badge_star": {
+    "id": "1484821442280427593",
+    "name": "badge_star",
+    "guildId": "722831862623633488"
+  },
+  "badge_fire": {
+    "id": "1484821446168416256",
+    "name": "badge_fire",
+    "guildId": "722831862623633488"
+  },
+  "badge_heart": {
+    "id": "1484821449721122816",
+    "name": "badge_heart",
+    "guildId": "722831862623633488"
+  },
+  "badge_diamond": {
+    "id": "1484821452703273081",
+    "name": "badge_diamond",
+    "guildId": "722831862623633488"
+  },
+  "badge_subscriber": {
+    "id": "1484821456859697163",
+    "name": "badge_subscriber",
+    "guildId": "722831862623633488"
+  },
+  "badge_luck": {
+    "id": "1484821460957532241",
+    "name": "badge_luck",
+    "guildId": "722831862623633488"
+  }
+}

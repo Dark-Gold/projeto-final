@@ -374,46 +374,75 @@ async function main() {
 
 async function uploadToDiscord(badges) {
   const { REST, Routes } = require('discord.js');
-  const EMOJI_GUILD_ID = '1023357445063581776';
+  const EMOJI_GUILDS = ['1023357445063581776', '722831862623633488'];
+  const EMOJI_LIMIT = 50;
   const rest = new REST().setToken(process.env.TOKEN);
 
   console.log('\n📤 Fazendo upload dos emojis para o Discord...\n');
 
-  // Fetch existing emojis to avoid duplicates
-  let existing = [];
-  try {
-    existing = await rest.get(Routes.guildEmojis(EMOJI_GUILD_ID));
-    console.log(`  📋 ${existing.length} emojis existentes no servidor`);
-  } catch (e) {
-    console.error('  ❌ Erro ao buscar emojis existentes:', e.message);
-    return;
+  // Fetch existing emojis and slot counts from all servers
+  const guildData = {};
+  for (const guildId of EMOJI_GUILDS) {
+    try {
+      const existing = await rest.get(Routes.guildEmojis(guildId));
+      guildData[guildId] = { existing, slots: EMOJI_LIMIT - existing.length };
+      console.log(`  📋 Servidor ${guildId}: ${existing.length}/${EMOJI_LIMIT} emojis (${EMOJI_LIMIT - existing.length} livres)`);
+    } catch (e) {
+      console.error(`  ❌ Erro ao buscar emojis do servidor ${guildId}:`, e.message);
+      guildData[guildId] = { existing: [], slots: 0 };
+    }
   }
 
   const uploaded = {};
+
   for (const badge of badges) {
     const emojiName = badge.id.replace(/-/g, '_');
 
-    // Check if already exists
-    const found = existing.find(e => e.name === emojiName);
-    if (found) {
-      // Delete old version to update it
+    // Find which guild already has this emoji (to update it)
+    let targetGuild = null;
+    let existingEmoji = null;
+    for (const guildId of EMOJI_GUILDS) {
+      const found = guildData[guildId].existing.find(e => e.name === emojiName);
+      if (found) {
+        targetGuild = guildId;
+        existingEmoji = found;
+        break;
+      }
+    }
+
+    // If not found anywhere, pick the guild with free slots
+    if (!targetGuild) {
+      targetGuild = EMOJI_GUILDS.find(g => guildData[g].slots > 0);
+    }
+
+    if (!targetGuild) {
+      console.error(`  ❌ ${emojiName}: todos os servidores estão cheios!`);
+      continue;
+    }
+
+    // Delete old version if updating
+    if (existingEmoji) {
       try {
-        await rest.delete(Routes.guildEmoji(EMOJI_GUILD_ID, found.id));
-        console.log(`  🗑️  Removido emoji antigo: ${emojiName}`);
-      } catch(e) {
+        await rest.delete(Routes.guildEmoji(targetGuild, existingEmoji.id));
+        console.log(`  🗑️  Removido emoji antigo: ${emojiName} (servidor ${targetGuild})`);
+        guildData[targetGuild].slots++;
+      } catch (e) {
         console.log(`  ⚠️  Não foi possível remover ${emojiName}: ${e.message}`);
       }
       await new Promise(r => setTimeout(r, 500));
     }
 
+    // Upload
     try {
       const b64 = `data:image/png;base64,${badge.buffer.toString('base64')}`;
-      const result = await rest.post(Routes.guildEmojis(EMOJI_GUILD_ID), {
+      const result = await rest.post(Routes.guildEmojis(targetGuild), {
         body: { name: emojiName, image: b64 }
       });
-      uploaded[badge.id] = { id: result.id, name: result.name };
-      console.log(`  ✅ <:${result.name}:${result.id}> — ${badge.name}`);
-      await new Promise(r => setTimeout(r, 600)); // Rate limit
+      uploaded[badge.id] = { id: result.id, name: result.name, guildId: targetGuild };
+      guildData[targetGuild].slots--;
+      const serverLabel = targetGuild === EMOJI_GUILDS[0] ? 'servidor 1' : 'servidor 2 (overflow)';
+      console.log(`  ✅ <:${result.name}:${result.id}> — ${badge.name} [${serverLabel}]`);
+      await new Promise(r => setTimeout(r, 600));
     } catch (e) {
       console.error(`  ❌ Erro ao fazer upload de ${emojiName}:`, e.message);
     }
