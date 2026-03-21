@@ -6,11 +6,11 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("mute")
     .setDescription("Silenciar um membro do servidor")
-    .addUserOption(opt =>
-      opt.setName("usuario").setDescription("Usuário a ser silenciado").setRequired(true)
+    .addStringOption(opt =>
+      opt.setName("usuario").setDescription("@menção ou ID do usuário a ser silenciado").setRequired(false)
     )
     .addIntegerOption(opt =>
-      opt.setName("tempo").setDescription("Tempo em minutos (máx 40320 = 28 dias)").setRequired(true).setMinValue(1).setMaxValue(40320)
+      opt.setName("tempo").setDescription("Tempo em minutos (máx 40320 = 28 dias)").setRequired(false).setMinValue(1).setMaxValue(40320)
     )
     .addStringOption(opt =>
       opt.setName("motivo").setDescription("Motivo do silenciamento").setRequired(false)
@@ -18,15 +18,16 @@ module.exports = {
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
   async execute(interaction) {
-    const target = interaction.options.getUser("usuario");
+    const client = interaction.client;
+    const userInput = interaction.options.getString("usuario");
     const minutes = interaction.options.getInteger("tempo");
     const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
-    const rawArgs = interaction._rawArgs || [];
 
-    if (rawArgs.length === 0 && !target && !minutes) {
+    // ================= HELP =================
+    if (!userInput) {
       const helpEmbed = new EmbedBuilder()
         .setColor(0x5865F2)
-        .setAuthor({ name: "Comando: mute", iconURL: interaction.client.user.displayAvatarURL() })
+        .setAuthor({ name: "Comando: mute", iconURL: client.user.displayAvatarURL() })
         .setDescription("Silencia um usuário temporariamente.")
         .addFields(
           { name: "📝 Como usar", value: "`d.mute @usuario <minutos> [motivo]`" },
@@ -39,14 +40,31 @@ module.exports = {
       return interaction.reply({ embeds: [helpEmbed] });
     }
 
-    if (!target) return interaction.reply({ content: `${getEmoji("error")} | Mencione um usuário válido.`, ephemeral: true });
-    if (!minutes) return interaction.reply({ content: `${getEmoji("error")} | Informe um número de minutos válido.`, ephemeral: true });
+    if (!minutes) {
+      return interaction.reply({ content: `${getEmoji("error")} | Informe o tempo em minutos. Ex: \`d.mute @usuario 30\``, ephemeral: true });
+    }
 
-    const member = interaction.guild.members.cache.get(target.id);
+    // ================= RESOLVER USUÁRIO =================
+    const idMatch = userInput.match(/\d{17,20}/);
+    const userId = idMatch ? idMatch[0] : null;
+
+    if (!userId) {
+      return interaction.reply({ content: `${getEmoji("error")} | Usuário inválido. Use @menção ou ID do usuário.`, ephemeral: true });
+    }
+
+    let target;
+    try {
+      target = await client.users.fetch(userId);
+    } catch {
+      return interaction.reply({ content: `${getEmoji("error")} | Usuário não encontrado.`, ephemeral: true });
+    }
+
+    if (target.id === interaction.user.id) return interaction.reply({ content: `${getEmoji("error")} | Você não pode se silenciar.`, ephemeral: true });
+    if (target.id === client.user.id) return interaction.reply({ content: `${getEmoji("error")} | Eu não posso me silenciar.`, ephemeral: true });
+
+    const member = interaction.guild.members.cache.get(target.id) || await interaction.guild.members.fetch(target.id).catch(() => null);
 
     if (!member) return interaction.reply({ content: `${getEmoji("error")} | Usuário não encontrado no servidor.`, ephemeral: true });
-    if (target.id === interaction.user.id) return interaction.reply({ content: `${getEmoji("error")} | Você não pode se silenciar.`, ephemeral: true });
-    if (target.id === interaction.client.user.id) return interaction.reply({ content: `${getEmoji("error")} | Eu não posso me silenciar.`, ephemeral: true });
     if (!member.moderatable) return interaction.reply({ content: `${getEmoji("error")} | Não tenho permissão para silenciar este usuário.`, ephemeral: true });
     if (member.roles.highest.position >= interaction.member.roles.highest.position) {
       return interaction.reply({ content: `${getEmoji("error")} | Você não pode silenciar alguém com cargo igual ou superior ao seu.`, ephemeral: true });
@@ -72,7 +90,7 @@ module.exports = {
 
     const confirmEmbed = new EmbedBuilder()
       .setColor(0x5865F2)
-      .setAuthor({ name: "Confirmação de Punição", iconURL: interaction.client.user.displayAvatarURL() })
+      .setAuthor({ name: "Confirmação de Punição", iconURL: client.user.displayAvatarURL() })
       .setThumbnail(target.displayAvatarURL())
       .setDescription(
         `Tem certeza que deseja **silenciar** este usuário?\n\n` +
