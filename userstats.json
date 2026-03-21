@@ -359,5 +359,34 @@
       },
       "voiceChannels": {}
     }
+  },
+  "722831862623633488": {
+    "722828613530943569": {
+      "messages": {
+        "total": 3,
+        "daily": [
+          {
+            "time": 1774126051573,
+            "count": 1
+          },
+          {
+            "time": 1774126396365,
+            "count": 1
+          },
+          {
+            "time": 1774126403393,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "seqsu": 3
+      },
+      "voiceChannels": {}
+    }
   }
 }

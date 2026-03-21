@@ -8,22 +8,33 @@ const { Pool } = require("pg");
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
-const DEFAULT_COLORS = [
-  { name: "🔴 Vermelho",   hex: "#ED4245" },
-  { name: "🌸 Rosa",       hex: "#EB459E" },
-  { name: "🟣 Roxo",       hex: "#9B59B6" },
-  { name: "💜 Lavanda",    hex: "#5865F2" },
-  { name: "🔵 Azul",       hex: "#3498DB" },
-  { name: "🩵 Ciano",      hex: "#1ABC9C" },
-  { name: "🟢 Verde",      hex: "#57F287" },
-  { name: "🟡 Amarelo",    hex: "#FEE75C" },
-  { name: "🟠 Laranja",    hex: "#E67E22" },
-  { name: "⚪ Branco",     hex: "#FFFFFF" },
-  { name: "🌟 Dourado",    hex: "#FFD700" },
-  { name: "🪨 Prata",      hex: "#C0C0C0" },
-  { name: "🍬 Salmão",     hex: "#FA8072" },
-  { name: "🌿 Lima",       hex: "#ADFF2F" },
-  { name: "💙 Azul Céu",   hex: "#87CEEB" },
+// Paleta segura — sem preto/branco puro, todas visíveis no tema escuro do Discord
+const SAFE_PALETTE = [
+  { name: "🔴 Vermelho",      hex: "#ED4245" },
+  { name: "🌸 Rosa Forte",    hex: "#EB459E" },
+  { name: "🩷 Rosa Claro",    hex: "#FF69B4" },
+  { name: "🟣 Roxo",          hex: "#9B59B6" },
+  { name: "💜 Lavanda",       hex: "#5865F2" },
+  { name: "🔵 Azul",          hex: "#3498DB" },
+  { name: "🫐 Azul Royal",    hex: "#4169E1" },
+  { name: "💙 Azul Céu",      hex: "#87CEEB" },
+  { name: "🩵 Ciano",         hex: "#1ABC9C" },
+  { name: "🌊 Teal",          hex: "#00B8D4" },
+  { name: "🟢 Verde",         hex: "#57F287" },
+  { name: "🌿 Verde Escuro",  hex: "#2ECC71" },
+  { name: "🟡 Amarelo",       hex: "#FEE75C" },
+  { name: "🟠 Laranja",       hex: "#E67E22" },
+  { name: "🍊 Laranja Vivo",  hex: "#FF5733" },
+  { name: "🌟 Dourado",       hex: "#FFD700" },
+  { name: "🪨 Prata",         hex: "#A8A8A8" },
+  { name: "🍬 Salmão",        hex: "#FA8072" },
+  { name: "🌺 Coral",         hex: "#FF6B6B" },
+  { name: "🍇 Uva",           hex: "#8B5CF6" },
+  { name: "🌙 Índigo",        hex: "#6366F1" },
+  { name: "🤎 Marrom",        hex: "#A0522D" },
+  { name: "💚 Lima",          hex: "#84CC16" },
+  { name: "🩶 Cinza",         hex: "#6B7280" },
+  { name: "🎀 Magenta",       hex: "#C026D3" },
 ];
 
 async function getConfig(guildId) {
@@ -34,53 +45,88 @@ async function getConfig(guildId) {
   return cfg;
 }
 
-async function buildConfigEmbed(guild, cfg) {
-  const vipRole = cfg?.vip_role_id ? guild.roles.cache.get(cfg.vip_role_id) : null;
-  const colors = cfg?.allowed_colors?.length > 0 ? cfg.allowed_colors : DEFAULT_COLORS;
+async function upsertConfig(guildId, fields) {
+  const keys = Object.keys(fields);
+  const setClauses = keys.map((k, i) => `${k} = $${i + 2}`).join(", ");
+  const values = [guildId, ...Object.values(fields)];
+  await pool.query(
+    `INSERT INTO vip_role_config (guild_id, ${keys.join(", ")})
+     VALUES ($1, ${keys.map((_, i) => `$${i + 2}`).join(", ")})
+     ON CONFLICT (guild_id) DO UPDATE SET ${setClauses}`,
+    values
+  );
+}
 
-  return new EmbedBuilder()
+async function buildConfigEmbed(guild, cfg) {
+  const E = (n) => getEmoji(n) || "";
+  const vipRole = cfg?.vip_role_id ? guild.roles.cache.get(cfg.vip_role_id) : null;
+
+  const colors = cfg?.allowed_colors?.length > 0 ? cfg.allowed_colors : SAFE_PALETTE;
+  const colorList = colors.slice(0, 12)
+    .map(c => `\`${c.hex}\` ${c.name}`)
+    .join("\n") + (colors.length > 12 ? `\n*...e mais ${colors.length - 12} cores*` : "");
+
+  const embed = new EmbedBuilder()
     .setColor(0x9B59B6)
-    .setTitle(`${getEmoji("vip") || "⭐"} | Configuração do Cargo VIP — ${guild.name}`)
-    .setThumbnail(guild.iconURL({ size: 128 }))
+    .setAuthor({
+      name: `⚙️ Configuração VIP — ${guild.name}`,
+      iconURL: guild.iconURL({ size: 64 }) || undefined
+    })
+    .setThumbnail(guild.iconURL({ size: 128 }) || null)
+    .setDescription(
+      `${E("vipconfig")} Configure o sistema de **Cargo VIP** do seu servidor.\n` +
+      `Membros com o cargo qualificador poderão usar \`/meuvip\` para personalizar seu próprio cargo.`
+    )
     .addFields(
       {
-        name: "👑 Cargo VIP (qualificador)",
-        value: vipRole ? `${vipRole} \`${vipRole.id}\`` : "❌ Não definido — use **Definir Cargo VIP**",
+        name: `${E("vip") || "👑"} Cargo Qualificador`,
+        value: vipRole
+          ? `${vipRole} — \`${vipRole.name}\``
+          : "❌ Não definido",
         inline: false
       },
       {
         name: "✏️ Nome Customizado",
-        value: cfg?.allow_custom_name ? "✅ Ativado" : "❌ Desativado",
+        value: cfg?.allow_custom_name === false ? "❌ Desativado" : "✅ Ativado",
         inline: true
       },
       {
-        name: "🎨 Cores Disponíveis",
-        value: colors.map(c => `\`${c.hex}\` ${c.name}`).slice(0, 10).join("\n") +
-          (colors.length > 10 ? `\n... e mais ${colors.length - 10}` : ""),
+        name: `${E("palette") || "🎨"} Paleta Ativa`,
+        value: colors.length === SAFE_PALETTE.length && cfg?.allowed_colors?.length === 0
+          ? "🔄 Paleta padrão (25 cores)"
+          : `📋 ${colors.length} cor${colors.length !== 1 ? "es" : ""} configurada${colors.length !== 1 ? "s" : ""}`,
+        inline: true
+      },
+      {
+        name: `${E("palette") || "🎨"} Cores Disponíveis`,
+        value: colorList,
         inline: false
       }
     )
-    .setFooter({ text: "Membros com o cargo VIP poderão usar /meuvip" })
+    .setFooter({ text: "Use os botões abaixo para configurar • /vipconfig" })
     .setTimestamp();
+
+  return embed;
 }
 
 function buildConfigButtons(cfg) {
+  const E = (n) => getEmoji(n);
   const row1 = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
       .setCustomId("vipconfig_set_role")
       .setLabel("Definir Cargo VIP")
       .setStyle(ButtonStyle.Primary)
-      .setEmoji("👑"),
+      .setEmoji(E("vip") || "👑"),
     new ButtonBuilder()
       .setCustomId("vipconfig_toggle_name")
-      .setLabel(cfg?.allow_custom_name ? "Desativar Nome Custom" : "Ativar Nome Custom")
-      .setStyle(cfg?.allow_custom_name ? ButtonStyle.Danger : ButtonStyle.Success)
+      .setLabel(cfg?.allow_custom_name === false ? "Ativar Nome Custom" : "Desativar Nome Custom")
+      .setStyle(cfg?.allow_custom_name === false ? ButtonStyle.Success : ButtonStyle.Secondary)
       .setEmoji("✏️"),
     new ButtonBuilder()
       .setCustomId("vipconfig_reset_colors")
-      .setLabel("Usar Cores Padrão")
+      .setLabel("Restaurar Paleta Padrão")
       .setStyle(ButtonStyle.Secondary)
-      .setEmoji("🎨")
+      .setEmoji(E("palette") || "🎨")
   );
   const row2 = new ActionRowBuilder().addComponents(
     new ButtonBuilder()
@@ -115,8 +161,13 @@ module.exports = {
     const id = interaction.customId;
     if (!id.startsWith("vipconfig_")) return false;
 
+    const E = (n) => getEmoji(n) || "";
+
     if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-      return interaction.reply({ content: `${getEmoji("error")} | Você precisa da permissão **Gerenciar Servidor**.`, flags: 64 });
+      return interaction.reply({
+        content: `${E("error")} | Você precisa da permissão **Gerenciar Servidor** para isso.`,
+        flags: 64
+      });
     }
 
     const guildId = interaction.guild.id;
@@ -130,8 +181,8 @@ module.exports = {
           new ActionRowBuilder().addComponents(
             new TextInputBuilder()
               .setCustomId("role_id")
-              .setLabel("ID do Cargo VIP (qualificador)")
-              .setPlaceholder("Cole o ID do cargo aqui (ex: 1234567890123456789)")
+              .setLabel("ID do cargo que qualifica como VIP")
+              .setPlaceholder("Clique com botão direito no cargo → Copiar ID")
               .setStyle(TextInputStyle.Short)
               .setRequired(true)
               .setMaxLength(20)
@@ -144,13 +195,8 @@ module.exports = {
     if (id === "vipconfig_toggle_name") {
       await interaction.deferUpdate();
       const cfg = await getConfig(guildId);
-      const newVal = !(cfg?.allow_custom_name ?? true);
-      await pool.query(
-        `INSERT INTO vip_role_config (guild_id, allow_custom_name)
-         VALUES ($1, $2)
-         ON CONFLICT (guild_id) DO UPDATE SET allow_custom_name = $2`,
-        [guildId, newVal]
-      );
+      const current = cfg?.allow_custom_name !== false;
+      await upsertConfig(guildId, { allow_custom_name: !current });
       const newCfg = await getConfig(guildId);
       const embed = await buildConfigEmbed(interaction.guild, newCfg);
       const rows = buildConfigButtons(newCfg);
@@ -158,61 +204,62 @@ module.exports = {
       return true;
     }
 
-    // ─── RESETAR CORES PADRÃO ───
+    // ─── RESTAURAR PALETA PADRÃO ───
     if (id === "vipconfig_reset_colors") {
       await interaction.deferUpdate();
-      await pool.query(
-        `INSERT INTO vip_role_config (guild_id, allowed_colors)
-         VALUES ($1, '[]')
-         ON CONFLICT (guild_id) DO UPDATE SET allowed_colors = '[]'`,
-        [guildId]
-      );
+      await upsertConfig(guildId, { allowed_colors: "[]" });
       const newCfg = await getConfig(guildId);
       const embed = await buildConfigEmbed(interaction.guild, newCfg);
       const rows = buildConfigButtons(newCfg);
       await interaction.editReply({ embeds: [embed], components: rows });
+      await interaction.followUp({ content: `${E("success")} | Paleta restaurada para o padrão (${SAFE_PALETTE.length} cores).`, flags: 64 });
       return true;
     }
 
-    // ─── ADICIONAR COR ───
+    // ─── ADICIONAR COR — select da paleta segura ───
     if (id === "vipconfig_add_color") {
-      const modal = new ModalBuilder()
-        .setCustomId("vipconfig_modal_add_color")
-        .setTitle("Adicionar Cor")
-        .addComponents(
-          new ActionRowBuilder().addComponents(
-            new TextInputBuilder()
-              .setCustomId("color_name")
-              .setLabel("Nome da cor")
-              .setPlaceholder("Ex: Roxo Neon")
-              .setStyle(TextInputStyle.Short)
-              .setRequired(true)
-              .setMaxLength(30)
-          ),
-          new ActionRowBuilder().addComponents(
-            new TextInputBuilder()
-              .setCustomId("color_hex")
-              .setLabel("Código HEX da cor")
-              .setPlaceholder("Ex: #9B59B6")
-              .setStyle(TextInputStyle.Short)
-              .setRequired(true)
-              .setMaxLength(7)
-          )
-        );
-      return interaction.showModal(modal);
+      const cfg = await getConfig(guildId);
+      const active = cfg?.allowed_colors || [];
+      const activeHexes = active.map(c => c.hex);
+
+      // mostra só as que ainda não estão na lista
+      const available = SAFE_PALETTE.filter(c => !activeHexes.includes(c.hex));
+      if (available.length === 0) {
+        return interaction.reply({
+          content: `${E("info")} | Todas as cores da paleta já estão adicionadas.`,
+          flags: 64
+        });
+      }
+
+      const options = available.slice(0, 25).map(c => ({
+        label: `${c.name}`,
+        description: c.hex,
+        value: `add_${c.hex.replace("#", "")}`
+      }));
+
+      const select = new StringSelectMenuBuilder()
+        .setCustomId("vipconfig_select_add_color")
+        .setPlaceholder(`${E("palette") || "🎨"} Escolha uma cor para adicionar`)
+        .addOptions(options);
+
+      return interaction.reply({
+        content: `${E("palette") || "🎨"} **Adicionar cor à paleta do servidor:**\nEscolha uma das cores pré-aprovadas abaixo:`,
+        components: [new ActionRowBuilder().addComponents(select)],
+        flags: 64
+      });
     }
 
     // ─── REMOVER COR ───
     if (id === "vipconfig_remove_color") {
       const cfg = await getConfig(guildId);
-      const colors = cfg?.allowed_colors?.length > 0 ? cfg.allowed_colors : DEFAULT_COLORS;
+      const colors = cfg?.allowed_colors?.length > 0 ? cfg.allowed_colors : SAFE_PALETTE;
 
       if (colors.length === 0) {
-        return interaction.reply({ content: `${getEmoji("info")} | Não há cores para remover.`, flags: 64 });
+        return interaction.reply({ content: `${E("info")} | Não há cores para remover.`, flags: 64 });
       }
 
       const options = colors.slice(0, 25).map((c, i) => ({
-        label: c.name.replace(/[^\w\s]/g, "").trim() || `Cor ${i + 1}`,
+        label: `${c.name}`,
         description: c.hex,
         value: `remove_color_${i}`
       }));
@@ -222,12 +269,11 @@ module.exports = {
         .setPlaceholder("Escolha a cor para remover")
         .addOptions(options);
 
-      await interaction.reply({
-        content: "Selecione a cor que deseja remover:",
+      return interaction.reply({
+        content: "Selecione a cor que deseja remover da paleta:",
         components: [new ActionRowBuilder().addComponents(select)],
         flags: 64
       });
-      return true;
     }
 
     return false;
@@ -237,68 +283,34 @@ module.exports = {
     const id = interaction.customId;
     if (!id.startsWith("vipconfig_modal_")) return false;
 
+    const E = (n) => getEmoji(n) || "";
     const guildId = interaction.guild.id;
 
     // ─── MODAL DEFINIR CARGO ───
     if (id === "vipconfig_modal_role") {
       await interaction.deferUpdate();
       const roleId = interaction.fields.getTextInputValue("role_id").trim();
-      const role = interaction.guild.roles.cache.get(roleId);
+      const role = interaction.guild.roles.cache.get(roleId)
+        || await interaction.guild.roles.fetch(roleId).catch(() => null);
 
       if (!role) {
-        await interaction.followUp({ content: `${getEmoji("error")} | Cargo não encontrado. Verifique o ID e tente novamente.`, flags: 64 });
+        await interaction.followUp({
+          content: `${E("error")} | Cargo não encontrado. Verifique o ID e tente novamente.\n> Dica: clique com botão direito no cargo → **Copiar ID**.`,
+          flags: 64
+        });
         return true;
       }
 
-      await pool.query(
-        `INSERT INTO vip_role_config (guild_id, vip_role_id)
-         VALUES ($1, $2)
-         ON CONFLICT (guild_id) DO UPDATE SET vip_role_id = $2`,
-        [guildId, roleId]
-      );
+      await upsertConfig(guildId, { vip_role_id: roleId });
 
       const newCfg = await getConfig(guildId);
       const embed = await buildConfigEmbed(interaction.guild, newCfg);
       const rows = buildConfigButtons(newCfg);
       await interaction.editReply({ embeds: [embed], components: rows });
-      await interaction.followUp({ content: `${getEmoji("success")} | Cargo VIP definido: ${role}`, flags: 64 });
-      return true;
-    }
-
-    // ─── MODAL ADICIONAR COR ───
-    if (id === "vipconfig_modal_add_color") {
-      await interaction.deferUpdate();
-      const name = interaction.fields.getTextInputValue("color_name").trim();
-      let hex = interaction.fields.getTextInputValue("color_hex").trim().toUpperCase();
-
-      if (!hex.startsWith("#")) hex = "#" + hex;
-      if (!/^#[0-9A-F]{6}$/.test(hex)) {
-        await interaction.followUp({ content: `${getEmoji("error")} | HEX inválido. Use o formato \`#RRGGBB\` (ex: \`#9B59B6\`).`, flags: 64 });
-        return true;
-      }
-
-      const cfg = await getConfig(guildId);
-      const colors = cfg?.allowed_colors || [];
-      if (colors.some(c => c.hex === hex)) {
-        await interaction.followUp({ content: `${getEmoji("info")} | Essa cor já está na lista.`, flags: 64 });
-        return true;
-      }
-      if (colors.length >= 25) {
-        await interaction.followUp({ content: `${getEmoji("error")} | Limite de 25 cores atingido.`, flags: 64 });
-        return true;
-      }
-
-      colors.push({ name, hex });
-      await pool.query(
-        `UPDATE vip_role_config SET allowed_colors = $1 WHERE guild_id = $2`,
-        [JSON.stringify(colors), guildId]
-      );
-
-      const newCfg = await getConfig(guildId);
-      const embed = await buildConfigEmbed(interaction.guild, newCfg);
-      const rows = buildConfigButtons(newCfg);
-      await interaction.editReply({ embeds: [embed], components: rows });
-      await interaction.followUp({ content: `${getEmoji("success")} | Cor **${name}** (\`${hex}\`) adicionada!`, flags: 64 });
+      await interaction.followUp({
+        content: `${E("success")} | Cargo VIP definido: ${role}\nMembros com esse cargo podem usar \`/meuvip\`.`,
+        flags: 64
+      });
       return true;
     }
 
@@ -308,23 +320,52 @@ module.exports = {
   async handleSelect(interaction) {
     if (!interaction.customId.startsWith("vipconfig_select_")) return false;
 
+    const E = (n) => getEmoji(n) || "";
     const guildId = interaction.guild.id;
+
+    // ─── ADICIONAR COR SELECIONADA ───
+    if (interaction.customId === "vipconfig_select_add_color") {
+      await interaction.deferUpdate();
+      const hexRaw = interaction.values[0].replace("add_", "");
+      const hex = "#" + hexRaw.toUpperCase();
+      const found = SAFE_PALETTE.find(c => c.hex === hex);
+
+      const cfg = await getConfig(guildId);
+      const colors = cfg?.allowed_colors?.length > 0 ? [...cfg.allowed_colors] : [...SAFE_PALETTE.filter(c => c.hex !== hex)];
+      if (!colors.some(c => c.hex === hex)) colors.push(found || { name: hex, hex });
+
+      await upsertConfig(guildId, { allowed_colors: JSON.stringify(colors) });
+
+      const newCfg = await getConfig(guildId);
+      const embed = await buildConfigEmbed(interaction.guild, newCfg);
+      const rows = buildConfigButtons(newCfg);
+      await interaction.editReply({ embeds: [embed], components: rows });
+      await interaction.followUp({
+        content: `${E("success")} | Cor **${found?.name || hex}** (\`${hex}\`) adicionada à paleta!`,
+        flags: 64
+      });
+      return true;
+    }
 
     // ─── REMOVER COR SELECIONADA ───
     if (interaction.customId === "vipconfig_select_remove_color") {
       await interaction.deferUpdate();
       const idx = parseInt(interaction.values[0].replace("remove_color_", ""));
       const cfg = await getConfig(guildId);
-      const colors = cfg?.allowed_colors?.length > 0 ? cfg.allowed_colors : DEFAULT_COLORS;
+      const colors = cfg?.allowed_colors?.length > 0 ? [...cfg.allowed_colors] : [...SAFE_PALETTE];
       const removed = colors[idx];
       colors.splice(idx, 1);
 
-      await pool.query(
-        `UPDATE vip_role_config SET allowed_colors = $1 WHERE guild_id = $2`,
-        [JSON.stringify(colors), guildId]
-      );
+      await upsertConfig(guildId, { allowed_colors: JSON.stringify(colors) });
 
-      await interaction.editReply({ content: `${getEmoji("success")} | Cor **${removed?.name}** removida!`, components: [] });
+      const newCfg = await getConfig(guildId);
+      const embed = await buildConfigEmbed(interaction.guild, newCfg);
+      const rows = buildConfigButtons(newCfg);
+      await interaction.editReply({ embeds: [embed], components: rows });
+      await interaction.followUp({
+        content: `${E("success")} | Cor **${removed?.name || removed?.hex}** removida da paleta.`,
+        flags: 64
+      });
       return true;
     }
 
