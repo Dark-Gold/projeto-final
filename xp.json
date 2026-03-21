@@ -23,7 +23,7 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/852748218415579147/08e47bf809d70bf2e29c5fa0083f7d87.webp?size=128"
     },
     "722828613530943569": {
-      "xp": 37,
+      "xp": 81,
       "level": 1,
       "username": "apenas_samzin",
       "avatarURL": "https://cdn.discordapp.com/avatars/722828613530943569/1504ca734dceb774892903988f14fbc4.webp?size=128"
@@ -45,7 +45,7 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/919449152402886696/507d835368639abf67b600269e77da57.webp?size=128"
     },
     "722828613530943569": {
-      "xp": 37,
+      "xp": 59,
       "level": 1,
       "username": "apenas_samzin",
       "avatarURL": "https://cdn.discordapp.com/avatars/722828613530943569/1504ca734dceb774892903988f14fbc4.webp?size=128"
@@ -69,13 +69,13 @@
   },
   "1468112038810226901": {
     "1019580497875189830": {
-      "xp": 1725,
+      "xp": 1740,
       "level": 18,
       "username": "pistachezinho._.",
       "avatarURL": "https://cdn.discordapp.com/avatars/1019580497875189830/edbbd34bc05571c1a1e580823e486d0d.webp?size=128"
     },
     "722828613530943569": {
-      "xp": 1520,
+      "xp": 1564,
       "level": 16,
       "username": "apenas_samzin",
       "avatarURL": "https://cdn.discordapp.com/avatars/722828613530943569/1504ca734dceb774892903988f14fbc4.webp?size=128"
@@ -111,7 +111,7 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/1469385924340093060/4273a368b41285e61cdb417259d7645d.webp?size=128"
     },
     "1468523842405400672": {
-      "xp": 900,
+      "xp": 960,
       "level": 10,
       "username": "medleyyang",
       "avatarURL": "https://cdn.discordapp.com/avatars/1468523842405400672/f24e78644f23e4fbb51b31ead938a6c3.webp?size=128"
@@ -159,7 +159,7 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/1275218889575497738/0c7c6df9c268ebde5329a1e8adf4c68f.webp?size=128"
     },
     "1155163562994585620": {
-      "xp": 435,
+      "xp": 465,
       "level": 5,
       "username": "leon_scott_kennedyx",
       "avatarURL": "https://cdn.discordapp.com/avatars/1155163562994585620/7004a0065978149cd7c3d4bd0abb342b.webp?size=128"
@@ -221,6 +221,14 @@
       "level": 1,
       "username": "smktube",
       "avatarURL": "https://cdn.discordapp.com/avatars/1484947355026591851/6eeba97fbc97c5e045db3107375aac70.webp?size=128"
+    }
+  },
+  "937383261175422996": {
+    "722828613530943569": {
+      "xp": 22,
+      "level": 1,
+      "username": "apenas_samzin",
+      "avatarURL": "https://cdn.discordapp.com/avatars/722828613530943569/1504ca734dceb774892903988f14fbc4.webp?size=128"
     }
   }
 }

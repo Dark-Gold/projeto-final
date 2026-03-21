@@ -3,7 +3,9 @@ const fs = require("fs");
 const path = require("path");
 require("dotenv").config();
 
-const GUILD_ID = "722831862623633488";
+// Servidor 1: 722831862623633488 (lotado — 50/50)
+// Servidor 2: 926482945802403891 (48 slots livres)
+const GUILD_ID = "926482945802403891";
 const IMG_DIR = "/tmp/dnx_emojis";
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });

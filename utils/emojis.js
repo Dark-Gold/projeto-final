@@ -159,7 +159,7 @@ const fallbackEmojis = {
 };
 
 async function loadEmojis(client) {
-  const emojiGuildIds = ['1023357445063581776', '722831862623633488'];
+  const emojiGuildIds = ['1023357445063581776', '722831862623633488', '926482945802403891'];
   let totalLoaded = 0;
 
   for (const guildId of emojiGuildIds) {

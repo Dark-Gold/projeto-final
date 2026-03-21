@@ -312,7 +312,7 @@ client.on("messageCreate", async (message) => {
       try {
         const result = await detectToxicity(message.content);
         
-        if (result.toxic && result.score >= 60) {
+        if (result.toxic && result.score >= 70) {
           await message.delete();
           
           const severity = result.score >= 80 ? "alta" : "média";

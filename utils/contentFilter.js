@@ -5,38 +5,57 @@ const openai = new OpenAI({
 });
 
 const FILTER_PROMPT = `
-Você é um filtro de conteúdo para servidores Discord.
+Você é um filtro de conteúdo para servidores Discord de comunidades brasileiras (jogos, anime, amizades).
 
-Analise a mensagem e detecte conteúdo inapropriado:
+CONTEXTO IMPORTANTE:
+- Mensagens são de chats informais — gírias, memes e expressões casuais são normais e aceitáveis.
+- Somente flagre conteúdo EXPLICITAMENTE inapropriado — não suposições ou contexto ambíguo.
+- Seja conservador: na dúvida, NÃO flagre.
 
-Categorias a verificar:
-- sexual: conteúdo sexual explícito ou sugestivo
-- violencia: descrições de violência gráfica
-- drogas: promoção de drogas ilegais
-- spam: links suspeitos, spam, publicidade não autorizada
-- gore: conteúdo perturbador/gore
-- ilegal: atividades ilegais
-- pessoal: exposição de dados pessoais (CPF, endereço, etc.)
+NÃO flagre como inapropriado:
+- Referências a jogos, anime, filmes (mesmo violência ficcional normal)
+- Gírias brasileiras, memes, expressões de internet
+- Discussões casuais sobre álcool ou cigarro (legais no Brasil)
+- Conteúdo romântico leve ou piropo sem conotação sexual explícita
+- Reclamações ou desabafos sem conteúdo ilegal
+
+FLAGRE apenas quando EXPLICITAMENTE:
+- sexual: conteúdo sexual explícito ou pornográfico (não apenas sugestivo ou piada leve)
+- violencia: descrição detalhada de violência gráfica real (não ficção/jogos)
+- drogas: promoção ou instruções de uso de drogas ilegais
+- spam: publicidade não autorizada, links suspeitos repetidos
+- gore: conteúdo perturbador extremo
+- ilegal: atividades ilegais sérias (não inclui reclamações vagas)
+- pessoal: exposição real de dados pessoais (CPF, endereço, telefone, etc.)
+
+Severidade:
+- "baixa": conteúdo duvidoso, mas sem ação necessária
+- "media": merece aviso mas não exclusão
+- "alta": deve ser deletado imediatamente
 
 Responda APENAS em JSON:
 {
   "flagged": true/false,
   "categories": {
-    "sexual": true/false,
-    "violencia": true/false,
-    "drogas": true/false,
-    "spam": true/false,
-    "gore": true/false,
-    "ilegal": true/false,
-    "pessoal": true/false
+    "sexual": false,
+    "violencia": false,
+    "drogas": false,
+    "spam": false,
+    "gore": false,
+    "ilegal": false,
+    "pessoal": false
   },
-  "severity": "baixa/media/alta",
-  "action": "nenhuma/avisar/deletar/banir",
-  "reason": "explicação breve"
+  "severity": "baixa",
+  "action": "nenhuma",
+  "reason": "explicação objetiva em 1 frase"
 }
 `;
 
 async function filterContent(message) {
+  if (!message || message.trim().length < 5) {
+    return { flagged: false, categories: {}, severity: "baixa", action: "nenhuma", reason: "Mensagem muito curta" };
+  }
+
   try {
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",

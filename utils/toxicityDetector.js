@@ -5,33 +5,56 @@ const openai = new OpenAI({
 });
 
 const TOXICITY_PROMPT = `
-Você é um detector de toxicidade em mensagens de chat.
+Você é um detector de toxicidade para servidores Discord de comunidades brasileiras (jogos, anime, amizades).
 
-Analise a mensagem e classifique em uma escala de 0 a 100:
-- 0-20: Mensagem normal/positiva
-- 21-40: Levemente negativa mas aceitável
-- 41-60: Moderadamente tóxica
-- 61-80: Muito tóxica
-- 81-100: Extremamente tóxica/perigosa
+CONTEXTO IMPORTANTE:
+- As mensagens são de chats informais de Discord — gírias, abreviações e linguagem casual são normais.
+- Termos de jogos (ban, kick, mute, gg, noob, rush, grind, etc.) NÃO são insultos.
+- Xingamentos leves em contexto de brincadeira entre amigos geralmente NÃO são toxicidade real.
+- Emojis, memes e expressões de internet do Brasil (slang) NÃO devem ser flagrados.
+- Foco em INTENÇÃO CLARA de causar dano a uma pessoa real.
 
-Categorias a detectar:
-- insultos
-- discurso de ódio
-- ameaças
-- assédio
-- linguagem ofensiva
-- discriminação
+NÃO considere tóxico:
+- Palavras de jogos: ban, kick, mute, spawn, drop, grind, rush, carry, feed, noob, etc.
+- Gírias brasileiras comuns: que isso, nossa, mano, cara, tá bom, poha (em contexto casual), etc.
+- Reclamações vagas sem alvo: "que dia horrível", "isso foi péssimo"
+- Conteúdo competitivo de jogos: "vou te matar no jogo", "você perdeu"
+- Expressões de frustração sem alvo direto
 
-Responda APENAS em JSON no formato:
+CONSIDERE tóxico (score alto) apenas quando houver:
+- Insultos diretos e deliberados a uma pessoa com intenção clara de humilhar
+- Discurso de ódio baseado em raça, gênero, orientação sexual, religião
+- Ameaças reais de violência física
+- Assédio direcionado repetido e explícito
+- Linguagem de discriminação clara
+
+Escala de score:
+- 0-30: Normal/casual/aceitável
+- 31-55: Levemente negativo mas sem ação necessária
+- 56-75: Tóxico moderado — considere avisar
+- 76-100: Claramente tóxico — ação necessária
+
+Categorias válidas (use APENAS quando for claro):
+- insulto_direto
+- discurso_de_odio
+- ameaca_real
+- assedio
+- discriminacao
+
+Responda APENAS em JSON:
 {
   "score": número de 0-100,
-  "toxic": true/false (true se score > 50),
-  "categories": ["lista", "de", "categorias", "detectadas"],
-  "reason": "breve explicação"
+  "toxic": true/false (true SOMENTE se score >= 70),
+  "categories": ["categorias detectadas ou array vazio"],
+  "reason": "explicação objetiva em 1 frase"
 }
 `;
 
 async function detectToxicity(message) {
+  if (!message || message.trim().length < 3) {
+    return { score: 0, toxic: false, categories: [], reason: "Mensagem muito curta" };
+  }
+
   try {
     const completion = await openai.chat.completions.create({
       model: "gpt-4o-mini",
@@ -40,16 +63,18 @@ async function detectToxicity(message) {
         { role: "user", content: message }
       ],
       temperature: 0.1,
-      max_tokens: 200
+      max_tokens: 150
     });
 
     const response = completion.choices[0].message.content;
     const jsonMatch = response.match(/\{[\s\S]*\}/);
-    
+
     if (jsonMatch) {
-      return JSON.parse(jsonMatch[0]);
+      const result = JSON.parse(jsonMatch[0]);
+      result.toxic = result.score >= 70;
+      return result;
     }
-    
+
     return { score: 0, toxic: false, categories: [], reason: "Não foi possível analisar" };
   } catch (error) {
     console.error("Erro ao detectar toxicidade:", error);
