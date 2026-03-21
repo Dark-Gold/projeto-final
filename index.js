@@ -509,6 +509,7 @@ function createFakeInteraction(message, args, command) {
     async deferReply(options) {
       if (deferred || replied) return;
       deferred = true;
+      replied = true;
       replyMessage = await message.reply("⏳ Processando...");
       return replyMessage;
     },
