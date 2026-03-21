@@ -206,8 +206,13 @@ client.on("messageCreate", async (message) => {
   
   // Verifica se membro tem cargo ignorado de moderação ou IA
   const _modMember = message.member;
-  const modIgnored = _modMember && guildConfig.modIgnoredRole && _modMember.roles.cache.has(guildConfig.modIgnoredRole);
-  const aiIgnored = _modMember && guildConfig.aiIgnoredRole && _modMember.roles.cache.has(guildConfig.aiIgnoredRole);
+  // Suporte a múltiplos cargos ignorados (array) com backward compat (string)
+  const modIgnoredRoles = Array.isArray(guildConfig.modIgnoredRoles) ? guildConfig.modIgnoredRoles
+    : (guildConfig.modIgnoredRole ? [guildConfig.modIgnoredRole] : []);
+  const aiIgnoredRoles = Array.isArray(guildConfig.aiIgnoredRoles) ? guildConfig.aiIgnoredRoles
+    : (guildConfig.aiIgnoredRole ? [guildConfig.aiIgnoredRole] : []);
+  const modIgnored = _modMember && modIgnoredRoles.some(id => id && _modMember.roles.cache.has(id));
+  const aiIgnored = _modMember && aiIgnoredRoles.some(id => id && _modMember.roles.cache.has(id));
   
   // Anti-Link
   if (guildConfig.antiLink && !modIgnored) {

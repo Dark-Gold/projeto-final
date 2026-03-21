@@ -609,10 +609,10 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     if (typeof contentFilter === 'boolean') config[guildId].contentFilter = contentFilter;
     
     // Logs da Moderação com IA
-    const { aiLogChannel, modIgnoredRole, aiIgnoredRole } = req.body;
+    const { aiLogChannel, modIgnoredRoles, aiIgnoredRoles } = req.body;
     if (typeof aiLogChannel === 'string') config[guildId].aiLogChannel = aiLogChannel;
-    if (typeof modIgnoredRole === 'string') config[guildId].modIgnoredRole = modIgnoredRole;
-    if (typeof aiIgnoredRole === 'string') config[guildId].aiIgnoredRole = aiIgnoredRole;
+    if (Array.isArray(modIgnoredRoles)) config[guildId].modIgnoredRoles = modIgnoredRoles.filter(Boolean);
+    if (Array.isArray(aiIgnoredRoles)) config[guildId].aiIgnoredRoles = aiIgnoredRoles.filter(Boolean);
     
     // Punições automáticas
     if (typeof modAction === 'string') config[guildId].modAction = modAction;
@@ -3437,6 +3437,22 @@ function getDashboardHTML(user, token) {
                 });
                 return '<select class="input-field wide channel-select" id="' + id + '">' + options + '</select>';
             }
+
+            function createMultiRoleSelects(baseId, selectedIds, roles) {
+                const arr = Array.isArray(selectedIds) ? selectedIds : (selectedIds ? [selectedIds] : []);
+                let html = '<div style="display:flex;flex-direction:column;gap:6px;min-width:160px">';
+                for (let i = 0; i < 5; i++) {
+                    const sel = arr[i] || '';
+                    let options = '<option value="">— Nenhum —</option>';
+                    roles.forEach(role => {
+                        const isSelected = role.id === sel ? 'selected' : '';
+                        options += '<option value="' + role.id + '" ' + isSelected + '>@' + role.name + '</option>';
+                    });
+                    html += '<select class="input-field wide channel-select" id="' + baseId + '-' + i + '" style="font-size:12px">' + options + '</select>';
+                }
+                html += '</div>';
+                return html;
+            }
             
             function createConfigPanelContent(server, cfg, iconHtml, channels, roles) {
                 channels = channels || [];
@@ -3611,12 +3627,12 @@ function getDashboardHTML(user, token) {
                                         </div>
                                         \${createChannelSelect('modlog-' + server.id, cfg.modLogChannel, channels)}
                                     </div>
-                                    <div class="config-row">
+                                    <div class="config-row" style="align-items:flex-start">
                                         <div>
-                                            <div class="config-label">Cargo Ignorado</div>
-                                            <div class="config-hint">Cargo que ignora a moderação automática</div>
+                                            <div class="config-label">Cargos Ignorados</div>
+                                            <div class="config-hint">Até 5 cargos que ignoram a moderação automática</div>
                                         </div>
-                                        \${createRoleSelect('modignoredrole-' + server.id, cfg.modIgnoredRole, roles)}
+                                        \${createMultiRoleSelects('modignoredrole-' + server.id, cfg.modIgnoredRoles || (cfg.modIgnoredRole ? [cfg.modIgnoredRole] : []), roles)}
                                     </div>
                                 </div>
                                 
@@ -3652,12 +3668,12 @@ function getDashboardHTML(user, token) {
                                         </div>
                                         \${createChannelSelect('ailogchannel-' + server.id, cfg.aiLogChannel, channels)}
                                     </div>
-                                    <div class="config-row">
+                                    <div class="config-row" style="align-items:flex-start">
                                         <div>
-                                            <div class="config-label">Cargo Ignorado</div>
-                                            <div class="config-hint">Cargo que ignora a moderação por IA</div>
+                                            <div class="config-label">Cargos Ignorados</div>
+                                            <div class="config-hint">Até 5 cargos que ignoram a moderação por IA</div>
                                         </div>
-                                        \${createRoleSelect('aiignoredrole-' + server.id, cfg.aiIgnoredRole, roles)}
+                                        \${createMultiRoleSelects('aiignoredrole-' + server.id, cfg.aiIgnoredRoles || (cfg.aiIgnoredRole ? [cfg.aiIgnoredRole] : []), roles)}
                                     </div>
                                 </div>
                                 
@@ -4139,8 +4155,8 @@ function getDashboardHTML(user, token) {
                     toxicityDetector: document.getElementById('toxicity-' + guildId).checked,
                     contentFilter: document.getElementById('contentfilter-' + guildId).checked,
                     aiLogChannel: document.getElementById('ailogchannel-' + guildId).value || '',
-                    modIgnoredRole: document.getElementById('modignoredrole-' + guildId).value || '',
-                    aiIgnoredRole: document.getElementById('aiignoredrole-' + guildId).value || '',
+                    modIgnoredRoles: [0,1,2,3,4].map(i => { const el = document.getElementById('modignoredrole-' + guildId + '-' + i); return el ? el.value : ''; }).filter(Boolean),
+                    aiIgnoredRoles: [0,1,2,3,4].map(i => { const el = document.getElementById('aiignoredrole-' + guildId + '-' + i); return el ? el.value : ''; }).filter(Boolean),
                     modAction: document.getElementById('modaction-' + guildId).value || 'warn',
                     warnLimit: parseInt(document.getElementById('warnlimit-' + guildId).value) || 3,
                     muteTime: parseInt(document.getElementById('mutetime-' + guildId).value) || 10,
