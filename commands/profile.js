@@ -513,7 +513,7 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   ctx.textAlign = "left";
 
   const allBadges = [];
-  const MAX_BADGES = 8;
+  const MAX_BADGES = 6;
   
   for (const badge of discordBadges) {
     if (badge.image && allBadges.length < MAX_BADGES) {
@@ -545,10 +545,10 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   }
   
   if (allBadges.length > 0) {
-    const badgeSize = 28;
-    const badgeSpacing = 34;
-    const badgeStartX = width - 18 - ((allBadges.length - 1) * badgeSpacing);
-    const badgeY = 160;
+    const badgeSize = 46;
+    const badgeSpacing = 52;
+    const badgeStartX = width - 16 - (badgeSize / 2) - ((allBadges.length - 1) * badgeSpacing);
+    const badgeY = 158;
     
     allBadges.forEach((badge, i) => {
       const bx = badgeStartX + (i * badgeSpacing);
@@ -558,11 +558,15 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
       ctx.shadowBlur = 0;
 
       if (badge.image) {
-        // Custom badge PNG — already has its own circular background with glow
-        ctx.shadowColor = 'rgba(100, 80, 255, 0.4)';
-        ctx.shadowBlur = 8;
+        // Drop shadow behind badge image for depth
+        ctx.shadowColor = 'rgba(0,0,0,0.5)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 2;
         ctx.drawImage(badge.image, bx - badgeSize/2, badgeY - badgeSize/2, badgeSize, badgeSize);
         ctx.shadowBlur = 0;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 0;
       } else {
         // Fallback: dark circle + geometric shape (for badges without PNG)
         ctx.fillStyle = 'rgba(10, 10, 30, 0.7)';
@@ -608,8 +612,8 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
         }
       } else if (badge.symbol) {
         ctx.shadowColor = badge.color;
-        ctx.shadowBlur = 6;
-        ctx.font = "bold 14px Arial";
+        ctx.shadowBlur = 8;
+        ctx.font = "bold 22px Arial";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillStyle = badge.color || '#FFFFFF';
