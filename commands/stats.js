@@ -333,7 +333,7 @@ module.exports = {
     const member = interaction.guild.members.cache.get(target.id);
 
     if (!member) {
-      return interaction.editReply({ content: `${getEmoji("error")} Usuário não encontrado no servidor.` });
+      return interaction.editReply({ content: `${getEmoji("error")} | Usuário não encontrado no servidor.` });
     }
 
     const stats = getUserStats(interaction.guild.id, target.id);

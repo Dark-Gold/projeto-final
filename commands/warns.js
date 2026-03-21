@@ -35,7 +35,7 @@ module.exports = {
     )
     .addStringOption(opt =>
       opt.setName("acao")
-        .setDescription("Ação a realizar")
+        .setDescription("Escolha entre ver os avisos ou limpar todos")
         .setRequired(false)
         .addChoices(
           { name: "Ver avisos", value: "ver" },

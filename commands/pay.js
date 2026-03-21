@@ -32,7 +32,7 @@ module.exports = {
     .addIntegerOption(option =>
       option
         .setName("quantia")
-        .setDescription("Quantidade de Noxis")
+        .setDescription("Quantidade de Noxis a enviar (mín: 1)")
         .setRequired(true)
     ),
 

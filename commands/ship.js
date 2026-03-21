@@ -7,12 +7,12 @@ module.exports = {
     .setDescription("❤️ Calcular compatibilidade entre dois usuários")
     .addUserOption(opt =>
       opt.setName("pessoa1")
-        .setDescription("Primeira pessoa")
+        .setDescription("Mencione o primeiro usuário para testar a compatibilidade")
         .setRequired(true)
     )
     .addUserOption(opt =>
       opt.setName("pessoa2")
-        .setDescription("Segunda pessoa")
+        .setDescription("Mencione o segundo usuário para testar a compatibilidade")
         .setRequired(true)
     ),
 

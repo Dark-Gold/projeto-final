@@ -30,7 +30,7 @@ module.exports = {
     .setDescription("🎱 Pergunte algo à bola mágica")
     .addStringOption(opt =>
       opt.setName("pergunta")
-        .setDescription("Sua pergunta")
+        .setDescription("Digite sua pergunta para a bola mágica responder")
         .setRequired(true)
     ),
 
