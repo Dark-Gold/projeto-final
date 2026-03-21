@@ -92,7 +92,13 @@ module.exports = {
 
     const active = loadCrash();
     if (active[userId]) {
-      return interaction.reply({ content: `${getEmoji("error")} | Você já tem um jogo em andamento!`, ephemeral: true });
+      // Limpa automaticamente sessões expiradas (>35s)
+      if (Date.now() > (active[userId].startTime || 0) + 35000) {
+        delete active[userId];
+        saveCrash(active);
+      } else {
+        return interaction.reply({ content: `${getEmoji("error")} | Você já tem um jogo em andamento!`, ephemeral: true });
+      }
     }
 
     const economy = loadEconomy();

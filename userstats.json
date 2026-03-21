@@ -2,7 +2,7 @@
   "1468112038810226901": {
     "1468523842405400672": {
       "messages": {
-        "total": 20,
+        "total": 22,
         "daily": [
           {
             "time": 1774048459768,
@@ -83,6 +83,14 @@
           {
             "time": 1774050970261,
             "count": 1
+          },
+          {
+            "time": 1774051322585,
+            "count": 1
+          },
+          {
+            "time": 1774051339611,
+            "count": 1
           }
         ]
       },
@@ -91,13 +99,14 @@
         "daily": []
       },
       "channels": {
-        "💬・bate-papo": 20
+        "💬・bate-papo": 20,
+        "🤖・comandos-staff": 2
       },
       "voiceChannels": {}
     },
     "765310301012230154": {
       "messages": {
-        "total": 25,
+        "total": 29,
         "daily": [
           {
             "time": 1774048470882,
@@ -198,6 +207,22 @@
           {
             "time": 1774051002537,
             "count": 1
+          },
+          {
+            "time": 1774051082091,
+            "count": 1
+          },
+          {
+            "time": 1774051106481,
+            "count": 1
+          },
+          {
+            "time": 1774051176051,
+            "count": 1
+          },
+          {
+            "time": 1774051185640,
+            "count": 1
           }
         ]
       },
@@ -206,7 +231,8 @@
         "daily": []
       },
       "channels": {
-        "💬・bate-papo": 25
+        "💬・bate-papo": 25,
+        "📸・midia": 4
       },
       "voiceChannels": {}
     },
@@ -329,10 +355,18 @@
     },
     "722828613530943569": {
       "messages": {
-        "total": 1,
+        "total": 3,
         "daily": [
           {
             "time": 1774050326243,
+            "count": 1
+          },
+          {
+            "time": 1774051156080,
+            "count": 1
+          },
+          {
+            "time": 1774051339944,
             "count": 1
           }
         ]
@@ -342,13 +376,13 @@
         "daily": []
       },
       "channels": {
-        "🤖・comandos-staff": 1
+        "🤖・comandos-staff": 3
       },
       "voiceChannels": {}
     },
     "981377783429210122": {
       "messages": {
-        "total": 17,
+        "total": 20,
         "daily": [
           {
             "time": 1774050592729,
@@ -417,6 +451,18 @@
           {
             "time": 1774051052433,
             "count": 1
+          },
+          {
+            "time": 1774051106818,
+            "count": 1
+          },
+          {
+            "time": 1774051111292,
+            "count": 1
+          },
+          {
+            "time": 1774051130762,
+            "count": 1
           }
         ]
       },
@@ -426,7 +472,7 @@
       },
       "channels": {
         "💬・bate-papo": 15,
-        "📸・midia": 2
+        "📸・midia": 5
       },
       "voiceChannels": {}
     },

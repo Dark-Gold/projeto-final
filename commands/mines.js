@@ -144,7 +144,13 @@ module.exports = {
 
     const active = loadMines();
     if (active[userId]) {
-      return interaction.reply({ content: `${getEmoji("error")} | Você já tem um jogo em andamento! Use os botões para continuar.`, ephemeral: true });
+      // Limpa automaticamente jogos expirados
+      if (Date.now() > active[userId].expiresAt) {
+        delete active[userId];
+        saveMines(active);
+      } else {
+        return interaction.reply({ content: `${getEmoji("error")} | Você já tem um jogo em andamento! Use os botões para continuar.`, ephemeral: true });
+      }
     }
 
     const economy = loadEconomy();
