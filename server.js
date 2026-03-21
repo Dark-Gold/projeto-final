@@ -4720,7 +4720,7 @@ function getDashboardHTML(user, token) {
                 try {
                     const guildsRes = await fetch('/api/guilds?token=' + token);
                     const guildsData = await guildsRes.json();
-                    partnerGuilds = (guildsData.guilds || []).filter(g => (parseInt(g.permissions) & 0x20) !== 0);
+                    partnerGuilds = Array.isArray(guildsData) ? guildsData : (guildsData.guilds || []);
                 } catch(e) {}
 
                 // Detecta servidor do usuário logado (pelo userId)
