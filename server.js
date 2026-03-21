@@ -2608,6 +2608,10 @@ function getDashboardHTML(user, token) {
                     <span class="nav-icon" data-emoji-key="vip">⭐</span>
                     <span>Premium</span>
                 </div>
+                <div class="nav-item" onclick="showPage('roleta')">
+                    <span class="nav-icon">&#127920;</span>
+                    <span>Roleta</span>
+                </div>
                 <div class="nav-item" onclick="showPage('profile')">
                     <span class="nav-icon" data-emoji-key="denoxis">🎨</span>
                     <span>Personalização</span>
@@ -3130,17 +3134,26 @@ function getDashboardHTML(user, token) {
                         </table>
                     </div>
 
-                    <div class="rotation-section">
-                        <div class="rotation-title">&#128197; Itens de Hoje no Premium</div>
-                        <div class="rotation-cards" id="rotation-cards">
-                            <div class="loading"><div class="loading-spinner"></div></div>
-                        </div>
-                        <div id="rotation-claim-area" style="margin-top:1rem;text-align:center;"></div>
+                    <div class="bottom-cta" id="bottom-cta-section">
+                        <div class="bottom-cta-title">Pronto para ter Premium?</div>
+                        <div class="bottom-cta-sub">Cancele quando quiser. Pagamento via Pix pelo MercadoPago, aprovado na hora.</div>
+                        <div class="bottom-cta-price" id="bottom-cta-price">R$ 14,99 <span>/ mês</span></div>
+                        <button class="hero-cta-btn" onclick="subscribeNow()" id="sub-cta-btn-bottom">
+                            &#128176; Assinar agora via Pix
+                        </button>
                     </div>
+                </div>
+            </div>
 
-                    <div class="roulette-section" id="roulette-premium-section">
-                        <div class="roulette-title">&#127920; Roleta Premium</div>
-                        <div class="roulette-desc">Uma rodada por dia para ganhar Noxis e itens exclusivos!</div>
+            <!-- ===== PÁGINA: ROLETA ===== -->
+            <div id="page-roleta" class="page">
+                <div class="top-bar">
+                    <h1>&#127920; Roleta Premium</h1>
+                    <div class="top-bar-subtitle">Uma rodada por dia para ganhar Noxis e itens exclusivos</div>
+                </div>
+                <div class="content">
+                    <div class="roulette-section" id="roulette-premium-section" style="max-width:600px;margin:0 auto;">
+                        <div class="roulette-desc" style="font-size:1rem;margin-bottom:1.5rem;">Gire a roleta uma vez por dia e ganhe Noxis, XP Boost ou badges raras!</div>
                         <div class="roulette-wheel-wrap">
                             <div class="roulette-pointer">&#9660;</div>
                             <div class="roulette-wheel" id="roulette-wheel"></div>
@@ -3149,16 +3162,7 @@ function getDashboardHTML(user, token) {
                         <div class="roulette-labels" id="roulette-labels"></div>
                         <button class="spin-btn" id="spin-btn" onclick="spinRoulette()">&#127919; Girar Roleta!</button>
                         <div class="spin-result" id="spin-result"></div>
-                        <div id="roulette-sub-msg" style="margin-top:0.8rem;color:#8080a0;font-size:0.85rem;display:none;">&#128081; Disponível apenas para assinantes Premium</div>
-                    </div>
-
-                    <div class="bottom-cta" id="bottom-cta-section">
-                        <div class="bottom-cta-title">Pronto para ter Premium?</div>
-                        <div class="bottom-cta-sub">Cancele quando quiser. Pagamento via Pix pelo MercadoPago, aprovado na hora.</div>
-                        <div class="bottom-cta-price" id="bottom-cta-price">R$ 14,99 <span>/ mês</span></div>
-                        <button class="hero-cta-btn" onclick="subscribeNow()" id="sub-cta-btn-bottom">
-                            &#128176; Assinar agora via Pix
-                        </button>
+                        <div id="roulette-sub-msg" style="margin-top:0.8rem;color:#8080a0;font-size:0.85rem;display:none;">&#128081; Disponível apenas para assinantes Premium &mdash; <a href="javascript:void(0)" onclick="showPage('premium')" style="color:#a855f7;">Ver plano</a></div>
                     </div>
                 </div>
             </div>
@@ -4602,6 +4606,15 @@ function getDashboardHTML(user, token) {
                         document.getElementById('bio-input').maxLength = 200;
                         document.getElementById('bio-max').textContent = '200';
                         document.getElementById('bio-premium-hint').style.display = 'inline';
+                        const premiumFrameNames = { diamond:'Diamante', lava:'Lava', arctic:'Ártica', toxic:'Tóxica', rose:'Rosa Gold', storm:'Tempestade', sunset:'Pôr do Sol' };
+                        Object.entries(premiumFrameNames).forEach(([f, label]) => {
+                            const el = document.querySelector('[data-frame="' + f + '"]');
+                            if (el) {
+                                el.classList.remove('locked');
+                                const span = el.querySelector('span');
+                                if (span) span.textContent = label;
+                            }
+                        });
                     }
                     if (data.profile) {
                         if (data.profile.color) selectColor(data.profile.color);
@@ -4862,18 +4875,22 @@ function getDashboardHTML(user, token) {
             async function loadSubscriptionPage() {
                 try {
                     const token = getToken();
-                    const [res, claimedRes] = await Promise.all([
-                        fetch('/api/subscription/status?token=' + token),
-                        fetch('/api/subscription/claimed-today?token=' + token)
-                    ]);
+                    const res = await fetch('/api/subscription/status?token=' + token);
                     const data = await res.json();
-                    const claimedData = claimedRes.ok ? await claimedRes.json() : { claimed: false };
                     renderSubscriptionStatus(data);
-                    renderTodayRotation(data.today, data.active, claimedData.claimed);
                     renderSubscriptionOffer(data);
-                    initRoulette(data.active);
                 } catch (err) {
                     document.getElementById('sub-active-bar-container').innerHTML = '<p style="color:#ef4444;padding:1rem;">Erro ao carregar página premium</p>';
+                }
+            }
+
+            async function loadRoulettePage() {
+                try {
+                    const res = await fetch('/api/subscription/status?token=' + getToken());
+                    const data = await res.json();
+                    initRoulette(data.active);
+                } catch (err) {
+                    initRoulette(false);
                 }
             }
 
@@ -5206,7 +5223,9 @@ function getDashboardHTML(user, token) {
                 if (pageName === 'ranking') loadRanking();
                 if (pageName === 'achievements') loadAchievements();
                 if (pageName === 'premium') loadSubscriptionPage();
+                if (pageName === 'roleta') loadRoulettePage();
                 if (pageName === 'partners') loadPartners();
+                if (pageName === 'profile') { loadProfile(); loadInventory(); }
             }
 
             // ===== SERVIDORES PARCEIROS =====
@@ -5644,9 +5663,7 @@ app.get("/api/inventory", authMiddleware, async (req, res) => {
     }).filter(Boolean);
 
     try {
-      const { Pool: PgPool } = require('pg');
-      const pool2 = new PgPool({ connectionString: process.env.DATABASE_URL });
-      const premResult = await pool2.query(
+      const premResult = await vipPool.query(
         `SELECT product_id, category FROM premium_inventory WHERE user_id = $1 AND category IN ('badges','frames','titles')`,
         [userId]
       );
@@ -5657,6 +5674,9 @@ app.get("/api/inventory", authMiddleware, async (req, res) => {
         const prod = allPremiumProducts.find(p => p.id === row.product_id);
         if (prod) {
           items.push({ id: prod.id, name: prod.name, icon: prod.emoji || '🎖️', type: row.category === 'frames' ? 'frame' : row.category === 'titles' ? 'title' : 'badge', owned: true, premium: true, desc: prod.description });
+        } else {
+          const shopItem = SHOP_ITEMS.find(s => s.id === row.product_id);
+          if (shopItem) items.push({ ...shopItem, owned: true, premium: true });
         }
       }
     } catch(e) {
