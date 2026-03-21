@@ -4,6 +4,7 @@ const { addConfirmation, getConfirmation, removeConfirmation, sendConfirmation }
 const fs = require("fs");
 
 const WARNS_FILE = "./warns.json";
+const CONFIG_FILE = "./config.json";
 
 function loadWarns() {
   try {
@@ -14,6 +15,18 @@ function loadWarns() {
 
 function saveWarns(data) {
   fs.writeFileSync(WARNS_FILE, JSON.stringify(data, null, 2));
+}
+
+function loadConfig() {
+  try {
+    if (fs.existsSync(CONFIG_FILE)) return JSON.parse(fs.readFileSync(CONFIG_FILE, "utf8"));
+  } catch {}
+  return {};
+}
+
+function getGuildCfg(guildId) {
+  const cfg = loadConfig();
+  return cfg[guildId] || cfg.default || {};
 }
 
 module.exports = {
@@ -198,8 +211,61 @@ module.exports = {
       });
     } catch {}
 
+    // ========== PUNIÇÃO AUTOMÁTICA ==========
+    const guildCfg = getGuildCfg(guildId);
+    const modAction = guildCfg.modAction || "warn";
+    const warnLimit = guildCfg.warnLimit || 3;
+    const muteTime = guildCfg.muteTime || 10;
+
+    let punishmentInfo = "";
+
+    if (modAction !== "warn" && warnCount >= warnLimit) {
+      const guild = interaction.guild;
+      const member = await guild.members.fetch(targetId).catch(() => null);
+
+      if (member) {
+        const punishReason = `Punição automática: ${warnCount} avisos acumulados`;
+
+        // DM antes de punir (kick/ban removem o usuário)
+        try {
+          const punishLabels = { mute: "silenciado", kick: "expulso", ban: "banido" };
+          await member.user.send({
+            embeds: [new EmbedBuilder()
+              .setColor(0xED4245)
+              .setTitle(`🚨 Você foi ${punishLabels[modAction] || "punido"} automaticamente`)
+              .setDescription(`Servidor: **${guild.name}**`)
+              .addFields(
+                { name: "Motivo", value: `\`${punishReason}\`` },
+                { name: "Avisos acumulados", value: `\`${warnCount}\`` }
+              )
+              .setTimestamp()
+            ]
+          });
+        } catch {}
+
+        try {
+          if (modAction === "mute") {
+            await member.timeout(muteTime * 60 * 1000, punishReason);
+            punishmentInfo = `\n**🔇 | Punição automática**\nSilenciado por \`${muteTime} minutos\` (${warnLimit} avisos atingidos)`;
+          } else if (modAction === "kick") {
+            await member.kick(punishReason);
+            punishmentInfo = `\n**👢 | Punição automática**\nExpulso do servidor (${warnLimit} avisos atingidos)`;
+          } else if (modAction === "ban") {
+            await guild.bans.create(targetId, { reason: punishReason });
+            punishmentInfo = `\n**🔨 | Punição automática**\nBanido do servidor (${warnLimit} avisos atingidos)`;
+          }
+
+          // Resetar warns após punição
+          warns[guildId][targetId] = [];
+          saveWarns(warns);
+        } catch (e) {
+          punishmentInfo = `\n**⚠️ | Punição automática falhou**\nVerifique se o bot tem permissões suficientes.`;
+        }
+      }
+    }
+
     const embed = new EmbedBuilder()
-      .setColor(0xFEE75C)
+      .setColor(punishmentInfo && !punishmentInfo.includes("falhou") ? 0xED4245 : 0xFEE75C)
       .setAuthor({ name: "Sistema de Punições", iconURL: interaction.client.user.displayAvatarURL() })
       .setThumbnail(data.avatarURL)
       .setDescription(
@@ -208,7 +274,8 @@ module.exports = {
         `**🆔 | ID**\n\`${data.targetId}\`\n\n` +
         `**👮 | Moderador**\n\`${data.moderatorTag}\`\n` +
         `**📝 | Motivo**\n\`${data.motivo}\`\n` +
-        `**📊 | Total de avisos**\n\`${warnCount}\``
+        `**📊 | Total de avisos**\n\`${warnCount}\`` +
+        punishmentInfo
       )
       .setTimestamp();
 
