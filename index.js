@@ -505,7 +505,7 @@ const commandAliases = {
 };
 
 // Comandos que NÃO devem funcionar com prefixo (usam UI interativa complexa ou subcommands)
-const excludedFromPrefix = ["ticket", "atendimento", "painel", "reload", "casamento"];
+const excludedFromPrefix = ["ticket", "atendimento", "painel", "reload"];
 
 // Cria um "fake interaction" a partir de uma mensagem
 function createFakeInteraction(message, args, command) {
@@ -536,7 +536,7 @@ function createFakeInteraction(message, args, command) {
         argIndex++;
       }
     } else if (opt.type === 3) { // STRING
-      if (opt.name === "tema" || opt.name === "mensagem" || opt.name === "bio" || opt.name === "motivo" || opt.name === "reason") {
+      if (opt.name === "tema" || opt.name === "mensagem" || opt.name === "bio" || opt.name === "motivo" || opt.name === "reason" || opt.name === "pergunta" || opt.name === "texto" || opt.name === "expressao") {
         parsedOptions[opt.name] = args.slice(argIndex).join(" ");
         break;
       } else {

@@ -191,6 +191,86 @@
         "📫・chat-lideres": 8
       },
       "voiceChannels": {}
+    },
+    "1331672100607627316": {
+      "messages": {
+        "total": 2,
+        "daily": [
+          {
+            "time": 1774124550886,
+            "count": 1
+          },
+          {
+            "time": 1774124655300,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬・bate-papo": 2
+      },
+      "voiceChannels": {}
+    },
+    "1378816076791681204": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1774124632576,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬・bate-papo": 1
+      },
+      "voiceChannels": {}
+    },
+    "1468523842405400672": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1774124822587,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬・bate-papo": 1
+      },
+      "voiceChannels": {}
+    },
+    "1155163562994585620": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1774125018545,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "🤝・alianças": 1
+      },
+      "voiceChannels": {}
     }
   },
   "1472534485026213888": {
@@ -229,10 +309,14 @@
   "1085393516693299270": {
     "722828613530943569": {
       "messages": {
-        "total": 1,
+        "total": 2,
         "daily": [
           {
             "time": 1774122219283,
+            "count": 1
+          },
+          {
+            "time": 1774124694944,
             "count": 1
           }
         ]
@@ -242,7 +326,7 @@
         "daily": []
       },
       "channels": {
-        "🛠・comandos": 1
+        "🛠・comandos": 2
       },
       "voiceChannels": {}
     }
@@ -250,10 +334,14 @@
   "1023357445063581776": {
     "722828613530943569": {
       "messages": {
-        "total": 1,
+        "total": 2,
         "daily": [
           {
             "time": 1774123718278,
+            "count": 1
+          },
+          {
+            "time": 1774124567972,
             "count": 1
           }
         ]
@@ -263,7 +351,7 @@
         "daily": []
       },
       "channels": {
-        "geral": 1
+        "geral": 2
       },
       "voiceChannels": {}
     }

@@ -74,7 +74,7 @@ module.exports = {
       `Warns, bans, kicks, anti-spam, anti-link, logs detalhados e moderação assistida por IA.\n\n` +
 
       `${socialE} **Social & Diversão**\n` +
-      `Casamento, abraços, beijos, histórias geradas por IA, perfis, avatar ampliado e muito mais.\n\n` +
+      `Abraços, tapas, histórias geradas por IA, perfis personalizados, avatar ampliado, ship de casais e muito mais.\n\n` +
 
       `${funE} **Atualmente estou em ${formatNum(totalServers)} servidores**, ao lado de **${formatNum(totalUsers)} usuários** ` +
       `que podem contar comigo. São **${totalCommands} comandos** disponíveis para deixar seu servidor único.\n` +

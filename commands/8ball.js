@@ -37,8 +37,21 @@ module.exports = {
   async execute(interaction) {
     const question = interaction.options.getString("pergunta");
 
-    if (!question) {
-      return interaction.reply({ content: `${getEmoji('error')} | Faça uma pergunta. Uso: \`d.8ball <pergunta>\``, ephemeral: true });
+    if (!question || !question.trim()) {
+      const usageEmbed = new EmbedBuilder()
+        .setColor(0x5865F2)
+        .setTitle("🎱 Bola Mágica — Como usar")
+        .setDescription(
+          `Faça uma **pergunta de sim ou não** e a bola mágica responderá!\n\n` +
+          `**Slash:** \`/8ball pergunta:<sua pergunta>\`\n` +
+          `**Prefixo:** \`d.8ball <sua pergunta>\`\n\n` +
+          `**Exemplos:**\n` +
+          `> \`d.8ball Vou passar de ano?\`\n` +
+          `> \`d.8ball Hoje vai ser um bom dia?\`\n\n` +
+          `A bola pode responder: ✅ positivo, 🟡 neutro ou ❌ negativo.`
+        )
+        .setFooter({ text: "Dica: funciona melhor com perguntas de sim ou não!" });
+      return interaction.reply({ embeds: [usageEmbed], ephemeral: true });
     }
 
     const response = responses[Math.floor(Math.random() * responses.length)];
