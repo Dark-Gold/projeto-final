@@ -33,6 +33,24 @@ Preferred communication style: Simple, everyday language.
 ### AI Commands
 - `/historia` - Generate AI stories with customizable theme, genre (8 options), and length
 
+### Server Blacklist System
+- **Owner-only**: Only user `722828613530943569` can manage the blacklist manually
+- **Auto-detection on startup**: Bot scans all servers it's in at boot (5s delay) for ToS violations
+- **Auto-detection on join**: Every new server is scanned when the bot joins
+- **Violation detection** uses two layers:
+  1. **Keyword filter** (instant): Checks server name, description, channel names, vanity URL for critical terms (CSAM, raid tools, token grabbers, scam bots, etc.)
+  2. **AI confirmation** (OpenAI): If keyword match is non-critical, AI filter confirms before banning
+  3. **Bot farm detection**: Flags servers where bots outnumber humans 3:1+
+- **On violation found**: Bot leaves server → server added to `blacklist.json` → DM sent to server owner explaining why → DM sent to bot owner
+- **Storage**: `blacklist.json` stores guild ID, name, reason, violations, timestamp, and whether auto-detected
+- **Commands** (`/blacklist`):
+  - `add <guild_id> <motivo>` — Manually blacklist and leave a server
+  - `remove <guild_id>` — Remove server from blacklist
+  - `info <guild_id>` — See details of a blacklisted server
+  - `list` — Show all blacklisted servers
+  - `scan <guild_id|todos>` — Manually trigger scan on one or all active servers
+- **Utility**: `utils/blacklist.js` — All blacklist logic, keyword lists, and scan functions
+
 ### Data Persistence
 - **JSON file-based storage** for all persistent data:
   - `economy.json` - User balances and daily reward timestamps

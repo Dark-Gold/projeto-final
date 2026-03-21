@@ -14,6 +14,8 @@ const path = require("path");
 require("dotenv").config();
 const { getActiveSubscription } = require("./subscriptionUtils");
 const subCache = new Map();
+const { isBlacklisted, addToBlacklist, scanGuild, formatViolations } = require("./utils/blacklist");
+const OWNER_ID = "722828613530943569";
 
 // ===============================
 // 🤖 CLIENT
@@ -1704,14 +1706,107 @@ function saveBotGuilds() {
   console.log(`📁 Lista de servidores salva (${guilds.length} servidores)`);
 }
 
+// ===== HELPER: sair de servidor blacklistado =====
+async function leaveBlacklistedGuild(guild, reason) {
+  console.log(`🚫 Saindo do servidor blacklistado: ${guild.name} (${guild.id}) — ${reason}`);
+  try {
+    // Tentar notificar o dono do servidor antes de sair
+    const owner = await guild.fetchOwner().catch(() => null);
+    if (owner) {
+      await owner.send({
+        embeds: [{
+          color: 0xED4245,
+          title: "🚫 Denoxis saiu do seu servidor",
+          description:
+            `Seu servidor **${guild.name}** foi identificado como violando os **Termos de Serviço do Discord** e/ou as **políticas do Denoxis**.\n\n` +
+            `**Motivo:** ${reason}\n\n` +
+            `Se acredita que isso é um engano, entre em contato com o suporte.`,
+          timestamp: new Date().toISOString()
+        }]
+      }).catch(() => {});
+    }
+  } catch {}
+
+  // Notificar o dono do bot
+  try {
+    const botOwner = await guild.client.users.fetch(OWNER_ID).catch(() => null);
+    if (botOwner) {
+      await botOwner.send({
+        embeds: [{
+          color: 0xED4245,
+          title: "🤖 Bot saiu de um servidor — Blacklist automática",
+          description: `Servidor **${guild.name}** (\`${guild.id}\`) foi detectado e removido.\n**Motivo:** ${reason}`,
+          timestamp: new Date().toISOString()
+        }]
+      }).catch(() => {});
+    }
+  } catch {}
+
+  await guild.leave().catch(() => {});
+}
+
+// ===== SCAN DE NOVO SERVIDOR =====
+async function checkAndScanGuild(guild) {
+  // 1. Já está na blacklist?
+  if (isBlacklisted(guild.id)) {
+    await leaveBlacklistedGuild(guild, "Servidor está na blacklist do bot");
+    return;
+  }
+
+  // 2. Escanear conteúdo (sem IA num primeiro momento — apenas keywords críticas)
+  try {
+    await guild.members.fetch().catch(() => {});
+    const violations = await scanGuild(guild);
+
+    if (violations.length > 0) {
+      const motivo = `Violações em: ${violations.map(v => v.field).join(", ")}`;
+      addToBlacklist(guild.id, guild.name, motivo, "AUTO", violations);
+      await leaveBlacklistedGuild(guild, motivo);
+    }
+  } catch (err) {
+    console.error(`Erro ao escanear servidor ${guild.name}:`, err.message);
+  }
+}
+
 client.once("clientReady", async () => {
   console.log(`🤖 Bot online como ${client.user.tag}`);
   setClient(client);
   saveBotGuilds();
   await loadEmojis(client);
+
+  // Escanear todos os servidores atuais em background (com delay para não sobrecarregar)
+  setTimeout(async () => {
+    console.log("🔍 Iniciando scan de blacklist em todos os servidores...");
+    let flagged = 0;
+    for (const guild of client.guilds.cache.values()) {
+      if (isBlacklisted(guild.id)) {
+        await leaveBlacklistedGuild(guild, "Servidor está na blacklist do bot");
+        flagged++;
+        continue;
+      }
+      // Scan leve apenas com keywords (sem esperar IA para todos)
+      try {
+        await guild.members.fetch().catch(() => {});
+        const violations = await scanGuild(guild);
+        if (violations.length > 0) {
+          const motivo = `Violações em: ${violations.map(v => v.field).join(", ")}`;
+          addToBlacklist(guild.id, guild.name, motivo, "AUTO", violations);
+          await leaveBlacklistedGuild(guild, motivo);
+          flagged++;
+        }
+      } catch {}
+      // Aguardar 2s entre cada servidor para não sobrecarregar
+      await new Promise(r => setTimeout(r, 2000));
+    }
+    console.log(`✅ Scan de blacklist concluído. ${flagged} servidor(es) flagrado(s).`);
+  }, 5000);
 });
 
-client.on("guildCreate", () => saveBotGuilds());
+client.on("guildCreate", async (guild) => {
+  saveBotGuilds();
+  await checkAndScanGuild(guild);
+});
+
 client.on("guildDelete", () => saveBotGuilds());
 
 client.login(process.env.TOKEN);
