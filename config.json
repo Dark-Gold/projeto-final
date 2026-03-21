@@ -100,7 +100,7 @@
   },
   "1468112038810226901": {
     "prefix": "d.",
-    "atendimentoAtivo": true,
+    "atendimentoAtivo": false,
     "autoCloseTime": 15,
     "logChannel": "",
     "welcomeAtivo": false,
@@ -152,6 +152,9 @@
     "afkNick": false,
     "embedColor": "#5865f2",
     "embedFooter": "",
-    "embedTimestamp": true
+    "embedTimestamp": true,
+    "modIgnoredRole": "",
+    "aiIgnoredRole": "",
+    "logChannelGeneral": ""
   }
 }

@@ -1475,9 +1475,8 @@ app.post("/api/subscription/spin-roulette", authMiddleware, async (req, res) => 
     if (prize.noxis > 0) {
       let economy = {};
       try { economy = JSON.parse(fs.readFileSync('./economy.json', 'utf8')); } catch(e) {}
-      if (!economy[userId]) economy[userId] = { money: 0, balance: 0 };
-      economy[userId].balance = (economy[userId].balance || 0) + prize.noxis;
-      economy[userId].money   = (economy[userId].money   || 0) + prize.noxis;
+      if (!economy[userId]) economy[userId] = { money: 0, lastDaily: 0 };
+      economy[userId].money = (economy[userId].money || 0) + prize.noxis;
       fs.writeFileSync('./economy.json', JSON.stringify(economy, null, 2));
     } else if (prize.key === 'xp_boost') {
       let inv = {};
@@ -5496,7 +5495,7 @@ app.get("/api/ranking", authMiddleware, (req, res) => {
             level = Math.max(level, xp[guildId][id].level || 0);
           }
         }
-        const totalBalance = (data.money || 0) + (data.balance || 0);
+        const totalBalance = data.money || 0;
         return { id, balance: totalBalance, username, avatarURL, level };
       })
       .sort((a, b) => b.balance - a.balance)
@@ -5542,7 +5541,7 @@ app.get("/api/stats", authMiddleware, (req, res) => {
       }
     }
     
-    const totalBalance = (userEconomy.money || 0) + (userEconomy.balance || 0);
+    const totalBalance = userEconomy.money || 0;
     
     res.json({
       balance: totalBalance,
@@ -5591,7 +5590,7 @@ app.get("/api/achievements", authMiddleware, (req, res) => {
     }
     
     const dailyCount = userEconomy.dailyCount || (userEconomy.lastDaily ? 1 : 0);
-    const totalBalance = (userEconomy.money || 0) + (userEconomy.balance || 0);
+    const totalBalance = userEconomy.money || 0;
     
     const userData = {
       balance: totalBalance,
