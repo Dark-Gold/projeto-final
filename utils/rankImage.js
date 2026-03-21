@@ -71,12 +71,28 @@ async function createRankImage(guild, users, page) {
   roundRect(ctx, 12, 12, W - 24, headerH, 14);
   ctx.fill();
 
-  // Trophy icon (drawn)
-  const tx = 38, ty = 50 - 18;
+  // Troféu desenhado em canvas (sem emoji)
+  const tx = 28, ty = 18;
   ctx.fillStyle = "#FFD700";
-  ctx.font = "bold 28px Arial";
-  ctx.textAlign = "left";
-  ctx.fillText("🏆", tx - 4, ty + 28);
+  // Corpo do troféu
+  ctx.beginPath();
+  ctx.arc(tx + 12, ty + 12, 11, Math.PI, 0);
+  ctx.lineTo(tx + 23, ty + 22);
+  ctx.lineTo(tx + 1, ty + 22);
+  ctx.closePath();
+  ctx.fill();
+  // Base
+  ctx.fillRect(tx + 7, ty + 22, 10, 4);
+  ctx.fillRect(tx + 4, ty + 26, 16, 3);
+  // Alças
+  ctx.strokeStyle = "#FFD700";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(tx + 2, ty + 12, 5, Math.PI * 0.5, Math.PI * 1.5);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(tx + 22, ty + 12, 5, Math.PI * 1.5, Math.PI * 0.5);
+  ctx.stroke();
 
   // "RANKING DE XP" title
   ctx.fillStyle = "#ffffff";
@@ -125,9 +141,9 @@ async function createRankImage(guild, users, page) {
 
   // === MEDAL CONFIGS ===
   const MEDALS = {
-    1: { label: "🥇", ring: "#FFD700", glow: "rgba(255,215,0,0.35)", badge: ["#7d6200", "#FFD700"], text: "#FFD700" },
-    2: { label: "🥈", ring: "#C0C0C0", glow: "rgba(192,192,192,0.30)", badge: ["#444", "#C0C0C0"], text: "#C0C0C0" },
-    3: { label: "🥉", ring: "#CD7F32", glow: "rgba(205,127,50,0.30)", badge: ["#5a3200", "#CD7F32"], text: "#CD7F32" },
+    1: { label: "1", ring: "#FFD700", glow: "rgba(255,215,0,0.35)", badge: ["#7d6200", "#FFD700"], text: "#FFD700" },
+    2: { label: "2", ring: "#C0C0C0", glow: "rgba(192,192,192,0.30)", badge: ["#444", "#C0C0C0"], text: "#C0C0C0" },
+    3: { label: "3", ring: "#CD7F32", glow: "rgba(205,127,50,0.30)", badge: ["#5a3200", "#CD7F32"], text: "#CD7F32" },
   };
   const DEFAULT_COLORS = { ring: "#5865f2", glow: "rgba(88,101,242,0.2)", text: "#a5b4fc" };
 
@@ -223,7 +239,8 @@ async function createRankImage(guild, users, page) {
       ctx.fillStyle = "#fff";
       ctx.font = "bold 18px Arial";
       ctx.textAlign = "center";
-      ctx.fillText(user.username.charAt(0).toUpperCase(), avatarX, avatarY + 6);
+      const safeChar = user.username.replace(/[^\x20-\x7E]/g, '').charAt(0).toUpperCase() || '?';
+      ctx.fillText(safeChar, avatarX, avatarY + 6);
       ctx.textAlign = "left";
     }
 

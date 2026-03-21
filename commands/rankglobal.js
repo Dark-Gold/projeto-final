@@ -163,7 +163,8 @@ async function createRankingCanvas(users, type, client) {
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 20px Arial";
       ctx.textAlign = "center";
-      ctx.fillText(username.charAt(0).toUpperCase(), avatarX + avatarSize/2, avatarY + avatarSize/2 + 7);
+      const safeChar = username.replace(/[^\x20-\x7E]/g, '').charAt(0).toUpperCase() || '?';
+      ctx.fillText(safeChar, avatarX + avatarSize/2, avatarY + avatarSize/2 + 7);
     }
 
     ctx.textAlign = "left";
