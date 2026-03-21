@@ -23,33 +23,8 @@ const GRAY = "#94a3b8";
 const YELL = "#FEE75C";
 
 function base(ctx, glowColor = TEAL) {
-  // fundo arredondado
-  const r = 22;
+  // fundo completamente transparente
   ctx.clearRect(0, 0, SIZE, SIZE);
-  ctx.beginPath();
-  ctx.moveTo(r, 0); ctx.lineTo(SIZE - r, 0);
-  ctx.quadraticCurveTo(SIZE, 0, SIZE, r);
-  ctx.lineTo(SIZE, SIZE - r);
-  ctx.quadraticCurveTo(SIZE, SIZE, SIZE - r, SIZE);
-  ctx.lineTo(r, SIZE);
-  ctx.quadraticCurveTo(0, SIZE, 0, SIZE - r);
-  ctx.lineTo(0, r);
-  ctx.quadraticCurveTo(0, 0, r, 0);
-  ctx.closePath();
-
-  // gradiente fundo
-  const grd = ctx.createRadialGradient(HALF, HALF, 10, HALF, HALF, HALF);
-  grd.addColorStop(0, "#151c26");
-  grd.addColorStop(1, "#0a0e14");
-  ctx.fillStyle = grd;
-  ctx.fill();
-
-  // borda brilho
-  ctx.save();
-  ctx.strokeStyle = glowColor + "50";
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
 }
 
 function save(canvas, name) {

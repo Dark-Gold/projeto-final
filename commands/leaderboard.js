@@ -49,8 +49,7 @@ module.exports = {
 
         description +=
           `**${medal} ${u.username}**\n` +
-          `${getEmoji("progressao")} Nível: **${u.level}**\n` +
-          `✨ XP Total: **${u.totalXP}**\n\n`;
+          `📊 Nível: **${u.level}** • ✨ XP: **${u.totalXP}**\n\n`;
       });
 
       const embed = new EmbedBuilder()
