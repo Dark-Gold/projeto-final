@@ -85,19 +85,6 @@ module.exports = {
       })
       .setThumbnail(client.user.displayAvatarURL({ size: 512 }))
       .setDescription(description)
-      .addFields({
-        name: "⏱️ Online há",
-        value: `\`${uptime}\``,
-        inline: true
-      }, {
-        name: "🏓 Ping",
-        value: `\`${Math.round(client.ws.ping)}ms\``,
-        inline: true
-      }, {
-        name: "📦 Versão",
-        value: "`1.0.0`",
-        inline: true
-      })
       .setFooter({
         text: `Pedido por ${interaction.user.username}`,
         iconURL: interaction.user.displayAvatarURL()
