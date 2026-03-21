@@ -23,7 +23,7 @@ module.exports = {
     .addStringOption(option =>
       option
         .setName("texto")
-        .setDescription("O texto que aparecerá no seu perfil (máx. 100 chars | 200 chars para assinantes)")
+        .setDescription("📝 Texto que aparecerá no seu perfil (máx. 100 chars, ou 200 chars para assinantes)")
         .setRequired(true)
         .setMaxLength(200)
     ),

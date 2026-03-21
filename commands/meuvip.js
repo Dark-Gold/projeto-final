@@ -54,7 +54,6 @@ async function getCustomRole(guildId, userId) {
 
 async function ensureCustomRole(guild, member, cfg) {
   let customRole = await getCustomRole(guild.id, member.id);
-
   if (customRole?.role_id) {
     const exists = guild.roles.cache.get(customRole.role_id);
     if (exists) return customRole;
@@ -104,8 +103,8 @@ async function buildUserPanel(guild, member, cfg, customRole, saved = false) {
     embed
       .setDescription(
         `${E("meuvip") || "👑"} **Bem-vindo ao sistema de Cargo VIP!**\n\n` +
-        `Você tem o cargo qualificador — agora é só criar seu cargo personalizado.\n` +
-        `Ele aparecerá no servidor com a cor e o nome que você escolher!`
+        `Você tem o cargo qualificador — crie seu cargo personalizado abaixo!\n` +
+        `Ele aparecerá no servidor com a cor e nome que você escolher.`
       )
       .addFields(
         {
@@ -127,25 +126,13 @@ async function buildUserPanel(guild, member, cfg, customRole, saved = false) {
     embed
       .setDescription(
         saved
-          ? `${E("success") || "✅"} **Alterações salvas com sucesso!**\nSeu cargo foi atualizado no servidor.`
-          : `${E("meuvip") || "👑"} **Seu cargo personalizado está ativo!**\nPersonalize abaixo — mudanças aplicadas imediatamente.`
+          ? `${E("success") || "✅"} **Alterações salvas!** Seu cargo foi atualizado no servidor.`
+          : `${E("meuvip") || "👑"} **Seu cargo personalizado está ativo!**`
       )
       .addFields(
-        {
-          name: "📌 Nome do Cargo",
-          value: `${role} — \`${role.name}\``,
-          inline: true
-        },
-        {
-          name: `${E("palette") || "🎨"} Cor Atual`,
-          value: `\`${currentColor}\``,
-          inline: true
-        },
-        {
-          name: `${E("palette") || "🎨"} Cores Disponíveis`,
-          value: `**${colors.length}** opções`,
-          inline: true
-        }
+        { name: "📌 Nome", value: `${role} — \`${role.name}\``, inline: true },
+        { name: `${E("palette") || "🎨"} Cor`, value: `\`${currentColor}\``, inline: true },
+        { name: "🎨 Paleta", value: `**${colors.length}** opções`, inline: true }
       )
       .setFooter({ text: saved ? "Tudo salvo! ✨" : "Use os botões abaixo para personalizar." });
   }
@@ -155,50 +142,21 @@ async function buildUserPanel(guild, member, cfg, customRole, saved = false) {
 
 function buildMainButtons(hasRole, allowCustomName) {
   const E = (n) => getEmoji(n);
-
   if (!hasRole) {
-    return [
-      new ActionRowBuilder().addComponents(
-        new ButtonBuilder()
-          .setCustomId("meuvip_create")
-          .setLabel("Criar Meu Cargo")
-          .setStyle(ButtonStyle.Success)
-          .setEmoji("✨")
-      )
-    ];
+    return [new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId("meuvip_create").setLabel("Criar Meu Cargo").setStyle(ButtonStyle.Success).setEmoji("✨")
+    )];
   }
-
   const buttons = [
-    new ButtonBuilder()
-      .setCustomId("meuvip_change_color")
-      .setLabel("Mudar Cor")
-      .setStyle(ButtonStyle.Primary)
-      .setEmoji(E("palette") || "🎨"),
+    new ButtonBuilder().setCustomId("meuvip_change_color").setLabel("Mudar Cor").setStyle(ButtonStyle.Primary).setEmoji(E("palette") || "🎨"),
   ];
-
   if (allowCustomName !== false) {
-    buttons.push(
-      new ButtonBuilder()
-        .setCustomId("meuvip_change_name")
-        .setLabel("Mudar Nome")
-        .setStyle(ButtonStyle.Secondary)
-        .setEmoji("✏️")
-    );
+    buttons.push(new ButtonBuilder().setCustomId("meuvip_change_name").setLabel("Mudar Nome").setStyle(ButtonStyle.Secondary).setEmoji("✏️"));
   }
-
   buttons.push(
-    new ButtonBuilder()
-      .setCustomId("meuvip_save")
-      .setLabel("Salvar")
-      .setStyle(ButtonStyle.Success)
-      .setEmoji(E("success") || "✅"),
-    new ButtonBuilder()
-      .setCustomId("meuvip_reset_role")
-      .setLabel("Resetar")
-      .setStyle(ButtonStyle.Danger)
-      .setEmoji("🔄")
+    new ButtonBuilder().setCustomId("meuvip_save").setLabel("Salvar").setStyle(ButtonStyle.Success).setEmoji(E("success") || "✅"),
+    new ButtonBuilder().setCustomId("meuvip_reset_role").setLabel("Resetar").setStyle(ButtonStyle.Danger).setEmoji("🔄")
   );
-
   return [new ActionRowBuilder().addComponents(...buttons)];
 }
 
@@ -212,36 +170,28 @@ function buildColorSelectRows(colors) {
       description: c.hex,
       value: `color_${c.hex.replace("#", "")}`
     })));
-
   return [
     new ActionRowBuilder().addComponents(select),
     new ActionRowBuilder().addComponents(
-      new ButtonBuilder()
-        .setCustomId("meuvip_cancel")
-        .setLabel("Cancelar")
-        .setStyle(ButtonStyle.Secondary)
-        .setEmoji("↩️")
+      new ButtonBuilder().setCustomId("meuvip_cancel").setLabel("Cancelar").setStyle(ButtonStyle.Secondary).setEmoji("↩️")
     )
   ];
 }
 
-async function checkVipAccess(interaction, cfg) {
-  const E = (n) => getEmoji(n) || "";
-  if (!cfg?.vip_role_id) {
-    await interaction.reply({ content: `${E("error")} | Sistema VIP não configurado neste servidor.`, flags: 64 });
-    return null;
+// helper: tenta update(), se falhar tenta deferUpdate + editReply
+async function safeUpdate(interaction, data) {
+  try {
+    await interaction.update(data);
+  } catch (e) {
+    console.error("[MeuVIP] update() falhou, tentando deferUpdate+editReply:", e.message);
+    try {
+      if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+      await interaction.editReply(data);
+    } catch (e2) {
+      console.error("[MeuVIP] editReply() também falhou:", e2.message);
+      throw e2;
+    }
   }
-  const member = interaction.guild.members.cache.get(interaction.user.id)
-    || await interaction.guild.members.fetch(interaction.user.id).catch(() => null);
-  if (!member?.roles.cache.has(cfg.vip_role_id)) {
-    const vipRole = interaction.guild.roles.cache.get(cfg.vip_role_id);
-    await interaction.reply({
-      content: `${E("error")} | Você não tem o cargo VIP necessário.\n> Cargo necessário: ${vipRole || `\`${cfg.vip_role_id}\``}`,
-      flags: 64
-    });
-    return null;
-  }
-  return member;
 }
 
 module.exports = {
@@ -258,9 +208,7 @@ module.exports = {
     const cfg = await getServerConfig(guildId);
     if (!cfg?.vip_role_id) {
       return interaction.editReply({
-        content:
-          `${E("error")} | O sistema de cargo VIP **não está configurado** neste servidor.\n` +
-          `> Um administrador precisa usar \`/vipconfig\` primeiro.`
+        content: `${E("error")} | O sistema de cargo VIP **não está configurado** neste servidor.\n> Um administrador precisa usar \`/vipconfig\` primeiro.`
       });
     }
 
@@ -270,9 +218,7 @@ module.exports = {
     if (!member?.roles.cache.has(cfg.vip_role_id)) {
       const vipRole = interaction.guild.roles.cache.get(cfg.vip_role_id);
       return interaction.editReply({
-        content:
-          `${E("error")} | Você não tem o cargo VIP necessário.\n` +
-          `> Cargo necessário: ${vipRole ? vipRole.toString() : `\`${cfg.vip_role_id}\``}`
+        content: `${E("error")} | Você não tem o cargo VIP necessário.\n> Cargo necessário: ${vipRole ? vipRole.toString() : `\`${cfg.vip_role_id}\``}`
       });
     }
 
@@ -290,103 +236,89 @@ module.exports = {
     const userId = interaction.user.id;
     const E = (n) => getEmoji(n) || "";
 
-    const cfg = await getServerConfig(guildId);
+    console.log(`[MeuVIP] handleButton: id=${id} user=${userId}`);
 
-    // ─── CANCELAR — volta ao painel ───
-    if (id === "meuvip_cancel") {
-      await interaction.deferUpdate();
-      if (!cfg?.vip_role_id) {
-        await interaction.editReply({ content: `${E("error")} | Sistema VIP não configurado.`, embeds: [], components: [] });
+    try {
+      const cfg = await getServerConfig(guildId);
+
+      // ─── CANCELAR ───
+      if (id === "meuvip_cancel") {
+        const member = interaction.guild.members.cache.get(userId) || await interaction.guild.members.fetch(userId).catch(() => null);
+        const customRole = await getCustomRole(guildId, userId);
+        const hasRole = !!(customRole?.role_id && interaction.guild.roles.cache.has(customRole.role_id));
+        await safeUpdate(interaction, {
+          embeds: [await buildUserPanel(interaction.guild, member, cfg, customRole)],
+          components: buildMainButtons(hasRole, cfg?.allow_custom_name)
+        });
         return true;
       }
-      const member = interaction.guild.members.cache.get(userId) || await interaction.guild.members.fetch(userId).catch(() => null);
-      const customRole = await getCustomRole(guildId, userId);
-      const hasRole = !!(customRole?.role_id && interaction.guild.roles.cache.has(customRole.role_id));
-      await interaction.editReply({
-        embeds: [await buildUserPanel(interaction.guild, member, cfg, customRole)],
-        components: buildMainButtons(hasRole, cfg?.allow_custom_name)
-      });
-      return true;
-    }
 
-    // ─── SALVAR — feedback visual ───
-    if (id === "meuvip_save") {
-      await interaction.deferUpdate();
-      const member = interaction.guild.members.cache.get(userId) || await interaction.guild.members.fetch(userId).catch(() => null);
-      const customRole = await getCustomRole(guildId, userId);
-      const hasRole = !!(customRole?.role_id && interaction.guild.roles.cache.has(customRole.role_id));
-      await interaction.editReply({
-        embeds: [await buildUserPanel(interaction.guild, member, cfg, customRole, true)],
-        components: buildMainButtons(hasRole, cfg?.allow_custom_name)
-      });
-      return true;
-    }
-
-    const member = await checkVipAccess(interaction, cfg);
-    if (!member) return true;
-
-    // ─── CRIAR CARGO ───
-    if (id === "meuvip_create") {
-      await interaction.deferUpdate();
-      try {
-        const customRole = await ensureCustomRole(interaction.guild, member, cfg);
-        const embed = await buildUserPanel(interaction.guild, member, cfg, customRole);
-        await interaction.editReply({
-          embeds: [embed],
-          components: buildMainButtons(true, cfg.allow_custom_name)
+      // ─── SALVAR ───
+      if (id === "meuvip_save") {
+        const member = interaction.guild.members.cache.get(userId) || await interaction.guild.members.fetch(userId).catch(() => null);
+        const customRole = await getCustomRole(guildId, userId);
+        const hasRole = !!(customRole?.role_id && interaction.guild.roles.cache.has(customRole.role_id));
+        await safeUpdate(interaction, {
+          embeds: [await buildUserPanel(interaction.guild, member, cfg, customRole, true)],
+          components: buildMainButtons(hasRole, cfg?.allow_custom_name)
         });
-        await interaction.followUp({
-          content: `${E("success")} | Cargo criado com sucesso! Já aparece para você no servidor. Personalize como quiser!`,
-          flags: 64
-        });
-      } catch (e) {
-        console.error("[MeuVIP] Erro ao criar cargo:", e.message);
-        await interaction.followUp({
-          content: `${E("error")} | Não foi possível criar o cargo.\n> Verifique se o bot tem permissão **Gerenciar Cargos** e está acima dos cargos dos membros.`,
+        return true;
+      }
+
+      // verifica acesso VIP para os demais
+      if (!cfg?.vip_role_id) {
+        return interaction.reply({ content: `${E("error")} | Sistema VIP não configurado.`, flags: 64 });
+      }
+      const member = interaction.guild.members.cache.get(userId) || await interaction.guild.members.fetch(userId).catch(() => null);
+      if (!member?.roles.cache.has(cfg.vip_role_id)) {
+        const vipRole = interaction.guild.roles.cache.get(cfg.vip_role_id);
+        return interaction.reply({
+          content: `${E("error")} | Você não tem o cargo VIP.\n> Cargo necessário: ${vipRole || `\`${cfg.vip_role_id}\``}`,
           flags: 64
         });
       }
-      return true;
-    }
 
-    // ─── MUDAR COR — select inline ───
-    if (id === "meuvip_change_color") {
-      await interaction.deferUpdate();
-      const colors = cfg.allowed_colors?.length > 0 ? cfg.allowed_colors : SAFE_PALETTE;
-      const customRole = await getCustomRole(guildId, userId);
-      const embed = (await buildUserPanel(interaction.guild, member, cfg, customRole))
-        .setDescription(`${E("palette") || "🎨"} **Escolha a nova cor do seu cargo:**\n${colors.length} cores disponíveis.`);
-      await interaction.editReply({
-        embeds: [embed],
-        components: buildColorSelectRows(colors)
-      });
-      return true;
-    }
+      // ─── CRIAR CARGO ───
+      if (id === "meuvip_create") {
+        await interaction.deferUpdate();
+        const customRole = await ensureCustomRole(interaction.guild, member, cfg);
+        const embed = await buildUserPanel(interaction.guild, member, cfg, customRole);
+        await interaction.editReply({ embeds: [embed], components: buildMainButtons(true, cfg.allow_custom_name) });
+        await interaction.followUp({ content: `${E("success")} | Cargo criado! Personalize como quiser.`, flags: 64 });
+        return true;
+      }
 
-    // ─── MUDAR NOME ───
-    if (id === "meuvip_change_name") {
-      const modal = new ModalBuilder()
-        .setCustomId("meuvip_modal_name")
-        .setTitle("Personalizar Nome do Cargo VIP")
-        .addComponents(
-          new ActionRowBuilder().addComponents(
+      // ─── MUDAR COR ───
+      if (id === "meuvip_change_color") {
+        const colors = cfg.allowed_colors?.length > 0 ? cfg.allowed_colors : SAFE_PALETTE;
+        const customRole = await getCustomRole(guildId, userId);
+        const embed = (await buildUserPanel(interaction.guild, member, cfg, customRole))
+          .setDescription(`${E("palette") || "🎨"} **Escolha a nova cor do seu cargo:**\n${colors.length} cores disponíveis.`);
+        await safeUpdate(interaction, { embeds: [embed], components: buildColorSelectRows(colors) });
+        return true;
+      }
+
+      // ─── MUDAR NOME ───
+      if (id === "meuvip_change_name") {
+        const modal = new ModalBuilder()
+          .setCustomId("meuvip_modal_name")
+          .setTitle("Personalizar Nome do Cargo VIP")
+          .addComponents(new ActionRowBuilder().addComponents(
             new TextInputBuilder()
               .setCustomId("role_name")
               .setLabel("Novo nome do cargo")
-              .setPlaceholder("Ex: ⭐ Fulano VIP")
+              .setPlaceholder("Ex: ⭐ Meu Nome VIP")
               .setStyle(TextInputStyle.Short)
               .setRequired(true)
               .setMinLength(1)
               .setMaxLength(100)
-          )
-        );
-      return interaction.showModal(modal);
-    }
+          ));
+        return interaction.showModal(modal);
+      }
 
-    // ─── RESETAR ───
-    if (id === "meuvip_reset_role") {
-      await interaction.deferUpdate();
-      try {
+      // ─── RESETAR ───
+      if (id === "meuvip_reset_role") {
+        await interaction.deferUpdate();
         const customRole = await getCustomRole(guildId, userId);
         if (customRole?.role_id) {
           const role = interaction.guild.roles.cache.get(customRole.role_id);
@@ -404,11 +336,18 @@ module.exports = {
           embeds: [await buildUserPanel(interaction.guild, member, cfg, newCustomRole)],
           components: buildMainButtons(true, cfg.allow_custom_name)
         });
-        await interaction.followUp({ content: `${E("success")} | Cargo resetado para o padrão!`, flags: 64 });
-      } catch (e) {
-        await interaction.followUp({ content: `${E("error")} | Erro ao resetar cargo.`, flags: 64 });
+        await interaction.followUp({ content: `${E("success")} | Cargo resetado!`, flags: 64 });
+        return true;
       }
-      return true;
+    } catch (e) {
+      console.error(`[MeuVIP] ERRO handleButton(${id}):`, e.message, e.stack);
+      try {
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({ content: `${E("error")} | Erro inesperado: ${e.message}`, flags: 64 });
+        } else {
+          await interaction.followUp({ content: `${E("error")} | Erro inesperado: ${e.message}`, flags: 64 });
+        }
+      } catch (_) {}
     }
 
     return false;
@@ -417,22 +356,23 @@ module.exports = {
   async handleModal(interaction) {
     if (interaction.customId !== "meuvip_modal_name") return false;
 
-    await interaction.deferUpdate();
     const guildId = interaction.guild.id;
     const userId = interaction.user.id;
     const E = (n) => getEmoji(n) || "";
     const newName = interaction.fields.getTextInputValue("role_name").trim();
 
+    console.log(`[MeuVIP] handleModal: user=${userId} newName=${newName}`);
+
     try {
       const customRole = await getCustomRole(guildId, userId);
       if (!customRole?.role_id) {
-        await interaction.followUp({ content: `${E("error")} | Crie seu cargo VIP primeiro!`, flags: 64 });
+        await interaction.reply({ content: `${E("error")} | Crie seu cargo VIP primeiro!`, flags: 64 });
         return true;
       }
 
       const role = interaction.guild.roles.cache.get(customRole.role_id);
       if (!role) {
-        await interaction.followUp({ content: `${E("error")} | Cargo não encontrado no servidor.`, flags: 64 });
+        await interaction.reply({ content: `${E("error")} | Cargo não encontrado no servidor.`, flags: 64 });
         return true;
       }
 
@@ -443,20 +383,19 @@ module.exports = {
       );
 
       const cfg = await getServerConfig(guildId);
-      const member = interaction.guild.members.cache.get(userId)
-        || await interaction.guild.members.fetch(userId).catch(() => null);
+      const member = interaction.guild.members.cache.get(userId) || await interaction.guild.members.fetch(userId).catch(() => null);
       const newCustomRole = await getCustomRole(guildId, userId);
-      await interaction.editReply({
+
+      await safeUpdate(interaction, {
         embeds: [await buildUserPanel(interaction.guild, member, cfg, newCustomRole)],
         components: buildMainButtons(true, cfg?.allow_custom_name)
       });
-      await interaction.followUp({
-        content: `${E("success")} | Nome alterado para **${newName}**!`,
-        flags: 64
-      });
+      await interaction.followUp({ content: `${E("success")} | Nome alterado para **${newName}**!`, flags: 64 });
     } catch (e) {
-      console.error("[MeuVIP] Erro ao renomear:", e.message);
-      await interaction.followUp({ content: `${E("error")} | Erro ao alterar o nome.`, flags: 64 });
+      console.error(`[MeuVIP] ERRO handleModal:`, e.message, e.stack);
+      try {
+        await interaction.reply({ content: `${E("error")} | Erro ao alterar o nome: ${e.message}`, flags: 64 });
+      } catch (_) {}
     }
     return true;
   },
@@ -464,52 +403,62 @@ module.exports = {
   async handleSelect(interaction) {
     if (interaction.customId !== "meuvip_select_color") return false;
 
-    await interaction.deferUpdate();
     const guildId = interaction.guild.id;
     const userId = interaction.user.id;
     const E = (n) => getEmoji(n) || "";
     const hexRaw = interaction.values[0].replace("color_", "");
     const hex = "#" + hexRaw.toUpperCase();
 
+    console.log(`[MeuVIP] handleSelect: user=${userId} hex=${hex}`);
+
     try {
+      await interaction.deferUpdate();
+      console.log(`[MeuVIP] deferUpdate OK`);
+
       const customRole = await getCustomRole(guildId, userId);
+      console.log(`[MeuVIP] customRole role_id=${customRole?.role_id}`);
+
       if (!customRole?.role_id) {
         await interaction.followUp({ content: `${E("error")} | Crie seu cargo VIP primeiro!`, flags: 64 });
         return true;
       }
 
       const role = interaction.guild.roles.cache.get(customRole.role_id);
+      console.log(`[MeuVIP] role encontrado: ${role?.name}`);
+
       if (!role) {
-        await interaction.followUp({ content: `${E("error")} | Cargo não encontrado.`, flags: 64 });
+        await interaction.followUp({ content: `${E("error")} | Cargo não encontrado no servidor. Recrie-o.`, flags: 64 });
         return true;
       }
 
       await role.setColor(parseInt(hexRaw, 16), `VIP color — ${interaction.user.username}`);
-      await pool.query(
+      console.log(`[MeuVIP] setColor OK → ${hex}`);
+
+      const dbRes = await pool.query(
         "UPDATE vip_custom_roles SET role_color = $1 WHERE guild_id = $2 AND user_id = $3",
         [hex, guildId, userId]
       );
+      console.log(`[MeuVIP] DB update rowCount=${dbRes.rowCount}`);
 
       const cfg = await getServerConfig(guildId);
-      const member = interaction.guild.members.cache.get(userId)
-        || await interaction.guild.members.fetch(userId).catch(() => null);
+      const member = interaction.guild.members.cache.get(userId) || await interaction.guild.members.fetch(userId).catch(() => null);
       const newCustomRole = await getCustomRole(guildId, userId);
+      console.log(`[MeuVIP] newCustomRole color=${newCustomRole?.role_color}`);
 
-      const colorName = (cfg?.allowed_colors?.length > 0 ? cfg.allowed_colors : SAFE_PALETTE)
-        .find(c => c.hex === hex)?.name || hex;
+      const colorName = (cfg?.allowed_colors?.length > 0 ? cfg.allowed_colors : SAFE_PALETTE).find(c => c.hex === hex)?.name || hex;
 
-      // Volta ao painel principal atualizado
       await interaction.editReply({
         embeds: [await buildUserPanel(interaction.guild, member, cfg, newCustomRole)],
         components: buildMainButtons(true, cfg?.allow_custom_name)
       });
-      await interaction.followUp({
-        content: `${E("success")} | Cor alterada para **${colorName}** (\`${hex}\`)!\nClique em **Salvar** para confirmar.`,
-        flags: 64
-      });
+      console.log(`[MeuVIP] editReply OK`);
+
+      await interaction.followUp({ content: `${E("success")} | Cor alterada para **${colorName}** (\`${hex}\`)!`, flags: 64 });
     } catch (e) {
-      console.error("[MeuVIP] Erro ao mudar cor:", e.message);
-      await interaction.followUp({ content: `${E("error")} | Erro ao alterar a cor.`, flags: 64 });
+      console.error(`[MeuVIP] ERRO handleSelect:`, e.message, e.stack);
+      try {
+        await interaction.followUp({ content: `${E("error")} | Erro ao alterar a cor: ${e.message}`, flags: 64 });
+      } catch (_) {}
     }
     return true;
   }

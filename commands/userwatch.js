@@ -15,28 +15,28 @@ module.exports = {
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addSubcommand(sub =>
       sub.setName("lista")
-        .setDescription("Listar todos os usuários flagados")
+        .setDescription("📋 Listar todos os usuários flagados no sistema")
     )
     .addSubcommand(sub =>
       sub.setName("info")
-        .setDescription("Ver perfil de um usuário na watchlist")
-        .addStringOption(o => o.setName("user_id").setDescription("ID do usuário").setRequired(true))
+        .setDescription("🔍 Ver perfil de um usuário na watchlist")
+        .addStringOption(o => o.setName("user_id").setDescription("🆔 ID do usuário para consultar (17-20 dígitos)").setRequired(true))
     )
     .addSubcommand(sub =>
       sub.setName("ban")
-        .setDescription("Banir usuário de usar o bot")
-        .addStringOption(o => o.setName("user_id").setDescription("ID do usuário").setRequired(true))
-        .addStringOption(o => o.setName("motivo").setDescription("Motivo do ban").setRequired(true))
+        .setDescription("🚫 Banir usuário de usar o bot globalmente")
+        .addStringOption(o => o.setName("user_id").setDescription("🆔 ID do usuário a banir do bot").setRequired(true))
+        .addStringOption(o => o.setName("motivo").setDescription("📋 Motivo do ban (ex: abuso de IA, spam)").setRequired(true))
     )
     .addSubcommand(sub =>
       sub.setName("unban")
-        .setDescription("Remover ban de um usuário")
-        .addStringOption(o => o.setName("user_id").setDescription("ID do usuário").setRequired(true))
+        .setDescription("✅ Remover ban de um usuário do bot")
+        .addStringOption(o => o.setName("user_id").setDescription("🆔 ID do usuário para remover o ban").setRequired(true))
     )
     .addSubcommand(sub =>
       sub.setName("limpar")
-        .setDescription("Limpar flags de um usuário sem banir")
-        .addStringOption(o => o.setName("user_id").setDescription("ID do usuário").setRequired(true))
+        .setDescription("🧹 Limpar flags de um usuário sem banir")
+        .addStringOption(o => o.setName("user_id").setDescription("🆔 ID do usuário para limpar as flags").setRequired(true))
     ),
 
   async execute(interaction) {

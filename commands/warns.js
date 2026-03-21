@@ -151,7 +151,7 @@ module.exports = {
       const embed = new EmbedBuilder()
         .setColor(0x57F287)
         .setTitle(`${getEmoji("success")} | Avisos Limpos`)
-        .setDescription(`**<:tag:1023764733104488470> | TAG do usuário:**\n\`${target.tag}\`\n**<:id272:1462222313368981625> | ID do usuário:**\n\`${target.id}\``)
+        .setDescription(`**${getEmoji("profile") || "🏷️"} | TAG do usuário:**\n\`${target.tag}\`\n**🆔 | ID do usuário:**\n\`${target.id}\``)
         .addFields({ name: "**👮 | Moderador:**", value: `\`${interaction.user.tag}\`` })
         .setTimestamp();
 

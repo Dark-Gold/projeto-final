@@ -322,7 +322,7 @@ module.exports = {
     .setDescription("📊 Ver estatísticas de atividade no servidor")
     .addUserOption(opt =>
       opt.setName("usuario")
-        .setDescription("Usuário para ver estatísticas")
+        .setDescription("🎯 Usuário para ver estatísticas (padrão: você mesmo)")
         .setRequired(false)
     ),
 

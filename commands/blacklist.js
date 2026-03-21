@@ -12,28 +12,28 @@ module.exports = {
     .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addSubcommand(sub =>
       sub.setName("add")
-        .setDescription("Adicionar servidor à blacklist manualmente")
-        .addStringOption(o => o.setName("guild_id").setDescription("ID do servidor").setRequired(true))
-        .addStringOption(o => o.setName("motivo").setDescription("Motivo da blacklist").setRequired(true))
+        .setDescription("🚫 Adicionar servidor à blacklist manualmente")
+        .addStringOption(o => o.setName("guild_id").setDescription("🆔 ID do servidor a ser bloqueado").setRequired(true))
+        .addStringOption(o => o.setName("motivo").setDescription("📋 Motivo do bloqueio (ex: ToS, bot farm)").setRequired(true))
     )
     .addSubcommand(sub =>
       sub.setName("remove")
-        .setDescription("Remover servidor da blacklist")
-        .addStringOption(o => o.setName("guild_id").setDescription("ID do servidor").setRequired(true))
+        .setDescription("✅ Remover servidor da blacklist")
+        .addStringOption(o => o.setName("guild_id").setDescription("🆔 ID do servidor a ser removido da blacklist").setRequired(true))
     )
     .addSubcommand(sub =>
       sub.setName("info")
-        .setDescription("Ver informações de um servidor na blacklist")
-        .addStringOption(o => o.setName("guild_id").setDescription("ID do servidor").setRequired(true))
+        .setDescription("🔍 Ver informações de um servidor na blacklist")
+        .addStringOption(o => o.setName("guild_id").setDescription("🆔 ID do servidor para consultar").setRequired(true))
     )
     .addSubcommand(sub =>
       sub.setName("list")
-        .setDescription("Listar todos os servidores na blacklist")
+        .setDescription("📋 Listar todos os servidores na blacklist")
     )
     .addSubcommand(sub =>
       sub.setName("scan")
-        .setDescription("Escanear um servidor ativo em busca de violações")
-        .addStringOption(o => o.setName("guild_id").setDescription("ID do servidor (ou 'todos')").setRequired(true))
+        .setDescription("🔎 Escanear um servidor ativo em busca de violações")
+        .addStringOption(o => o.setName("guild_id").setDescription("🆔 ID do servidor a escanear (ou 'todos' para todos)").setRequired(true))
     ),
 
   async execute(interaction) {

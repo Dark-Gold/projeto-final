@@ -44,6 +44,21 @@ async function getConfig(guildId) {
   return cfg;
 }
 
+async function safeUpdate(interaction, data) {
+  try {
+    await interaction.update(data);
+  } catch (e) {
+    console.error("[VipConfig] update() falhou, tentando deferUpdate+editReply:", e.message);
+    try {
+      if (!interaction.deferred && !interaction.replied) await interaction.deferUpdate();
+      await interaction.editReply(data);
+    } catch (e2) {
+      console.error("[VipConfig] editReply() também falhou:", e2.message);
+      throw e2;
+    }
+  }
+}
+
 async function upsertConfig(guildId, fields) {
   const keys = Object.keys(fields);
   const setClauses = keys.map((k, i) => `${k} = $${i + 2}`).join(", ");
@@ -183,22 +198,20 @@ module.exports = {
     }
 
     const guildId = interaction.guild.id;
+    console.log(`[VipConfig] handleButton: id=${id} guild=${guildId}`);
 
+    try {
     // ─── CANCELAR — volta ao painel principal ───
     if (id === "vipconfig_cancel") {
-      await interaction.deferUpdate();
       const cfg = await getConfig(guildId);
-      const embed = await buildConfigEmbed(interaction.guild, cfg);
-      await interaction.editReply({ embeds: [embed], components: buildMainButtons(cfg) });
+      await safeUpdate(interaction, { embeds: [await buildConfigEmbed(interaction.guild, cfg)], components: buildMainButtons(cfg) });
       return true;
     }
 
     // ─── SALVAR — feedback visual de salvo ───
     if (id === "vipconfig_save") {
-      await interaction.deferUpdate();
       const cfg = await getConfig(guildId);
-      const embed = await buildConfigEmbed(interaction.guild, cfg, true);
-      await interaction.editReply({ embeds: [embed], components: buildMainButtons(cfg) });
+      await safeUpdate(interaction, { embeds: [await buildConfigEmbed(interaction.guild, cfg, true)], components: buildMainButtons(cfg) });
       return true;
     }
 
@@ -223,12 +236,11 @@ module.exports = {
 
     // ─── TOGGLE NOME CUSTOMIZADO ───
     if (id === "vipconfig_toggle_name") {
-      await interaction.deferUpdate();
       const cfg = await getConfig(guildId);
       const current = cfg?.allow_custom_name !== false;
       await upsertConfig(guildId, { allow_custom_name: !current });
       const newCfg = await getConfig(guildId);
-      await interaction.editReply({
+      await safeUpdate(interaction, {
         embeds: [await buildConfigEmbed(interaction.guild, newCfg)],
         components: buildMainButtons(newCfg)
       });
@@ -237,10 +249,9 @@ module.exports = {
 
     // ─── RESTAURAR PALETA PADRÃO ───
     if (id === "vipconfig_reset_colors") {
-      await interaction.deferUpdate();
       await upsertConfig(guildId, { allowed_colors: "[]" });
       const newCfg = await getConfig(guildId);
-      await interaction.editReply({
+      await safeUpdate(interaction, {
         embeds: [await buildConfigEmbed(interaction.guild, newCfg)],
         components: buildMainButtons(newCfg)
       });
@@ -249,7 +260,6 @@ module.exports = {
 
     // ─── ADICIONAR COR — select inline ───
     if (id === "vipconfig_add_color") {
-      await interaction.deferUpdate();
       const cfg = await getConfig(guildId);
       const active = cfg?.allowed_colors || [];
       const activeHexes = active.map(c => c.hex);
@@ -258,7 +268,7 @@ module.exports = {
       if (available.length === 0) {
         const embed = (await buildConfigEmbed(interaction.guild, cfg))
           .setDescription(`${E("info")} Todas as cores da paleta já estão adicionadas.\nUse **Remover Cor** para liberar espaço.`);
-        await interaction.editReply({ embeds: [embed], components: buildMainButtons(cfg) });
+        await safeUpdate(interaction, { embeds: [embed], components: buildMainButtons(cfg) });
         return true;
       }
 
@@ -272,21 +282,21 @@ module.exports = {
         })));
 
       const embed = (await buildConfigEmbed(interaction.guild, cfg))
-        .setDescription(`${E("palette") || "🎨"} **Escolha a cor para adicionar à paleta do servidor:**\nSão ${available.length} cores disponíveis para adicionar.`);
-
-      await interaction.editReply({ embeds: [embed], components: buildSelectRow(select) });
+        .setDescription(`${E("palette") || "🎨"} **Escolha a cor para adicionar à paleta:**\nSão ${available.length} cores disponíveis.`);
+      await safeUpdate(interaction, { embeds: [embed], components: buildSelectRow(select) });
       return true;
     }
 
     // ─── REMOVER COR — select inline ───
     if (id === "vipconfig_remove_color") {
-      await interaction.deferUpdate();
       const cfg = await getConfig(guildId);
       const colors = cfg?.allowed_colors?.length > 0 ? cfg.allowed_colors : SAFE_PALETTE;
 
       if (colors.length === 0) {
-        const embed = await buildConfigEmbed(interaction.guild, cfg);
-        await interaction.editReply({ embeds: [embed], components: buildMainButtons(cfg) });
+        await safeUpdate(interaction, {
+          embeds: [await buildConfigEmbed(interaction.guild, cfg)],
+          components: buildMainButtons(cfg)
+        });
         return true;
       }
 
@@ -301,9 +311,19 @@ module.exports = {
 
       const embed = (await buildConfigEmbed(interaction.guild, cfg))
         .setDescription(`${E("error") || "❌"} **Escolha a cor para remover da paleta:**\nEssa cor deixará de estar disponível para os membros VIP.`);
-
-      await interaction.editReply({ embeds: [embed], components: buildSelectRow(select) });
+      await safeUpdate(interaction, { embeds: [embed], components: buildSelectRow(select) });
       return true;
+    }
+
+    } catch (e) {
+      console.error(`[VipConfig] ERRO handleButton(${id}):`, e.message, e.stack);
+      try {
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({ content: `${getEmoji("error") || "❌"} | Erro inesperado: ${e.message}`, flags: 64 });
+        } else {
+          await interaction.followUp({ content: `${getEmoji("error") || "❌"} | Erro inesperado: ${e.message}`, flags: 64 });
+        }
+      } catch (_) {}
     }
 
     return false;
@@ -317,29 +337,34 @@ module.exports = {
     const guildId = interaction.guild.id;
 
     if (id === "vipconfig_modal_role") {
-      await interaction.deferUpdate();
-      const roleId = interaction.fields.getTextInputValue("role_id").trim();
-      const role = interaction.guild.roles.cache.get(roleId)
-        || await interaction.guild.roles.fetch(roleId).catch(() => null);
+      console.log(`[VipConfig] handleModal role: guild=${guildId}`);
+      try {
+        const roleId = interaction.fields.getTextInputValue("role_id").trim();
+        const role = interaction.guild.roles.cache.get(roleId)
+          || await interaction.guild.roles.fetch(roleId).catch(() => null);
 
-      if (!role) {
+        if (!role) {
+          await interaction.reply({
+            content: `${E("error")} | Cargo não encontrado. Verifique o ID.\n> Dica: botão direito no cargo → **Copiar ID**.`,
+            flags: 64
+          });
+          return true;
+        }
+
+        await upsertConfig(guildId, { vip_role_id: roleId });
+        const newCfg = await getConfig(guildId);
+        await safeUpdate(interaction, {
+          embeds: [await buildConfigEmbed(interaction.guild, newCfg)],
+          components: buildMainButtons(newCfg)
+        });
         await interaction.followUp({
-          content: `${E("error")} | Cargo não encontrado. Verifique o ID.\n> Dica: botão direito no cargo → **Copiar ID**.`,
+          content: `${E("success")} | Cargo VIP definido: ${role}\nMembros com esse cargo podem usar \`/meuvip\`.`,
           flags: 64
         });
-        return true;
+      } catch (e) {
+        console.error(`[VipConfig] ERRO handleModal:`, e.message, e.stack);
+        try { await interaction.reply({ content: `${E("error")} | Erro: ${e.message}`, flags: 64 }); } catch (_) {}
       }
-
-      await upsertConfig(guildId, { vip_role_id: roleId });
-      const newCfg = await getConfig(guildId);
-      await interaction.editReply({
-        embeds: [await buildConfigEmbed(interaction.guild, newCfg)],
-        components: buildMainButtons(newCfg)
-      });
-      await interaction.followUp({
-        content: `${E("success")} | Cargo VIP definido: ${role}\nMembros com esse cargo podem usar \`/meuvip\`.`,
-        flags: 64
-      });
       return true;
     }
 
@@ -349,10 +374,11 @@ module.exports = {
   async handleSelect(interaction) {
     if (!interaction.customId.startsWith("vipconfig_select_")) return false;
 
-    await interaction.deferUpdate();
     const E = (n) => getEmoji(n) || "";
     const guildId = interaction.guild.id;
+    console.log(`[VipConfig] handleSelect: id=${interaction.customId} guild=${guildId}`);
 
+    try {
     // ─── ADICIONAR COR ───
     if (interaction.customId === "vipconfig_select_add_color") {
       const hexRaw = interaction.values[0].replace("add_", "");
@@ -364,9 +390,10 @@ module.exports = {
       if (!colors.some(c => c.hex === hex)) colors.push(found || { name: hex, hex });
 
       await upsertConfig(guildId, { allowed_colors: JSON.stringify(colors) });
+      console.log(`[VipConfig] cor adicionada: ${hex}, total=${colors.length}`);
 
       const newCfg = await getConfig(guildId);
-      await interaction.editReply({
+      await safeUpdate(interaction, {
         embeds: [await buildConfigEmbed(interaction.guild, newCfg)],
         components: buildMainButtons(newCfg)
       });
@@ -386,9 +413,10 @@ module.exports = {
       colors.splice(idx, 1);
 
       await upsertConfig(guildId, { allowed_colors: JSON.stringify(colors) });
+      console.log(`[VipConfig] cor removida: ${removed?.hex}, total=${colors.length}`);
 
       const newCfg = await getConfig(guildId);
-      await interaction.editReply({
+      await safeUpdate(interaction, {
         embeds: [await buildConfigEmbed(interaction.guild, newCfg)],
         components: buildMainButtons(newCfg)
       });
@@ -397,6 +425,17 @@ module.exports = {
         flags: 64
       });
       return true;
+    }
+
+    } catch (e) {
+      console.error(`[VipConfig] ERRO handleSelect(${interaction.customId}):`, e.message, e.stack);
+      try {
+        if (!interaction.replied && !interaction.deferred) {
+          await interaction.reply({ content: `${getEmoji("error") || "❌"} | Erro inesperado: ${e.message}`, flags: 64 });
+        } else {
+          await interaction.followUp({ content: `${getEmoji("error") || "❌"} | Erro inesperado: ${e.message}`, flags: 64 });
+        }
+      } catch (_) {}
     }
 
     return false;

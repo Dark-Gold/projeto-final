@@ -637,7 +637,7 @@ module.exports = {
     .addUserOption(option =>
       option
         .setName("usuario")
-        .setDescription("Usuário para ver o perfil")
+        .setDescription("🎯 Usuário cujo perfil deseja ver (padrão: você mesmo)")
         .setRequired(false)
     ),
 
