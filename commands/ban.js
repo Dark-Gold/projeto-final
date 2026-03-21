@@ -59,6 +59,19 @@ module.exports = {
       }
     } catch {}
 
+    // Verificar permissões se o usuário ainda está no servidor
+    const memberInGuild = interaction.guild.members.cache.get(userId)
+      || await interaction.guild.members.fetch(userId).catch(() => null);
+
+    if (memberInGuild) {
+      if (!memberInGuild.bannable) {
+        return interaction.reply({ content: `${getEmoji("error")} | Não tenho permissão para banir este usuário.`, ephemeral: true });
+      }
+      if (memberInGuild.roles.highest.position >= interaction.member.roles.highest.position) {
+        return interaction.reply({ content: `${getEmoji("error")} | Você não pode banir alguém com cargo igual ou superior ao seu.`, ephemeral: true });
+      }
+    }
+
     // ========== CONFIRMAÇÃO ==========
     const confirmId = `modconfirm_ban_${interaction.user.id}_${Date.now()}`;
 
