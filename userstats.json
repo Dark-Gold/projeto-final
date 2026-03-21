@@ -2,7 +2,7 @@
   "1468112038810226901": {
     "1468523842405400672": {
       "messages": {
-        "total": 79,
+        "total": 80,
         "daily": [
           {
             "time": 1774048459768,
@@ -319,6 +319,10 @@
           {
             "time": 1774107445179,
             "count": 1
+          },
+          {
+            "time": 1774107937686,
+            "count": 1
           }
         ]
       },
@@ -327,7 +331,7 @@
         "daily": []
       },
       "channels": {
-        "💬・bate-papo": 27,
+        "💬・bate-papo": 28,
         "🤖・comandos-staff": 3,
         "🎫・knoxmis-1297562794597679175": 12,
         "📫・chat-liders": 31,
@@ -1338,7 +1342,7 @@
     },
     "1062175604088246273": {
       "messages": {
-        "total": 19,
+        "total": 21,
         "daily": [
           {
             "time": 1774050119695,
@@ -1415,6 +1419,14 @@
           {
             "time": 1774107616359,
             "count": 1
+          },
+          {
+            "time": 1774107809554,
+            "count": 1
+          },
+          {
+            "time": 1774107814579,
+            "count": 1
           }
         ]
       },
@@ -1426,13 +1438,13 @@
         "💬・bate-papo": 1,
         "🎃・dark": 6,
         "🍨・fofos": 7,
-        "🔨・chat-staff": 5
+        "🔨・chat-staff": 7
       },
       "voiceChannels": {}
     },
     "722828613530943569": {
       "messages": {
-        "total": 57,
+        "total": 60,
         "daily": [
           {
             "time": 1774050326243,
@@ -1661,6 +1673,18 @@
           {
             "time": 1774107533624,
             "count": 1
+          },
+          {
+            "time": 1774107734847,
+            "count": 1
+          },
+          {
+            "time": 1774107736685,
+            "count": 1
+          },
+          {
+            "time": 1774107738151,
+            "count": 1
           }
         ]
       },
@@ -1673,7 +1697,7 @@
         "💬・bate-papo": 11,
         "📫・chat-liders": 33,
         "🤖・comandos": 2,
-        "🔨・chat-staff": 4
+        "🔨・chat-staff": 7
       },
       "voiceChannels": {}
     },
@@ -2694,6 +2718,85 @@
       },
       "channels": {
         "🤖︰comandos": 1
+      },
+      "voiceChannels": {}
+    },
+    "853757889038254080": {
+      "messages": {
+        "total": 7,
+        "daily": [
+          {
+            "time": 1774107823848,
+            "count": 1
+          },
+          {
+            "time": 1774107873273,
+            "count": 1
+          },
+          {
+            "time": 1774107879226,
+            "count": 1
+          },
+          {
+            "time": 1774107884637,
+            "count": 1
+          },
+          {
+            "time": 1774107889156,
+            "count": 1
+          },
+          {
+            "time": 1774107895620,
+            "count": 1
+          },
+          {
+            "time": 1774107900317,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬︰chat-geral": 5,
+        "🤖︰comandos": 2
+      },
+      "voiceChannels": {}
+    },
+    "1468523842405400672": {
+      "messages": {
+        "total": 5,
+        "daily": [
+          {
+            "time": 1774107862524,
+            "count": 1
+          },
+          {
+            "time": 1774107866653,
+            "count": 1
+          },
+          {
+            "time": 1774107868780,
+            "count": 1
+          },
+          {
+            "time": 1774107906248,
+            "count": 1
+          },
+          {
+            "time": 1774107907744,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬︰chat-geral": 5
       },
       "voiceChannels": {}
     }
