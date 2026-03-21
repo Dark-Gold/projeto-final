@@ -13,15 +13,19 @@ const badgeEmojiCache = {};
 
 async function getPremiumBadges(userId) {
   try {
-    const [inventoryResult, activeSub] = await Promise.all([
+    const [inventoryResult, subResult] = await Promise.all([
       pool.query(
-        `SELECT product_id FROM premium_inventory WHERE user_id = $1 AND category = 'badges'`,
+        `SELECT product_id FROM premium_inventory WHERE user_id = $1 AND category IN ('badges', 'titles')`,
         [userId]
       ),
-      getActiveSubscription(userId)
+      pool.query(
+        `SELECT 1 FROM premium_subscriptions WHERE user_id = $1 AND expires_at > NOW()`,
+        [userId]
+      )
     ]);
     const badges = inventoryResult.rows.map(r => r.product_id);
-    if (activeSub) {
+    const hasActiveSub = subResult.rows.length > 0;
+    if (hasActiveSub) {
       const today = getTodayRotation();
       if (today && !badges.includes(today.badge)) {
         badges.push(today.badge);
@@ -491,15 +495,22 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   ctx.textAlign = "left";
 
   const allBadges = [];
+  const MAX_BADGES = 8;
   
   for (const badge of discordBadges) {
-    if (badge.image) {
+    if (badge.image && allBadges.length < MAX_BADGES) {
       allBadges.push({ image: badge.image, isDiscord: true });
     }
   }
   
-  const badgeItems = userItems.filter(id => SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type));
+  const seenItems = new Set();
+  const badgeItems = userItems.filter(id => {
+    if (seenItems.has(id)) return false;
+    seenItems.add(id);
+    return SHOP_ITEMS[id] && ['title', 'badge'].includes(SHOP_ITEMS[id].type);
+  });
   for (const itemId of badgeItems) {
+    if (allBadges.length >= MAX_BADGES) break;
     const item = SHOP_ITEMS[itemId];
     let emojiImage = null;
     
