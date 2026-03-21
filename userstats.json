@@ -2,7 +2,7 @@
   "1468112038810226901": {
     "1468523842405400672": {
       "messages": {
-        "total": 80,
+        "total": 84,
         "daily": [
           {
             "time": 1774048459768,
@@ -323,6 +323,22 @@
           {
             "time": 1774107937686,
             "count": 1
+          },
+          {
+            "time": 1774111976305,
+            "count": 1
+          },
+          {
+            "time": 1774112546202,
+            "count": 1
+          },
+          {
+            "time": 1774112548790,
+            "count": 1
+          },
+          {
+            "time": 1774112624664,
+            "count": 1
           }
         ]
       },
@@ -331,13 +347,14 @@
         "daily": []
       },
       "channels": {
-        "💬・bate-papo": 28,
+        "💬・bate-papo": 29,
         "🤖・comandos-staff": 3,
         "🎫・knoxmis-1297562794597679175": 12,
         "📫・chat-liders": 31,
         "🤖・comandos": 2,
         "🎫・4wkzj-1243928043618304010": 1,
-        "🔨・chat-staff": 3
+        "🔨・chat-staff": 5,
+        "🙋‍♂️・chamada-promo": 1
       },
       "voiceChannels": {}
     },
@@ -1342,7 +1359,7 @@
     },
     "1062175604088246273": {
       "messages": {
-        "total": 21,
+        "total": 22,
         "daily": [
           {
             "time": 1774050119695,
@@ -1427,6 +1444,10 @@
           {
             "time": 1774107814579,
             "count": 1
+          },
+          {
+            "time": 1774110961036,
+            "count": 1
           }
         ]
       },
@@ -1435,7 +1456,7 @@
         "daily": []
       },
       "channels": {
-        "💬・bate-papo": 1,
+        "💬・bate-papo": 2,
         "🎃・dark": 6,
         "🍨・fofos": 7,
         "🔨・chat-staff": 7
@@ -1444,7 +1465,7 @@
     },
     "722828613530943569": {
       "messages": {
-        "total": 60,
+        "total": 67,
         "daily": [
           {
             "time": 1774050326243,
@@ -1685,6 +1706,34 @@
           {
             "time": 1774107738151,
             "count": 1
+          },
+          {
+            "time": 1774111242304,
+            "count": 1
+          },
+          {
+            "time": 1774111244763,
+            "count": 1
+          },
+          {
+            "time": 1774111248435,
+            "count": 1
+          },
+          {
+            "time": 1774111249807,
+            "count": 1
+          },
+          {
+            "time": 1774111251281,
+            "count": 1
+          },
+          {
+            "time": 1774111257281,
+            "count": 1
+          },
+          {
+            "time": 1774111377506,
+            "count": 1
           }
         ]
       },
@@ -1694,10 +1743,11 @@
       },
       "channels": {
         "🤖・comandos-staff": 7,
-        "💬・bate-papo": 11,
+        "💬・bate-papo": 17,
         "📫・chat-liders": 33,
         "🤖・comandos": 2,
-        "🔨・chat-staff": 7
+        "🔨・chat-staff": 7,
+        "👤・pessoas": 1
       },
       "voiceChannels": {}
     },
@@ -2115,7 +2165,7 @@
     },
     "1048650079214501928": {
       "messages": {
-        "total": 16,
+        "total": 17,
         "daily": [
           {
             "time": 1774060611419,
@@ -2180,6 +2230,10 @@
           {
             "time": 1774063116432,
             "count": 1
+          },
+          {
+            "time": 1774111173124,
+            "count": 1
           }
         ]
       },
@@ -2189,7 +2243,8 @@
       },
       "channels": {
         "📸・memorias": 1,
-        "💬・bate-papo": 15
+        "💬・bate-papo": 15,
+        "🗒️・chamada": 1
       },
       "voiceChannels": {}
     },
@@ -2267,7 +2322,7 @@
     },
     "1469385924340093060": {
       "messages": {
-        "total": 7,
+        "total": 11,
         "daily": [
           {
             "time": 1774107426645,
@@ -2296,6 +2351,22 @@
           {
             "time": 1774107625775,
             "count": 1
+          },
+          {
+            "time": 1774112573368,
+            "count": 1
+          },
+          {
+            "time": 1774112579286,
+            "count": 1
+          },
+          {
+            "time": 1774112608708,
+            "count": 1
+          },
+          {
+            "time": 1774112656316,
+            "count": 1
           }
         ]
       },
@@ -2304,9 +2375,11 @@
         "daily": []
       },
       "channels": {
-        "🔨・chat-staff": 4,
+        "🔨・chat-staff": 6,
         "🤖・comandos": 2,
-        "💬・bate-papo": 1
+        "💬・bate-papo": 1,
+        "🙋‍♂️・chamada-promo": 1,
+        "🕷・dark": 1
       },
       "voiceChannels": {}
     }
@@ -2723,7 +2796,7 @@
     },
     "853757889038254080": {
       "messages": {
-        "total": 7,
+        "total": 8,
         "daily": [
           {
             "time": 1774107823848,
@@ -2752,6 +2825,10 @@
           {
             "time": 1774107900317,
             "count": 1
+          },
+          {
+            "time": 1774108091259,
+            "count": 1
           }
         ]
       },
@@ -2760,14 +2837,14 @@
         "daily": []
       },
       "channels": {
-        "💬︰chat-geral": 5,
+        "💬︰chat-geral": 6,
         "🤖︰comandos": 2
       },
       "voiceChannels": {}
     },
     "1468523842405400672": {
       "messages": {
-        "total": 5,
+        "total": 8,
         "daily": [
           {
             "time": 1774107862524,
@@ -2788,6 +2865,18 @@
           {
             "time": 1774107907744,
             "count": 1
+          },
+          {
+            "time": 1774108187691,
+            "count": 1
+          },
+          {
+            "time": 1774108189823,
+            "count": 1
+          },
+          {
+            "time": 1774112603695,
+            "count": 1
           }
         ]
       },
@@ -2796,7 +2885,26 @@
         "daily": []
       },
       "channels": {
-        "💬︰chat-geral": 5
+        "💬︰chat-geral": 8
+      },
+      "voiceChannels": {}
+    },
+    "1420524003218554921": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1774112569412,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬︰chat-geral": 1
       },
       "voiceChannels": {}
     }

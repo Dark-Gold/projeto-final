@@ -1,0 +1,142 @@
+{
+  "dnx_ban": {
+    "id": "1484960534410563755",
+    "name": "dnx_ban",
+    "guildId": "722831862623633488"
+  },
+  "dnx_clear": {
+    "id": "1484960538487296242",
+    "name": "dnx_clear",
+    "guildId": "722831862623633488"
+  },
+  "dnx_coins": {
+    "id": "1484960542056775852",
+    "name": "dnx_coins",
+    "guildId": "722831862623633488"
+  },
+  "dnx_cooldown": {
+    "id": "1484960546624241827",
+    "name": "dnx_cooldown",
+    "guildId": "722831862623633488"
+  },
+  "dnx_error": {
+    "id": "1484960550428475547",
+    "name": "dnx_error",
+    "guildId": "722831862623633488"
+  },
+  "dnx_gift": {
+    "id": "1484960553964273794",
+    "name": "dnx_gift",
+    "guildId": "722831862623633488"
+  },
+  "dnx_giveaway": {
+    "id": "1484960557562859541",
+    "name": "dnx_giveaway",
+    "guildId": "722831862623633488"
+  },
+  "dnx_info": {
+    "id": "1484960561220423870",
+    "name": "dnx_info",
+    "guildId": "722831862623633488"
+  },
+  "dnx_kick": {
+    "id": "1484960565217722579",
+    "name": "dnx_kick",
+    "guildId": "722831862623633488"
+  },
+  "dnx_leaderboard": {
+    "id": "1484960568581427463",
+    "name": "dnx_leaderboard",
+    "guildId": "722831862623633488"
+  },
+  "dnx_levelup": {
+    "id": "1484960572138324101",
+    "name": "dnx_levelup",
+    "guildId": "722831862623633488"
+  },
+  "dnx_lock": {
+    "id": "1484960576307331236",
+    "name": "dnx_lock",
+    "guildId": "722831862623633488"
+  },
+  "dnx_mod": {
+    "id": "1484960579927146668",
+    "name": "dnx_mod",
+    "guildId": "722831862623633488"
+  },
+  "dnx_mute": {
+    "id": "1484960583794168069",
+    "name": "dnx_mute",
+    "guildId": "722831862623633488"
+  },
+  "dnx_pay": {
+    "id": "1484960587841671270",
+    "name": "dnx_pay",
+    "guildId": "722831862623633488"
+  },
+  "dnx_premium": {
+    "id": "1484960592463794228",
+    "name": "dnx_premium",
+    "guildId": "722831862623633488"
+  },
+  "dnx_profile": {
+    "id": "1484960596238794794",
+    "name": "dnx_profile",
+    "guildId": "722831862623633488"
+  },
+  "dnx_rank": {
+    "id": "1484960599531327489",
+    "name": "dnx_rank",
+    "guildId": "722831862623633488"
+  },
+  "dnx_settings": {
+    "id": "1484960603620511774",
+    "name": "dnx_settings",
+    "guildId": "722831862623633488"
+  },
+  "dnx_slowmode": {
+    "id": "1484960606967697508",
+    "name": "dnx_slowmode",
+    "guildId": "722831862623633488"
+  },
+  "dnx_story": {
+    "id": "1484960610906017792",
+    "name": "dnx_story",
+    "guildId": "722831862623633488"
+  },
+  "dnx_success": {
+    "id": "1484960614299205852",
+    "name": "dnx_success",
+    "guildId": "722831862623633488"
+  },
+  "dnx_ticket": {
+    "id": "1484960617700917348",
+    "name": "dnx_ticket",
+    "guildId": "722831862623633488"
+  },
+  "dnx_unlock": {
+    "id": "1484960621140381896",
+    "name": "dnx_unlock",
+    "guildId": "722831862623633488"
+  },
+  "dnx_vip": {
+    "id": "1484960624537501907",
+    "name": "dnx_vip",
+    "guildId": "722831862623633488"
+  },
+  "dnx_warn": {
+    "id": "1484960627977097388",
+    "name": "dnx_warn",
+    "guildId": "722831862623633488"
+  },
+  "dnx_work": {
+    "id": "1484960631630074056",
+    "name": "dnx_work",
+    "guildId": "722831862623633488"
+  },
+  "dnx_xp": {
+    "id": "1484960635107410121",
+    "name": "dnx_xp",
+    "guildId": "722831862623633488"
+  }
+}
