@@ -1469,11 +1469,47 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
 
+    // BOTÕES DO VIPCONFIG (admin)
+    if (interaction.isButton() && interaction.customId.startsWith("vipconfig_")) {
+      const vipconfigCmd = client.commands.get("vipconfig");
+      if (vipconfigCmd && vipconfigCmd.handleButton) {
+        await vipconfigCmd.handleButton(interaction);
+      }
+      return;
+    }
+
+    // BOTÕES DO MEUVIP (usuário)
+    if (interaction.isButton() && interaction.customId.startsWith("meuvip_")) {
+      const meuvipCmd = client.commands.get("meuvip");
+      if (meuvipCmd && meuvipCmd.handleButton) {
+        await meuvipCmd.handleButton(interaction);
+      }
+      return;
+    }
+
     // SELECT MENUS DO RPG
     if (interaction.isStringSelectMenu() && interaction.customId.startsWith("rpg_")) {
       const rpgCommand = client.commands.get("rpg");
       if (rpgCommand && rpgCommand.handleSelectMenu) {
         await rpgCommand.handleSelectMenu(interaction);
+      }
+      return;
+    }
+
+    // SELECT MENUS DO VIPCONFIG
+    if (interaction.isStringSelectMenu() && interaction.customId.startsWith("vipconfig_select_")) {
+      const vipconfigCmd = client.commands.get("vipconfig");
+      if (vipconfigCmd && vipconfigCmd.handleSelect) {
+        await vipconfigCmd.handleSelect(interaction);
+      }
+      return;
+    }
+
+    // SELECT MENUS DO MEUVIP
+    if (interaction.isStringSelectMenu() && interaction.customId.startsWith("meuvip_select_")) {
+      const meuvipCmd = client.commands.get("meuvip");
+      if (meuvipCmd && meuvipCmd.handleSelect) {
+        await meuvipCmd.handleSelect(interaction);
       }
       return;
     }
@@ -1755,6 +1791,24 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
     
+    // MODAIS DO VIPCONFIG
+    if (interaction.isModalSubmit() && interaction.customId.startsWith("vipconfig_modal_")) {
+      const vipconfigCmd = client.commands.get("vipconfig");
+      if (vipconfigCmd && vipconfigCmd.handleModal) {
+        await vipconfigCmd.handleModal(interaction);
+      }
+      return;
+    }
+
+    // MODAIS DO MEUVIP
+    if (interaction.isModalSubmit() && interaction.customId === "meuvip_modal_name") {
+      const meuvipCmd = client.commands.get("meuvip");
+      if (meuvipCmd && meuvipCmd.handleModal) {
+        await meuvipCmd.handleModal(interaction);
+      }
+      return;
+    }
+
     // SORTEIO - MODAIS
     if (interaction.isModalSubmit() && interaction.customId.startsWith("giveaway_modal_")) {
       const sorteioCmd = client.commands.get("sorteio");

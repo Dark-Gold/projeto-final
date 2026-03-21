@@ -75,7 +75,7 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/1019580497875189830/edbbd34bc05571c1a1e580823e486d0d.webp?size=128"
     },
     "722828613530943569": {
-      "xp": 1168,
+      "xp": 1190,
       "level": 12,
       "username": "apenas_samzin",
       "avatarURL": "https://cdn.discordapp.com/avatars/722828613530943569/1504ca734dceb774892903988f14fbc4.webp?size=128"
@@ -105,13 +105,13 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/1191445201030479953/0b09fcca4015682554f9e470cf44f105.webp?size=128"
     },
     "1469385924340093060": {
-      "xp": 15,
+      "xp": 75,
       "level": 1,
       "username": "deadu.xitos",
       "avatarURL": "https://cdn.discordapp.com/avatars/1469385924340093060/4273a368b41285e61cdb417259d7645d.webp?size=128"
     },
     "1468523842405400672": {
-      "xp": 555,
+      "xp": 585,
       "level": 6,
       "username": "medleyyang",
       "avatarURL": "https://cdn.discordapp.com/avatars/1468523842405400672/23487f7c2b0bd20afd8caba5f42d8a2a.webp?size=128"
@@ -159,13 +159,13 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/1275218889575497738/0c7c6df9c268ebde5329a1e8adf4c68f.webp?size=128"
     },
     "1155163562994585620": {
-      "xp": 15,
+      "xp": 60,
       "level": 1,
       "username": "leon_scott_kennedyx",
       "avatarURL": "https://cdn.discordapp.com/avatars/1155163562994585620/7004a0065978149cd7c3d4bd0abb342b.webp?size=128"
     },
     "1062175604088246273": {
-      "xp": 15,
+      "xp": 90,
       "level": 1,
       "username": "bella.lunar",
       "avatarURL": "https://cdn.discordapp.com/avatars/1062175604088246273/206e59d7cdd838c2761d837dc2e9ee96.webp?size=128"
@@ -189,6 +189,14 @@
       "level": 3,
       "username": "dogu77y",
       "avatarURL": "https://cdn.discordapp.com/avatars/1458296414479323249/c3d3e8061d3a864b68da20f46d5b3312.webp?size=128"
+    }
+  },
+  "1472534485026213888": {
+    "722828613530943569": {
+      "xp": 22,
+      "level": 1,
+      "username": "apenas_samzin",
+      "avatarURL": "https://cdn.discordapp.com/avatars/722828613530943569/1504ca734dceb774892903988f14fbc4.webp?size=128"
     }
   }
 }
