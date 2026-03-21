@@ -516,7 +516,7 @@
     },
     "1019580497875189830": {
       "messages": {
-        "total": 181,
+        "total": 182,
         "daily": [
           {
             "time": 1774049249087,
@@ -1241,6 +1241,10 @@
           {
             "time": 1774074583838,
             "count": 1
+          },
+          {
+            "time": 1774082810709,
+            "count": 1
           }
         ]
       },
@@ -1253,7 +1257,7 @@
         "💬・bate-papo": 29,
         "🌈・cores": 1,
         "📫・chat-liders": 130,
-        "🤖・comandos-staff": 7,
+        "🤖・comandos-staff": 8,
         "🎫・knoxmis-1297562794597679175": 5,
         "🤝・alianças": 1,
         "🧑‍💻・contratados": 1,
