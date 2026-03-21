@@ -22,7 +22,7 @@ module.exports = {
     const userInput = interaction.options.getString("usuario");
     const minutes = interaction.options.getInteger("tempo");
     const reason = interaction.options.getString("motivo") || "Sem motivo especificado";
-    const effectiveMinutes = minutes || 5;
+    const effectiveMinutes = minutes || 40320;
 
     // ================= HELP =================
     if (!userInput) {
@@ -40,13 +40,13 @@ module.exports = {
             name: "📋 Parâmetros",
             value:
               "**`@usuário ou ID`** — Menção ou ID do membro a silenciar. *(obrigatório)*\n" +
-              "**`minutos`** — Duração do silenciamento em minutos. Padrão: `5`. Máximo: `40320` (28 dias). *(opcional)*\n" +
+              "**`minutos`** — Duração do silenciamento em minutos. Padrão: `40320` (28 dias). *(opcional)*\n" +
               "**`motivo`** — Razão do silenciamento, registrada nos logs. *(opcional)*"
           },
           {
             name: "💡 Exemplos",
             value:
-              "`d.mute @Usuário` — silencia por 5 minutos (padrão)\n" +
+              "`d.mute @Usuário` — silencia por 28 dias (permanente)\n" +
               "`d.mute @Usuário 10 Flood no chat`\n" +
               "`d.mute @Usuário 60 Discussão desnecessária`\n" +
               "`d.mute @Usuário 1440` — silencia por 1 dia"
