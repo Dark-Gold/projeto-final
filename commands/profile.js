@@ -558,17 +558,10 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
       ctx.shadowBlur = 0;
 
       if (badge.image) {
-        if (badge.isDiscord) {
-          // Discord badges have transparent backgrounds — white glow makes them visible on dark card
-          ctx.shadowColor = 'rgba(255, 255, 255, 0.55)';
-          ctx.shadowBlur = 12;
-        } else {
-          // Shop badges have their own colorful background — just a subtle drop shadow
-          ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-          ctx.shadowBlur = 6;
-          ctx.shadowOffsetX = 1;
-          ctx.shadowOffsetY = 2;
-        }
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 2;
         ctx.drawImage(badge.image, bx - badgeSize/2, badgeY - badgeSize/2, badgeSize, badgeSize);
         ctx.shadowBlur = 0;
         ctx.shadowOffsetX = 0;
