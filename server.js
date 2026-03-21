@@ -1427,6 +1427,90 @@ app.get("/api/subscription/claimed-today", authMiddleware, async (req, res) => {
 });
 
 
+// ================= ROLETA PREMIUM =================
+const ROULETTE_PRIZES_SERVER = [
+  { key: 'noxis_100',  label: '100 Noxis',    noxis: 100,  index: 0, weight: 30 },
+  { key: 'noxis_300',  label: '300 Noxis',    noxis: 300,  index: 1, weight: 25 },
+  { key: 'noxis_750',  label: '750 Noxis',    noxis: 750,  index: 2, weight: 20 },
+  { key: 'noxis_1500', label: '1.500 Noxis',  noxis: 1500, index: 3, weight: 10 },
+  { key: 'noxis_3000', label: '3.000 Noxis',  noxis: 3000, index: 4, weight: 7  },
+  { key: 'xp_boost',   label: 'XP Boost 1h',  noxis: 0,    index: 5, weight: 5  },
+  { key: 'badge_luck', label: 'Badge Sorte',   noxis: 0,    index: 6, weight: 2  },
+  { key: 'noxis_5000', label: '5.000 Noxis',  noxis: 5000, index: 7, weight: 1  }
+];
+
+function weightedRandom(prizes) {
+  const total = prizes.reduce((s, p) => s + p.weight, 0);
+  let r = Math.random() * total;
+  for (const p of prizes) { r -= p.weight; if (r <= 0) return p; }
+  return prizes[prizes.length - 1];
+}
+
+app.post("/api/subscription/spin-roulette", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const sub = await getActiveSubscription(userId);
+    if (!sub) return res.status(403).json({ error: "Você precisa de uma assinatura Premium para usar a roleta." });
+
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const spinMarkerId = `spin_${todayStr}`;
+    const { Pool: PgPool } = require('pg');
+    const pool2 = new PgPool({ connectionString: process.env.DATABASE_URL });
+
+    const alreadySpun = await pool2.query(
+      `SELECT id FROM premium_inventory WHERE user_id = $1 AND product_id = $2`,
+      [userId, spinMarkerId]
+    );
+    if (alreadySpun.rows.length > 0) return res.status(409).json({ error: "Você já girou a roleta hoje. Volte amanhã!" });
+
+    const prize = weightedRandom(ROULETTE_PRIZES_SERVER);
+
+    await pool2.query(
+      `INSERT INTO premium_inventory (user_id, product_id, category) VALUES ($1, $2, 'spin') ON CONFLICT DO NOTHING`,
+      [userId, spinMarkerId]
+    );
+
+    if (prize.noxis > 0) {
+      let economy = {};
+      try { economy = JSON.parse(fs.readFileSync('./economy.json', 'utf8')); } catch(e) {}
+      if (!economy[userId]) economy[userId] = { money: 0, balance: 0 };
+      economy[userId].balance = (economy[userId].balance || 0) + prize.noxis;
+      economy[userId].money   = (economy[userId].money   || 0) + prize.noxis;
+      fs.writeFileSync('./economy.json', JSON.stringify(economy, null, 2));
+    } else if (prize.key === 'xp_boost') {
+      let inv = {};
+      try { inv = JSON.parse(fs.readFileSync('./inventory.json', 'utf8')); } catch(e) {}
+      if (!inv[userId]) inv[userId] = [];
+      inv[userId].push('xp_boost');
+      fs.writeFileSync('./inventory.json', JSON.stringify(inv, null, 2));
+    } else if (prize.key === 'badge_luck') {
+      await pool2.query(
+        `INSERT INTO premium_inventory (user_id, product_id, category) VALUES ($1, 'badge_star', 'badges') ON CONFLICT DO NOTHING`,
+        [userId]
+      );
+    }
+
+    res.json({ success: true, prizeIndex: prize.index, label: prize.label, noxis: prize.noxis });
+  } catch (err) {
+    console.error("Erro na roleta:", err);
+    res.status(500).json({ error: "Erro interno na roleta." });
+  }
+});
+
+app.get("/api/subscription/spun-today", authMiddleware, async (req, res) => {
+  try {
+    const userId = req.userSession.user.id;
+    const todayStr = new Date().toISOString().slice(0, 10);
+    const { Pool: PgPool } = require('pg');
+    const pool2 = new PgPool({ connectionString: process.env.DATABASE_URL });
+    const result = await pool2.query(
+      `SELECT id FROM premium_inventory WHERE user_id = $1 AND product_id = $2`,
+      [userId, `spin_${todayStr}`]
+    );
+    res.json({ spun: result.rows.length > 0 });
+  } catch(e) { res.json({ spun: false }); }
+});
+
 // ================= PERFIL =================
 const PROFILES_FILE = "./profiles.json";
 
@@ -1454,7 +1538,7 @@ app.get("/api/profile", authMiddleware, async (req, res) => {
   }
 });
 
-const SUBSCRIBER_BANNERS = ['sub_cosmic','sub_matrix','sub_mystic','sub_ember','sub_crystal','sub_void','sub_aurora2','sub_prism'];
+const SUBSCRIBER_BANNERS = ['sub_cosmic','sub_matrix','sub_mystic','sub_ember','sub_crystal','sub_void','sub_aurora2','sub_prism','storm','tropical','rose_gold','neon_city','lava','arctic','velvet','toxic','void2','cyberpink','forest'];
 
 app.put("/api/profile", authMiddleware, async (req, res) => {
   try {
@@ -2172,6 +2256,36 @@ function getDashboardHTML(user, token) {
             .frame-silver img { border-radius: 50%; border: 4px solid #c0c0c0; box-shadow: 0 0 15px rgba(192, 192, 192, 0.6), 0 0 30px rgba(255, 255, 255, 0.3); }
             .frame-diamond img { border-radius: 50%; border: 4px solid #b9f2ff; box-shadow: 0 0 25px rgba(185, 242, 255, 0.8), 0 0 50px rgba(255, 255, 255, 0.5); animation: diamond-sparkle 2s ease-in-out infinite; }
             @keyframes diamond-sparkle { 0%, 100% { box-shadow: 0 0 25px rgba(185, 242, 255, 0.8); } 50% { box-shadow: 0 0 35px rgba(255, 255, 255, 1), 0 0 60px rgba(185, 242, 255, 0.9); } }
+            .frame-lava img { border-radius: 50%; border: 4px solid #ff6600; box-shadow: 0 0 20px rgba(255,102,0,0.85), 0 0 45px rgba(255,50,0,0.5); animation: lava-pulse 1.5s ease-in-out infinite; }
+            @keyframes lava-pulse { 0%,100% { box-shadow: 0 0 20px rgba(255,102,0,0.85), 0 0 45px rgba(255,50,0,0.5); } 50% { box-shadow: 0 0 30px rgba(255,140,0,1), 0 0 60px rgba(255,80,0,0.7); } }
+            .frame-arctic img { border-radius: 50%; border: 4px solid #aaddff; box-shadow: 0 0 20px rgba(170,221,255,0.75), 0 0 40px rgba(200,230,255,0.4); }
+            .frame-toxic img { border-radius: 50%; border: 4px solid #99ff33; box-shadow: 0 0 22px rgba(153,255,51,0.8), 0 0 45px rgba(100,220,0,0.5); animation: toxic-glow 2s ease-in-out infinite; }
+            @keyframes toxic-glow { 0%,100% { box-shadow: 0 0 22px rgba(153,255,51,0.8); } 50% { box-shadow: 0 0 32px rgba(180,255,0,1), 0 0 55px rgba(100,255,0,0.6); } }
+            .frame-rose img { border-radius: 50%; border: 4px solid #ffb0c0; box-shadow: 0 0 18px rgba(255,176,192,0.75), 0 0 38px rgba(255,200,210,0.5); }
+            .frame-storm img { border-radius: 50%; border: 4px solid #5050ff; box-shadow: 0 0 22px rgba(80,80,255,0.85), 0 0 50px rgba(100,100,255,0.5); animation: storm-flicker 1.8s ease-in-out infinite; }
+            @keyframes storm-flicker { 0%,100% { box-shadow: 0 0 22px rgba(80,80,255,0.85); } 50% { box-shadow: 0 0 35px rgba(120,120,255,1), 0 0 65px rgba(80,80,255,0.7); } }
+            .frame-sunset img { border-radius: 50%; border: 4px solid #ff9933; box-shadow: 0 0 18px rgba(255,153,51,0.8), 0 0 38px rgba(255,100,0,0.4); }
+            .preview-avatar.frame-lava { border: 4px solid #ff6600; box-shadow: 0 0 20px rgba(255,102,0,0.85), 0 0 45px rgba(255,50,0,0.5); animation: lava-pulse 1.5s ease-in-out infinite; }
+            .preview-avatar.frame-arctic { border: 4px solid #aaddff; box-shadow: 0 0 20px rgba(170,221,255,0.75), 0 0 40px rgba(200,230,255,0.4); }
+            .preview-avatar.frame-toxic { border: 4px solid #99ff33; box-shadow: 0 0 22px rgba(153,255,51,0.8), 0 0 45px rgba(100,220,0,0.5); animation: toxic-glow 2s ease-in-out infinite; }
+            .preview-avatar.frame-rose { border: 4px solid #ffb0c0; box-shadow: 0 0 18px rgba(255,176,192,0.75), 0 0 38px rgba(255,200,210,0.5); }
+            .preview-avatar.frame-storm { border: 4px solid #5050ff; box-shadow: 0 0 22px rgba(80,80,255,0.85), 0 0 50px rgba(100,100,255,0.5); animation: storm-flicker 1.8s ease-in-out infinite; }
+            .preview-avatar.frame-sunset { border: 4px solid #ff9933; box-shadow: 0 0 18px rgba(255,153,51,0.8), 0 0 38px rgba(255,100,0,0.4); }
+            .roulette-section { background: linear-gradient(135deg, rgba(15,15,40,0.9), rgba(30,10,50,0.8)); border: 1px solid rgba(245,158,11,0.3); border-radius: 20px; padding: 2rem 1.75rem; margin-bottom: 1.5rem; text-align: center; }
+            .roulette-title { font-size: 1.4rem; font-weight: 800; color: #f59e0b; margin-bottom: 0.3rem; letter-spacing: -0.5px; }
+            .roulette-desc { color: #a0a0c0; font-size: 0.9rem; margin-bottom: 1.5rem; }
+            .roulette-wheel-wrap { position: relative; width: 260px; height: 260px; margin: 0 auto 1.5rem; }
+            .roulette-wheel { width: 260px; height: 260px; border-radius: 50%; background: conic-gradient(#f59e0b 0deg 45deg, #22c55e 45deg 90deg, #3b82f6 90deg 135deg, #a855f7 135deg 180deg, #ef4444 180deg 225deg, #06b6d4 225deg 270deg, #fbbf24 270deg 315deg, #ec4899 315deg 360deg); box-shadow: 0 0 50px rgba(245,158,11,0.4), 0 0 100px rgba(168,85,247,0.2); transition: transform 5s cubic-bezier(0.17,0.67,0.12,0.99); border: 5px solid rgba(255,255,255,0.15); }
+            .roulette-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #0f0f23, #1a1a3e); border: 3px solid rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; z-index: 2; box-shadow: 0 0 20px rgba(0,0,0,0.6); }
+            .roulette-pointer { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); font-size: 1.8rem; color: #f59e0b; z-index: 3; filter: drop-shadow(0 0 8px rgba(245,158,11,0.8)); }
+            .roulette-labels { display: flex; gap: 0.4rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.2rem; }
+            .roulette-label { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; padding: 3px 8px; border-radius: 6px; font-weight: 600; }
+            .spin-btn { background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; border: none; border-radius: 12px; padding: 0.85rem 2.5rem; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 20px rgba(245,158,11,0.4); font-family: inherit; }
+            .spin-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(245,158,11,0.6); }
+            .spin-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+            .spin-result { margin-top: 1.2rem; }
+            .spin-prize-card { display: inline-block; border-radius: 16px; padding: 1.5rem 2rem; animation: prize-appear 0.5s ease; }
+            @keyframes prize-appear { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
             
             .settings-list { display: flex; flex-direction: column; gap: 12px; }
             .setting-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: rgba(20, 20, 45, 0.5); border-radius: 10px; cursor: pointer; transition: all 0.2s; }
@@ -2655,9 +2769,53 @@ function getDashboardHTML(user, token) {
                                             <div class="banner-preview" style="background: linear-gradient(90deg, #ff0080, #8000ff, #0080ff, #00ff80);"></div>
                                             <span style="font-size:10px;color:#ff80ff;">Prisma</span>
                                         </div>
+                                        <div class="banner-option" data-banner="storm" onclick="selectBanner('storm')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #0a0a2e, #1a1a6e, #5050ff);"></div>
+                                            <span style="font-size:10px;color:#8080ff;">Tempestade</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="tropical" onclick="selectBanner('tropical')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #004d00, #00cc00, #ffcc00);"></div>
+                                            <span style="font-size:10px;color:#aaff00;">Tropical</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="rose_gold" onclick="selectBanner('rose_gold')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #3d0015, #b55070, #ffd4d8);"></div>
+                                            <span style="font-size:10px;color:#ffb0c0;">Ouro Rosê</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="neon_city" onclick="selectBanner('neon_city')">
+                                            <div class="banner-preview" style="background: linear-gradient(180deg, #000020, #0000bb, #ff5500);"></div>
+                                            <span style="font-size:10px;color:#ff7733;">Cidade Neon</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="lava" onclick="selectBanner('lava')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #1a0000, #cc2200, #ffcc00);"></div>
+                                            <span style="font-size:10px;color:#ff6600;">Magma</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="arctic" onclick="selectBanner('arctic')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #001030, #0055cc, #aaddff);"></div>
+                                            <span style="font-size:10px;color:#aaddff;">Ártico</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="velvet" onclick="selectBanner('velvet')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #110022, #5500aa, #cc55ff);"></div>
+                                            <span style="font-size:10px;color:#cc55ff;">Veludo</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="toxic" onclick="selectBanner('toxic')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #0a1500, #2a6600, #99ff33);"></div>
+                                            <span style="font-size:10px;color:#99ff33;">Tóxico</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="void2" onclick="selectBanner('void2')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #000000, #0d0030, #330099);"></div>
+                                            <span style="font-size:10px;color:#6633cc;">Vazio</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="cyberpink" onclick="selectBanner('cyberpink')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #200030, #aa0099, #ff80ee);"></div>
+                                            <span style="font-size:10px;color:#ff55dd;">Cyber Rosa</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="forest" onclick="selectBanner('forest')">
+                                            <div class="banner-preview" style="background: linear-gradient(180deg, #010f01, #0a5510, #2dcc33);"></div>
+                                            <span style="font-size:10px;color:#44dd44;">Floresta</span>
+                                        </div>
                                     </div>
                                 </div>
-                                <div id="sub-banners-locked" style="margin-top:12px;color:#888;font-size:12px;">&#128081; <a href="/premium" style="color:#a855f7;text-decoration:none;">Assine o Premium</a> para desbloquear 8 banners exclusivos</div>
+                                <div id="sub-banners-locked" style="margin-top:12px;color:#888;font-size:12px;">&#128081; <a href="/premium" style="color:#a855f7;text-decoration:none;">Assine o Premium</a> para desbloquear 19 banners exclusivos</div>
                             </div>
                             
                             <div class="option-card">
@@ -2716,6 +2874,42 @@ function getDashboardHTML(user, token) {
                                             <img src="${avatarUrl}" alt="avatar">
                                         </div>
                                         <span>&#128274; Diamante</span>
+                                    </div>
+                                    <div class="frame-option locked" data-frame="lava" onclick="selectFrame('lava')">
+                                        <div class="frame-preview frame-lava">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>&#128274; Lava</span>
+                                    </div>
+                                    <div class="frame-option locked" data-frame="arctic" onclick="selectFrame('arctic')">
+                                        <div class="frame-preview frame-arctic">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>&#128274; Ártica</span>
+                                    </div>
+                                    <div class="frame-option locked" data-frame="toxic" onclick="selectFrame('toxic')">
+                                        <div class="frame-preview frame-toxic">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>&#128274; Tóxica</span>
+                                    </div>
+                                    <div class="frame-option locked" data-frame="rose" onclick="selectFrame('rose')">
+                                        <div class="frame-preview frame-rose">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>&#128274; Rosa Gold</span>
+                                    </div>
+                                    <div class="frame-option locked" data-frame="storm" onclick="selectFrame('storm')">
+                                        <div class="frame-preview frame-storm">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>&#128274; Tempestade</span>
+                                    </div>
+                                    <div class="frame-option locked" data-frame="sunset" onclick="selectFrame('sunset')">
+                                        <div class="frame-preview frame-sunset">
+                                            <img src="${avatarUrl}" alt="avatar">
+                                        </div>
+                                        <span>&#128274; Pôr do Sol</span>
                                     </div>
                                 </div>
                             </div>
@@ -2944,28 +3138,18 @@ function getDashboardHTML(user, token) {
                         <div id="rotation-claim-area" style="margin-top:1rem;text-align:center;"></div>
                     </div>
 
-                    <div class="demo-section">
-                        <div class="demo-title">&#127909; Prévia interativa — clique para experimentar</div>
-                        <div class="demo-mock-profile">
-                            <div class="demo-avatar-wrap">
-                                <div class="demo-avatar" id="demo-avatar-emoji">&#128100;</div>
-                                <div class="demo-frame-ring" id="demo-frame-ring" style="--frame-color:#b9f2ff;--frame-glow:rgba(185,242,255,0.7);"></div>
-                            </div>
-                            <div class="demo-profile-info">
-                                <div class="demo-profile-name">Seu Perfil</div>
-                                <div class="demo-profile-level">Nível 42 &bull; 12.500 XP &bull; 8.300 Noxis</div>
-                                <div class="demo-badges-row" id="demo-badges-row">
-                                    <span class="demo-badge-pill">&#11088; Assinante</span>
-                                    <span class="demo-badge-pill" id="demo-active-badge">&#128142; Badge Premium</span>
-                                </div>
-                            </div>
+                    <div class="roulette-section" id="roulette-premium-section">
+                        <div class="roulette-title">&#127920; Roleta Premium</div>
+                        <div class="roulette-desc">Uma rodada por dia para ganhar Noxis e itens exclusivos!</div>
+                        <div class="roulette-wheel-wrap">
+                            <div class="roulette-pointer">&#9660;</div>
+                            <div class="roulette-wheel" id="roulette-wheel"></div>
+                            <div class="roulette-center">&#127920;</div>
                         </div>
-                        <div class="demo-tabs">
-                            <button class="demo-tab active" onclick="switchDemoTab('badges',this)">&#127942; Badges (12)</button>
-                            <button class="demo-tab" onclick="switchDemoTab('frames',this)">&#128444; Molduras (8)</button>
-                        </div>
-                        <div id="demo-gallery-badges" class="gallery-scroll"></div>
-                        <div id="demo-gallery-frames" class="gallery-scroll" style="display:none;"></div>
+                        <div class="roulette-labels" id="roulette-labels"></div>
+                        <button class="spin-btn" id="spin-btn" onclick="spinRoulette()">&#127919; Girar Roleta!</button>
+                        <div class="spin-result" id="spin-result"></div>
+                        <div id="roulette-sub-msg" style="margin-top:0.8rem;color:#8080a0;font-size:0.85rem;display:none;">&#128081; Disponível apenas para assinantes Premium</div>
                     </div>
 
                     <div class="bottom-cta" id="bottom-cta-section">
@@ -4353,7 +4537,18 @@ function getDashboardHTML(user, token) {
                 sub_crystal: "linear-gradient(135deg, #001a3d 0%, #0033cc 40%, #00aaff 70%, #e0f7ff 100%)",
                 sub_void: "linear-gradient(135deg, #000000 0%, #0d0d1a 40%, #1a0033 70%, #2d0066 100%)",
                 sub_aurora2: "linear-gradient(135deg, #001a3d 0%, #003380 35%, #006633 65%, #00ff99 100%)",
-                sub_prism: "linear-gradient(90deg, #ff0080 0%, #8000ff 33%, #0080ff 66%, #00ff80 100%)"
+                sub_prism: "linear-gradient(90deg, #ff0080 0%, #8000ff 33%, #0080ff 66%, #00ff80 100%)",
+                storm: "linear-gradient(135deg, #0a0a2e 0%, #1a1a6e 35%, #2a2acf 60%, #5050ff 80%, #8080ff 100%)",
+                tropical: "linear-gradient(135deg, #004d00 0%, #007700 30%, #00cc00 55%, #ffcc00 80%, #ff9900 100%)",
+                rose_gold: "linear-gradient(135deg, #3d0015 0%, #7a1a2e 30%, #b55070 55%, #e8a0b0 80%, #ffd4d8 100%)",
+                neon_city: "linear-gradient(180deg, #000020 0%, #000055 35%, #0000bb 55%, #cc00aa 75%, #ff5500 100%)",
+                lava: "linear-gradient(135deg, #1a0000 0%, #550000 25%, #990000 50%, #dd4400 72%, #ff8800 88%, #ffcc00 100%)",
+                arctic: "linear-gradient(135deg, #001030 0%, #002860 30%, #0055cc 55%, #44aaff 78%, #aaddff 92%, #ffffff 100%)",
+                velvet: "linear-gradient(135deg, #110022 0%, #2a0055 30%, #5500aa 55%, #8800dd 78%, #cc55ff 100%)",
+                toxic: "linear-gradient(135deg, #0a1500 0%, #1a3300 30%, #2a6600 55%, #55bb00 78%, #99ff33 100%)",
+                void2: "linear-gradient(135deg, #000000 0%, #05000f 35%, #0d0030 65%, #1a0055 85%, #330099 100%)",
+                cyberpink: "linear-gradient(135deg, #200030 0%, #500055 30%, #aa0099 55%, #ff00cc 75%, #ff80ee 100%)",
+                forest: "linear-gradient(180deg, #010f01 0%, #042a04 30%, #0a5510 55%, #1a8822 75%, #2dcc33 100%)"
             };
             
             function selectColor(color) {
@@ -4676,7 +4871,7 @@ function getDashboardHTML(user, token) {
                     renderSubscriptionStatus(data);
                     renderTodayRotation(data.today, data.active, claimedData.claimed);
                     renderSubscriptionOffer(data);
-                    buildDemoGalleries();
+                    initRoulette(data.active);
                 } catch (err) {
                     document.getElementById('sub-active-bar-container').innerHTML = '<p style="color:#ef4444;padding:1rem;">Erro ao carregar página premium</p>';
                 }
@@ -4765,6 +4960,101 @@ function getDashboardHTML(user, token) {
                 } catch (err) {
                     if (btn) { btn.disabled = false; btn.innerHTML = '&#127873; Resgatar Itens'; }
                     alert('Erro ao conectar. Tente novamente.');
+                }
+            }
+
+            const ROULETTE_PRIZES_CLIENT = [
+                { label: '100 Noxis',   emoji: '&#129689;', color: '#f59e0b' },
+                { label: '300 Noxis',   emoji: '&#128176;', color: '#22c55e' },
+                { label: '750 Noxis',   emoji: '&#128181;', color: '#3b82f6' },
+                { label: '1.500 Noxis', emoji: '&#128142;', color: '#a855f7' },
+                { label: '3.000 Noxis', emoji: '&#127942;', color: '#ef4444' },
+                { label: 'XP Boost',    emoji: '&#9889;',   color: '#06b6d4' },
+                { label: 'Badge Sorte', emoji: '&#127894;', color: '#fbbf24' },
+                { label: '5.000 Noxis', emoji: '&#128081;', color: '#ec4899' }
+            ];
+
+            function initRoulette(isSubscriber) {
+                const wheel = document.getElementById('roulette-wheel');
+                const labelsEl = document.getElementById('roulette-labels');
+                const spinBtn = document.getElementById('spin-btn');
+                const subMsg = document.getElementById('roulette-sub-msg');
+                if (!wheel) return;
+
+                const colors = ROULETTE_PRIZES_CLIENT.map(p => p.color);
+                const seg = 360 / 8;
+                const stops = colors.map((c, i) => \`\${c} \${i*seg}deg \${(i+1)*seg}deg\`).join(', ');
+                wheel.style.background = \`conic-gradient(\${stops})\`;
+
+                if (labelsEl) {
+                    labelsEl.innerHTML = ROULETTE_PRIZES_CLIENT.map(p =>
+                        \`<span class="roulette-label" style="background:\${p.color}22;border:1px solid \${p.color}44;color:\${p.color};">\${p.emoji} \${p.label}</span>\`
+                    ).join('');
+                }
+
+                if (!isSubscriber) {
+                    if (spinBtn) { spinBtn.disabled = true; spinBtn.innerHTML = '&#128274; Apenas Premium'; }
+                    if (subMsg) subMsg.style.display = 'block';
+                    return;
+                }
+
+                fetch('/api/subscription/spun-today?token=' + getToken()).then(r => r.json()).then(d => {
+                    if (d.spun && spinBtn) {
+                        spinBtn.disabled = true;
+                        spinBtn.innerHTML = '&#9989; Já girado hoje — volte amanhã!';
+                    }
+                }).catch(() => {});
+            }
+
+            let rouletteRotation = 0;
+
+            async function spinRoulette() {
+                const btn = document.getElementById('spin-btn');
+                const wheel = document.getElementById('roulette-wheel');
+                const resultEl = document.getElementById('spin-result');
+                if (!btn || !wheel) return;
+
+                btn.disabled = true;
+                btn.innerHTML = '&#8987; Girando...';
+                if (resultEl) resultEl.innerHTML = '';
+
+                try {
+                    const res = await fetch('/api/subscription/spin-roulette?token=' + getToken(), {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' }
+                    });
+                    const data = await res.json();
+
+                    if (!res.ok) {
+                        if (resultEl) resultEl.innerHTML = \`<div style="color:#ef4444;margin-top:1rem;padding:0.8rem;background:rgba(239,68,68,0.1);border-radius:10px;">\${data.error}</div>\`;
+                        btn.disabled = false;
+                        btn.innerHTML = '&#127919; Girar Roleta!';
+                        return;
+                    }
+
+                    const prizeIndex = data.prizeIndex;
+                    const seg = 360 / 8;
+                    const targetOffset = 360 - (prizeIndex * seg + seg / 2) + 90;
+                    rouletteRotation += 360 * 7 + ((targetOffset - rouletteRotation % 360 + 360) % 360);
+                    wheel.style.transform = \`rotate(\${rouletteRotation}deg)\`;
+
+                    setTimeout(() => {
+                        const prize = ROULETTE_PRIZES_CLIENT[prizeIndex];
+                        if (resultEl) {
+                            resultEl.innerHTML = \`
+                                <div class="spin-prize-card" style="background:\${prize.color}18;border:2px solid \${prize.color}55;">
+                                    <div style="font-size:2.5rem;">\${prize.emoji}</div>
+                                    <div style="font-size:1.25rem;font-weight:800;color:\${prize.color};margin:0.4rem 0;">\${prize.label}</div>
+                                    <div style="color:#a0a0c0;font-size:0.82rem;">\${data.noxis > 0 ? 'adicionado ao seu saldo!' : 'adicionado ao seu inventário!'}</div>
+                                </div>
+                            \`;
+                        }
+                        btn.innerHTML = '&#9989; Já girado hoje — volte amanhã!';
+                    }, 5200);
+
+                } catch(err) {
+                    if (resultEl) resultEl.innerHTML = '<div style="color:#ef4444;margin-top:1rem;">Erro ao conectar. Tente novamente.</div>';
+                    btn.disabled = false;
+                    btn.innerHTML = '&#127919; Girar Roleta!';
                 }
             }
 
@@ -5338,19 +5628,41 @@ app.post("/api/shop/buy", authMiddleware, (req, res) => {
 });
 
 // ================= API: INVENTÁRIO =================
-app.get("/api/inventory", authMiddleware, (req, res) => {
+app.get("/api/inventory", authMiddleware, async (req, res) => {
   try {
     const userId = req.userSession.user.id;
     let inventory = {};
     try { inventory = JSON.parse(fs.readFileSync("./inventory.json", "utf8") || "{}"); } catch(e) {}
-    
+
     const userInventory = inventory[userId] || [];
-    
+    const seenIds = new Set();
     const items = userInventory.map(itemId => {
+      if (seenIds.has(itemId)) return null;
+      seenIds.add(itemId);
       const shopItem = SHOP_ITEMS.find(i => i.id === itemId);
       return shopItem ? { ...shopItem, owned: true } : null;
     }).filter(Boolean);
-    
+
+    try {
+      const { Pool: PgPool } = require('pg');
+      const pool2 = new PgPool({ connectionString: process.env.DATABASE_URL });
+      const premResult = await pool2.query(
+        `SELECT product_id, category FROM premium_inventory WHERE user_id = $1 AND category IN ('badges','frames','titles')`,
+        [userId]
+      );
+      const allPremiumProducts = getAllProducts();
+      for (const row of premResult.rows) {
+        if (seenIds.has(row.product_id)) continue;
+        seenIds.add(row.product_id);
+        const prod = allPremiumProducts.find(p => p.id === row.product_id);
+        if (prod) {
+          items.push({ id: prod.id, name: prod.name, icon: prod.emoji || '🎖️', type: row.category === 'frames' ? 'frame' : row.category === 'titles' ? 'title' : 'badge', owned: true, premium: true, desc: prod.description });
+        }
+      }
+    } catch(e) {
+      console.error('[inventory] Erro ao buscar premium_inventory:', e.message);
+    }
+
     res.json({ items });
   } catch (err) {
     res.json({ items: [] });

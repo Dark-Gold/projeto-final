@@ -317,7 +317,13 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
     frame_sakura: { color: "#ffb7c5", glow: "rgba(255, 183, 197, 0.7)" },
     frame_cyber: { color: "#00fff9", glow: "rgba(0, 255, 249, 0.7)" },
     frame_royal: { color: "#ffd700", glow: "rgba(255, 215, 0, 0.6)" },
-    frame_nature: { color: "#56ab2f", glow: "rgba(86, 171, 47, 0.7)" }
+    frame_nature: { color: "#56ab2f", glow: "rgba(86, 171, 47, 0.7)" },
+    frame_lava: { color: "#ff6600", glow: "rgba(255, 102, 0, 0.85)" },
+    frame_arctic: { color: "#aaddff", glow: "rgba(170, 221, 255, 0.75)" },
+    frame_toxic: { color: "#99ff33", glow: "rgba(153, 255, 51, 0.8)" },
+    frame_rose: { color: "#ffb0c0", glow: "rgba(255, 176, 192, 0.75)" },
+    frame_storm: { color: "#5050ff", glow: "rgba(80, 80, 255, 0.85)" },
+    frame_sunset: { color: "#ff9933", glow: "rgba(255, 153, 51, 0.8)" }
   };
 
   const currentFrame = frameStyles[profileFrame] || frameStyles.none;
