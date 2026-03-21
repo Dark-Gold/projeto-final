@@ -530,18 +530,24 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
   for (const itemId of badgeItems) {
     if (allBadges.length >= MAX_BADGES) break;
     const item = SHOP_ITEMS[itemId];
-    allBadges.push({ 
-      symbol: item.symbol, 
-      shape: item.shape,
-      color: item.color || '#FFFFFF', 
-      isDiscord: false
-    });
+    // Try loading the custom badge PNG image first
+    const badgeImg = await loadBadgeImage(`${itemId}.png`);
+    if (badgeImg) {
+      allBadges.push({ image: badgeImg, isDiscord: false });
+    } else {
+      allBadges.push({ 
+        symbol: item.symbol, 
+        shape: item.shape,
+        color: item.color || '#FFFFFF', 
+        isDiscord: false
+      });
+    }
   }
   
   if (allBadges.length > 0) {
-    const badgeSize = 22;
-    const badgeSpacing = 30;
-    const badgeStartX = width - 20 - ((allBadges.length - 1) * badgeSpacing);
+    const badgeSize = 28;
+    const badgeSpacing = 34;
+    const badgeStartX = width - 18 - ((allBadges.length - 1) * badgeSpacing);
     const badgeY = 160;
     
     allBadges.forEach((badge, i) => {
@@ -551,14 +557,21 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
       ctx.shadowColor = 'rgba(0,0,0,0)';
       ctx.shadowBlur = 0;
 
-      ctx.fillStyle = 'rgba(10, 10, 30, 0.7)';
-      ctx.beginPath();
-      ctx.arc(bx, badgeY, badgeSize / 2 + 3, 0, Math.PI * 2);
-      ctx.fill();
-      
       if (badge.image) {
+        // Custom badge PNG — already has its own circular background with glow
+        ctx.shadowColor = 'rgba(100, 80, 255, 0.4)';
+        ctx.shadowBlur = 8;
         ctx.drawImage(badge.image, bx - badgeSize/2, badgeY - badgeSize/2, badgeSize, badgeSize);
-      } else if (badge.shape) {
+        ctx.shadowBlur = 0;
+      } else {
+        // Fallback: dark circle + geometric shape (for badges without PNG)
+        ctx.fillStyle = 'rgba(10, 10, 30, 0.7)';
+        ctx.beginPath();
+        ctx.arc(bx, badgeY, badgeSize / 2 + 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!badge.image && badge.shape) {
         ctx.shadowColor = badge.color;
         ctx.shadowBlur = 6;
         ctx.fillStyle = badge.color;
