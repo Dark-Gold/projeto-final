@@ -111,14 +111,12 @@ module.exports = {
 
     await sendConfirmation(interaction, confirmEmbed, row);
 
-    if (!interaction._isPrefix) {
-      setTimeout(async () => {
-        if (getConfirmation(confirmId)) {
-          removeConfirmation(confirmId);
-          interaction.editReply({ embeds: [new EmbedBuilder().setColor(0x6b6b80).setDescription("⏰ Confirmação expirada.")], components: [] }).catch(() => {});
-        }
-      }, 30000);
-    }
+    setTimeout(async () => {
+      if (getConfirmation(confirmId)) {
+        removeConfirmation(confirmId);
+        interaction.editReply({ embeds: [new EmbedBuilder().setColor(0x6b6b80).setDescription("⏰ Confirmação expirada.")], components: [] }).catch(() => {});
+      }
+    }, 30000);
   },
 
   async handleButton(interaction, confirmId, action) {
