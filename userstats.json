@@ -238,7 +238,7 @@
     },
     "1275218889575497738": {
       "messages": {
-        "total": 8,
+        "total": 9,
         "daily": [
           {
             "time": 1774048642569,
@@ -271,6 +271,10 @@
           {
             "time": 1774049233762,
             "count": 1
+          },
+          {
+            "time": 1774059680611,
+            "count": 1
           }
         ]
       },
@@ -279,13 +283,13 @@
         "daily": []
       },
       "channels": {
-        "💬・bate-papo": 8
+        "💬・bate-papo": 9
       },
       "voiceChannels": {}
     },
     "1019580497875189830": {
       "messages": {
-        "total": 2,
+        "total": 3,
         "daily": [
           {
             "time": 1774049249087,
@@ -293,6 +297,10 @@
           },
           {
             "time": 1774049301877,
+            "count": 1
+          },
+          {
+            "time": 1774059651400,
             "count": 1
           }
         ]
@@ -303,7 +311,8 @@
       },
       "channels": {
         "📸・midia": 1,
-        "💬・bate-papo": 1
+        "💬・bate-papo": 1,
+        "🌈・cores": 1
       },
       "voiceChannels": {}
     },

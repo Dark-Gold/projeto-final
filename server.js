@@ -441,7 +441,7 @@ app.get("/auth", async (req, res) => {
         avatar: user.avatar
       },
       accessToken: tokenData.access_token,
-      expiresAt: Date.now() + (2 * 60 * 60 * 1000)
+      expiresAt: Date.now() + (7 * 24 * 60 * 60 * 1000)
     };
     saveTokens(tokens);
 
