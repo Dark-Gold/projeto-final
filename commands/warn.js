@@ -58,11 +58,11 @@ module.exports = {
           `> 💡 **Dica:** Acumular vários avisos pode resultar em punições automáticas, dependendo da configuração do servidor.`
         )
         .addFields(
-          { name: "📌 Sintaxe", value: "```\nd.warn <@usuário ou ID> [motivo]\n```" },
+          { name: "📌 Sintaxe", value: "```\nd.warn <@usuário | ID> [motivo]\n```" },
           {
             name: "📋 Parâmetros",
             value:
-              "**`@usuário ou ID`** — Menção ou ID numérico do usuário a avisar. *(obrigatório)*\n" +
+              "**`@usuário | ID`** — Menção ou ID numérico do usuário a avisar. *(obrigatório)*\n" +
               "**`motivo`** — Razão do aviso, registrada no histórico. *(opcional)*"
           },
           {

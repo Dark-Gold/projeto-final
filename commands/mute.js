@@ -7,7 +7,7 @@ module.exports = {
     .setName("mute")
     .setDescription("🔇 Silenciar um membro do servidor")
     .addStringOption(opt =>
-      opt.setName("usuario").setDescription("🎯 @menção ou ID do usuário a ser silenciado").setRequired(false)
+      opt.setName("usuario").setDescription("🎯 @menção | ID do usuário a ser silenciado").setRequired(false)
     )
     .addIntegerOption(opt =>
       opt.setName("tempo").setDescription("⏱️ Tempo em minutos do silenciamento (máx 40320 = 28 dias)").setRequired(false).setMinValue(1).setMaxValue(40320)
@@ -35,11 +35,11 @@ module.exports = {
           `> ⚠️ **Importante:** Você só pode silenciar membros com cargo inferior ao seu.`
         )
         .addFields(
-          { name: "📌 Sintaxe", value: "```\nd.mute <@usuário ou ID> [minutos] [motivo]\n```" },
+          { name: "📌 Sintaxe", value: "```\nd.mute <@usuário | ID> [minutos] [motivo]\n```" },
           {
             name: "📋 Parâmetros",
             value:
-              "**`@usuário ou ID`** — Menção ou ID do membro a silenciar. *(obrigatório)*\n" +
+              "**`@usuário | ID`** — Menção ou ID do membro a silenciar. *(obrigatório)*\n" +
               "**`minutos`** — Duração do silenciamento em minutos. Padrão: `40320` (28 dias). *(opcional)*\n" +
               "**`motivo`** — Razão do silenciamento, registrada nos logs. *(opcional)*"
           },

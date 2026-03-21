@@ -558,12 +558,35 @@ async function createProfileCard(user, userData, economyData, rank, guildName, p
       ctx.shadowBlur = 0;
 
       if (badge.image) {
-        // Drop shadow behind badge image for depth
-        ctx.shadowColor = 'rgba(0,0,0,0.5)';
-        ctx.shadowBlur = 6;
+        ctx.shadowColor = 'rgba(0,0,0,0.55)';
+        ctx.shadowBlur = 7;
         ctx.shadowOffsetX = 1;
         ctx.shadowOffsetY = 2;
-        ctx.drawImage(badge.image, bx - badgeSize/2, badgeY - badgeSize/2, badgeSize, badgeSize);
+
+        if (badge.isDiscord) {
+          // Discord native badges have transparent backgrounds — draw a solid circle behind them
+          ctx.beginPath();
+          ctx.arc(bx, badgeY, badgeSize / 2, 0, Math.PI * 2);
+          const discordBg = ctx.createRadialGradient(bx - badgeSize * 0.15, badgeY - badgeSize * 0.15, badgeSize * 0.05, bx, badgeY, badgeSize * 0.5);
+          discordBg.addColorStop(0, '#3a3f6e');
+          discordBg.addColorStop(1, '#1a1d40');
+          ctx.fillStyle = discordBg;
+          ctx.fill();
+          // White ring
+          ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(bx, badgeY, badgeSize / 2 - 1, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+          // Draw badge centered, slightly padded
+          const pad = badgeSize * 0.14;
+          ctx.drawImage(badge.image, bx - badgeSize/2 + pad, badgeY - badgeSize/2 + pad, badgeSize - pad*2, badgeSize - pad*2);
+        } else {
+          // Custom colorful badge — already has its own background
+          ctx.drawImage(badge.image, bx - badgeSize/2, badgeY - badgeSize/2, badgeSize, badgeSize);
+        }
+
         ctx.shadowBlur = 0;
         ctx.shadowOffsetX = 0;
         ctx.shadowOffsetY = 0;

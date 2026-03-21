@@ -72,11 +72,11 @@ module.exports = {
           `> 💡 **Dica:** Use \`/warn\` para adicionar um aviso a um usuário.`
         )
         .addFields(
-          { name: "📌 Sintaxe", value: "```\nd.warns <@usuário ou ID> [ver/limpar]\n```" },
+          { name: "📌 Sintaxe", value: "```\nd.warns <@usuário | ID> [ver | limpar]\n```" },
           {
             name: "📋 Parâmetros",
             value:
-              "**`@usuário ou ID`** — Menção ou ID numérico do usuário. *(obrigatório)*\n" +
+              "**`@usuário | ID`** — Menção ou ID numérico do usuário. *(obrigatório)*\n" +
               "**`ver`** — Exibe todos os avisos do usuário. *(padrão, opcional)*\n" +
               "**`limpar`** — Remove todos os avisos do usuário. *(opcional)*"
           },

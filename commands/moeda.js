@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -11,7 +12,7 @@ module.exports = {
 
     const embed = new EmbedBuilder()
       .setColor(0xFFD700)
-      .setTitle("🪙 Cara ou Coroa")
+      .setTitle(`${getEmoji('diversao') || '🪙'} Cara ou Coroa`)
       .setDescription(`A moeda caiu em... **${result.toUpperCase()}!** ${emoji}`)
       .setFooter({ text: `Jogado por ${interaction.user.username}` });
 

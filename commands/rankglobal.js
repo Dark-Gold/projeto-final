@@ -1,5 +1,6 @@
-const { SlashCommandBuilder, AttachmentBuilder } = require("discord.js");
+const { SlashCommandBuilder, AttachmentBuilder, EmbedBuilder } = require("discord.js");
 const { createCanvas, loadImage } = require("canvas");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 function loadEconomy() {
@@ -215,6 +216,7 @@ module.exports = {
     await interaction.deferReply();
 
     const economy = loadEconomy();
+    const leaderboardEmoji = getEmoji('leaderboard');
 
     const noxisRanking = Object.entries(economy)
       .map(([id, data]) => ({

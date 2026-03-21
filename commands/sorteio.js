@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ModalBuilder, TextInputBuilder, TextInputStyle, PermissionFlagsBits } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 const GIVEAWAYS_FILE = "./giveaways.json";

@@ -1,4 +1,5 @@
 const { SlashCommandBuilder } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 const rankCommand = require("./rank");
 
 module.exports = {
@@ -6,7 +7,7 @@ module.exports = {
     .setName("top")
     .setDescription("🏆 Veja o ranking de XP do servidor")
     .addIntegerOption(opt =>
-      opt.setName("pagina").setDescription("📄 Página do ranking a visualizar (padrão: 1)").setRequired(false).setMinValue(1)
+      opt.setName("pagina").setDescription("📄 Página do ranking (padrão: 1)").setRequired(false).setMinValue(1)
     ),
 
   async execute(interaction) {

@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder, ChannelType } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -21,21 +22,23 @@ module.exports = {
       day: "2-digit", month: "2-digit", year: "numeric"
     });
 
+    const infoEmoji = getEmoji('info') || 'ℹ️';
+
     const embed = new EmbedBuilder()
       .setColor(0x5865F2)
-      .setTitle(guild.name)
+      .setAuthor({ name: `${guild.name}`, iconURL: guild.iconURL({ size: 64 }) || undefined })
       .setThumbnail(guild.iconURL({ size: 256 }))
       .addFields(
         { name: "👑 Dono", value: `<@${guild.ownerId}>`, inline: true },
         { name: "📅 Criado em", value: createdAt, inline: true },
         { name: "🆔 ID", value: guild.id, inline: true },
-        { name: "👥 Membros", value: `Total: ${guild.memberCount}\nHumanos: ${humans}\nBots: ${bots}`, inline: true },
-        { name: "💬 Canais", value: `Texto: ${textChannels}\nVoz: ${voiceChannels}\nCategorias: ${categories}`, inline: true },
-        { name: "🎭 Cargos", value: `${guild.roles.cache.size}`, inline: true },
-        { name: "😀 Emojis", value: `${guild.emojis.cache.size}`, inline: true },
-        { name: "🚀 Boost", value: `Nível ${guild.premiumTier}\n${guild.premiumSubscriptionCount} boosts`, inline: true }
+        { name: "👥 Membros", value: `Total: **${guild.memberCount}**\nHumanos: **${humans}**\nBots: **${bots}**`, inline: true },
+        { name: "💬 Canais", value: `Texto: **${textChannels}**\nVoz: **${voiceChannels}**\nCategorias: **${categories}**`, inline: true },
+        { name: "🎭 Cargos", value: `**${guild.roles.cache.size}**`, inline: true },
+        { name: "😀 Emojis", value: `**${guild.emojis.cache.size}**`, inline: true },
+        { name: "🚀 Boost", value: `Nível **${guild.premiumTier}**\n**${guild.premiumSubscriptionCount}** boosts`, inline: true }
       )
-      .setFooter({ text: `Pedido por ${interaction.user.username}` })
+      .setFooter({ text: `Pedido por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
       .setTimestamp();
 
     if (guild.bannerURL()) {

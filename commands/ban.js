@@ -30,11 +30,11 @@ module.exports = {
           `> ⚠️ **Importante:** Você só pode banir usuários com cargo inferior ao seu.`
         )
         .addFields(
-          { name: "📌 Sintaxe", value: "```\nd.ban <@usuário ou ID> [motivo]\n```" },
+          { name: "📌 Sintaxe", value: "```\nd.ban <@usuário | ID> [motivo]\n```" },
           {
             name: "📋 Parâmetros",
             value:
-              "**`@usuário ou ID`** — Menção ou ID numérico do usuário a banir. *(obrigatório)*\n" +
+              "**`@usuário | ID`** — Menção ou ID numérico do usuário a banir. *(obrigatório)*\n" +
               "**`motivo`** — Razão do banimento, registrada nos logs. *(opcional)*"
           },
           {
