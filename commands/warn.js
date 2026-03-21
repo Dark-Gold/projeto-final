@@ -38,11 +38,36 @@ module.exports = {
       const helpEmbed = new EmbedBuilder()
         .setColor(0xFEE75C)
         .setAuthor({ name: "Comando: warn", iconURL: client.user.displayAvatarURL() })
-        .setDescription("Adicione um aviso a um usuário pelo ID ou menção.")
+        .setDescription(
+          `### ⚠️ Avisar um usuário do servidor\n` +
+          `Registra um aviso formal para um usuário. Os avisos ficam salvos e podem ser consultados com \`/warns\`.\n` +
+          `Um pedido de confirmação será exibido antes do aviso ser aplicado.\n\n` +
+          `> 💡 **Dica:** Acumular vários avisos pode resultar em punições automáticas, dependendo da configuração do servidor.`
+        )
         .addFields(
-          { name: "📝 Como usar", value: "`d.warn @usuario [motivo]`\n`d.warn <ID> [motivo]`" },
-          { name: "📋 Exemplos", value: "`d.warn @User Spam`\n`d.warn 123456789 Linguagem inadequada`" },
-          { name: "🔒 Permissão", value: "Moderar Membros", inline: true },
+          { name: "📌 Sintaxe", value: "```\nd.warn <@usuário ou ID> [motivo]\n```" },
+          {
+            name: "📋 Parâmetros",
+            value:
+              "**`@usuário ou ID`** — Menção ou ID numérico do usuário a avisar. *(obrigatório)*\n" +
+              "**`motivo`** — Razão do aviso, registrada no histórico. *(opcional)*"
+          },
+          {
+            name: "💡 Exemplos",
+            value:
+              "`d.warn @Usuário Spam no chat`\n" +
+              "`d.warn @Usuário Linguagem inadequada`\n" +
+              "`d.warn 123456789012345678 Flood de menções`"
+          },
+          {
+            name: "📝 Observações",
+            value:
+              "• O usuário recebe uma notificação por DM com o aviso e o motivo.\n" +
+              "• Para ver o histórico de avisos de alguém, use `/warns @usuário`.\n" +
+              "• Para limpar os avisos, use `/warns @usuário limpar`.\n" +
+              "• Bots não podem receber avisos."
+          },
+          { name: "🔒 Permissão necessária", value: "Moderar Membros", inline: true },
           { name: "📁 Categoria", value: "Moderação", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })

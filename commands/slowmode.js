@@ -21,12 +21,39 @@ module.exports = {
       const helpEmbed = new EmbedBuilder()
         .setColor(0x5865F2)
         .setAuthor({ name: "Comando: slowmode", iconURL: interaction.client.user.displayAvatarURL() })
-        .setDescription("Define o modo lento em um canal.")
+        .setDescription(
+          `### ⏱️ Definir modo lento no canal\n` +
+          `Ativa o modo lento no canal atual, obrigando os membros a aguardar um intervalo entre mensagens. Útil para controlar conversas agitadas.\n\n` +
+          `> 💡 **Dica:** Use \`0\` para desativar o modo lento imediatamente.`
+        )
         .addFields(
-          { name: "📝 Como usar", value: "`d.slowmode <segundos>`" },
-          { name: "📋 Exemplos", value: "`d.slowmode 5` - 5 segundos\n`d.slowmode 0` - desativar" },
-          { name: "⏱️ Máximo", value: "21600 segundos (6 horas)", inline: true },
-          { name: "🔒 Permissão", value: "Gerenciar Canais", inline: true },
+          { name: "📌 Sintaxe", value: "```\nd.slowmode <segundos>\n```" },
+          {
+            name: "📋 Parâmetros",
+            value:
+              "**`segundos`** — Intervalo em segundos entre mensagens. Use `0` para desativar. Mínimo: `0`, Máximo: `21600` (6 horas). *(obrigatório)*"
+          },
+          {
+            name: "💡 Exemplos",
+            value:
+              "`d.slowmode 0` — desativa o modo lento\n" +
+              "`d.slowmode 5` — 1 mensagem a cada 5 segundos\n" +
+              "`d.slowmode 30` — 1 mensagem a cada 30 segundos\n" +
+              "`d.slowmode 3600` — 1 mensagem a cada 1 hora"
+          },
+          {
+            name: "⏱️ Referência de tempo",
+            value:
+              "`5` = 5 seg\n`30` = 30 seg\n`60` = 1 min\n`300` = 5 min\n`3600` = 1h\n`21600` = 6h (máximo)"
+          },
+          {
+            name: "📝 Observações",
+            value:
+              "• Membros com a permissão **Gerenciar Mensagens** ignoram o modo lento.\n" +
+              "• O modo lento se aplica apenas ao canal onde o comando foi usado.\n" +
+              "• A alteração é imediata e visível para todos os membros."
+          },
+          { name: "🔒 Permissão necessária", value: "Gerenciar Canais", inline: true },
           { name: "📁 Categoria", value: "Moderação", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })

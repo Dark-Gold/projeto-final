@@ -28,12 +28,42 @@ module.exports = {
       const helpEmbed = new EmbedBuilder()
         .setColor(0x5865F2)
         .setAuthor({ name: "Comando: mute", iconURL: client.user.displayAvatarURL() })
-        .setDescription("Silencia um usuário temporariamente.")
+        .setDescription(
+          `### 🔇 Silenciar um membro do servidor\n` +
+          `Aplica um timeout (silenciamento temporário) em um usuário. Durante o silenciamento, o membro não consegue enviar mensagens, reagir ou entrar em canais de voz.\n\n` +
+          `> ⚠️ **Importante:** Você só pode silenciar membros com cargo inferior ao seu.`
+        )
         .addFields(
-          { name: "📝 Como usar", value: "`d.mute @usuario <minutos> [motivo]`" },
-          { name: "📋 Exemplos", value: "`d.mute @usuario 30 Flood no chat`" },
-          { name: "⏱️ Tempo máximo", value: "40320 minutos (28 dias)", inline: true },
-          { name: "🔒 Permissão", value: "Moderar Membros", inline: true }
+          { name: "📌 Sintaxe", value: "```\nd.mute <@usuário ou ID> <minutos> [motivo]\n```" },
+          {
+            name: "📋 Parâmetros",
+            value:
+              "**`@usuário ou ID`** — Menção ou ID do membro a silenciar. *(obrigatório)*\n" +
+              "**`minutos`** — Duração do silenciamento em minutos. Mínimo: `1`, Máximo: `40320` (28 dias). *(obrigatório)*\n" +
+              "**`motivo`** — Razão do silenciamento, registrada nos logs. *(opcional)*"
+          },
+          {
+            name: "💡 Exemplos",
+            value:
+              "`d.mute @Usuário 10 Flood no chat`\n" +
+              "`d.mute @Usuário 60 Discussão desnecessária`\n" +
+              "`d.mute @Usuário 1440` — silencia por 1 dia (sem motivo)\n" +
+              "`d.mute @Usuário 40320` — silencia por 28 dias"
+          },
+          {
+            name: "⏱️ Conversão de tempo",
+            value:
+              "`5` = 5 minutos\n`60` = 1 hora\n`1440` = 1 dia\n`10080` = 1 semana\n`40320` = 28 dias (máximo)"
+          },
+          {
+            name: "📝 Observações",
+            value:
+              "• O usuário recebe uma notificação por DM com a duração e o motivo.\n" +
+              "• Para remover o silenciamento antes do tempo, use `/unmute`.\n" +
+              "• O silenciamento é registrado nos logs de moderação."
+          },
+          { name: "🔒 Permissão necessária", value: "Moderar Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();

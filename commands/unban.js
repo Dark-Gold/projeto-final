@@ -19,11 +19,36 @@ module.exports = {
       const helpEmbed = new EmbedBuilder()
         .setColor(0x57F287)
         .setAuthor({ name: "Comando: unban", iconURL: interaction.client.user.displayAvatarURL() })
-        .setDescription("Remove o banimento de um usuário.")
+        .setDescription(
+          `### ✅ Remover banimento de um usuário\n` +
+          `Desfaz o banimento de um usuário, permitindo que ele entre novamente no servidor.\n\n` +
+          `> ℹ️ **Atenção:** Você precisará fornecer o **ID numérico** do usuário banido, pois ele não está no servidor.`
+        )
         .addFields(
-          { name: "📝 Como usar", value: "`d.unban <id>`" },
-          { name: "📋 Exemplos", value: "`d.unban 123456789012345678`" },
-          { name: "🔒 Permissão", value: "Banir Membros", inline: true },
+          { name: "📌 Sintaxe", value: "```\nd.unban <ID>\n```" },
+          {
+            name: "📋 Parâmetros",
+            value: "**`ID`** — ID numérico do usuário banido (17-20 dígitos). *(obrigatório)*"
+          },
+          {
+            name: "💡 Exemplos",
+            value:
+              "`d.unban 123456789012345678`\n" +
+              "`d.unban 987654321098765432`"
+          },
+          {
+            name: "🔍 Como encontrar o ID de um usuário banido",
+            value:
+              "• Vá em **Configurações do Servidor → Banimentos**.\n" +
+              "• Ou ative o Modo Desenvolvedor e copie o ID antes do banimento."
+          },
+          {
+            name: "📝 Observações",
+            value:
+              "• O usuário precisará de um novo convite para entrar no servidor.\n" +
+              "• Apenas usuários que estão na lista de banimentos podem ser desbanidos."
+          },
+          { name: "🔒 Permissão necessária", value: "Banir Membros", inline: true },
           { name: "📁 Categoria", value: "Moderação", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })

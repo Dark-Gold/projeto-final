@@ -23,11 +23,37 @@ module.exports = {
       const helpEmbed = new EmbedBuilder()
         .setColor(0xED4245)
         .setAuthor({ name: "Comando: ban", iconURL: client.user.displayAvatarURL() })
-        .setDescription("Banir um usuário do servidor pelo ID ou menção.")
+        .setDescription(
+          `### 🔨 Banir um usuário do servidor\n` +
+          `Bane um usuário permanentemente do servidor. O usuário não poderá mais entrar enquanto o ban estiver ativo.\n` +
+          `Um pedido de confirmação será exibido antes da ação ser executada.\n\n` +
+          `> ⚠️ **Importante:** Você só pode banir usuários com cargo inferior ao seu.`
+        )
         .addFields(
-          { name: "📝 Como usar", value: "`d.ban <@usuário ou ID> [motivo]`" },
-          { name: "📋 Exemplos", value: "`d.ban 123456789012345678 Raid`\n`d.ban <@123456789012345678>`" },
-          { name: "🔒 Permissão", value: "Banir Membros", inline: true }
+          { name: "📌 Sintaxe", value: "```\nd.ban <@usuário ou ID> [motivo]\n```" },
+          {
+            name: "📋 Parâmetros",
+            value:
+              "**`@usuário ou ID`** — Menção ou ID numérico do usuário a banir. *(obrigatório)*\n" +
+              "**`motivo`** — Razão do banimento, registrada nos logs. *(opcional)*"
+          },
+          {
+            name: "💡 Exemplos",
+            value:
+              "`d.ban @Usuário Comportamento inadequado`\n" +
+              "`d.ban 123456789012345678 Raid no servidor`\n" +
+              "`d.ban @Usuário` — sem motivo especificado"
+          },
+          {
+            name: "📝 Observações",
+            value:
+              "• Um pedido de confirmação aparece antes de executar o ban.\n" +
+              "• O ban é registrado nos logs de moderação do servidor.\n" +
+              "• Para banir alguém fora do servidor, use `/hackban`.\n" +
+              "• Para desfazer, use `/unban <ID>`."
+          },
+          { name: "🔒 Permissão necessária", value: "Banir Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();

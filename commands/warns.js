@@ -65,11 +65,37 @@ module.exports = {
       const helpEmbed = new EmbedBuilder()
         .setColor(0xFEE75C)
         .setAuthor({ name: "Comando: warns", iconURL: client.user.displayAvatarURL() })
-        .setDescription("Visualize ou limpe os avisos de um usuário.")
+        .setDescription(
+          `### 📋 Ver ou limpar avisos de um membro\n` +
+          `Exibe o histórico completo de avisos de um usuário neste servidor, incluindo moderador responsável, motivo e data de cada aviso.\n` +
+          `Também permite limpar todos os avisos de uma vez.\n\n` +
+          `> 💡 **Dica:** Use \`/warn\` para adicionar um aviso a um usuário.`
+        )
         .addFields(
-          { name: "📝 Como usar", value: "`d.warns @usuario [ver/limpar]`\n`d.warns id:123456789 [ver/limpar]`" },
-          { name: "📋 Exemplos", value: "`d.warns @usuario`\n`d.warns id:123456789 limpar`" },
-          { name: "🔒 Permissão", value: "Moderar Membros", inline: true },
+          { name: "📌 Sintaxe", value: "```\nd.warns <@usuário ou ID> [ver/limpar]\n```" },
+          {
+            name: "📋 Parâmetros",
+            value:
+              "**`@usuário ou ID`** — Menção ou ID numérico do usuário. *(obrigatório)*\n" +
+              "**`ver`** — Exibe todos os avisos do usuário. *(padrão, opcional)*\n" +
+              "**`limpar`** — Remove todos os avisos do usuário. *(opcional)*"
+          },
+          {
+            name: "💡 Exemplos",
+            value:
+              "`d.warns @Usuário` — ver todos os avisos\n" +
+              "`d.warns @Usuário ver` — mesmo efeito\n" +
+              "`d.warns @Usuário limpar` — apagar todos os avisos\n" +
+              "`d.warns 123456789012345678` — por ID (usuário fora do servidor)"
+          },
+          {
+            name: "📝 Observações",
+            value:
+              "• Os avisos são por servidor — cada servidor tem seu próprio registro.\n" +
+              "• Limpar os avisos é uma ação irreversível.\n" +
+              "• Para adicionar um aviso, use `/warn`."
+          },
+          { name: "🔒 Permissão necessária", value: "Moderar Membros", inline: true },
           { name: "📁 Categoria", value: "Moderação", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })

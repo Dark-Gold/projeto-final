@@ -23,11 +23,37 @@ module.exports = {
       const helpEmbed = new EmbedBuilder()
         .setColor(0xFFA500)
         .setAuthor({ name: "Comando: kick", iconURL: interaction.client.user.displayAvatarURL() })
-        .setDescription("Expulsa um usuário do servidor.")
+        .setDescription(
+          `### 👢 Expulsar um membro do servidor\n` +
+          `Expulsa um usuário do servidor. Diferente do ban, o usuário **pode voltar** caso tenha um link de convite.\n` +
+          `Um pedido de confirmação será exibido antes da ação ser executada.\n\n` +
+          `> ⚠️ **Importante:** Você só pode expulsar membros com cargo inferior ao seu.`
+        )
         .addFields(
-          { name: "📝 Como usar", value: "`d.kick @usuario [motivo]`" },
-          { name: "📋 Exemplos", value: "`d.kick @usuario Comportamento inadequado`" },
-          { name: "🔒 Permissão", value: "Expulsar Membros", inline: true },
+          { name: "📌 Sintaxe", value: "```\nd.kick <@usuário> [motivo]\n```" },
+          {
+            name: "📋 Parâmetros",
+            value:
+              "**`@usuário`** — Mencione o membro a ser expulso. *(obrigatório)*\n" +
+              "**`motivo`** — Razão da expulsão, registrada nos logs. *(opcional)*"
+          },
+          {
+            name: "💡 Exemplos",
+            value:
+              "`d.kick @Usuário Comportamento inadequado`\n" +
+              "`d.kick @Usuário Flood no chat`\n" +
+              "`d.kick @Usuário` — sem motivo especificado"
+          },
+          {
+            name: "📝 Observações",
+            value:
+              "• O usuário recebe uma notificação por DM antes de ser expulso.\n" +
+              "• A expulsão é registrada nos logs de moderação.\n" +
+              "• O membro poderá entrar novamente se tiver um convite.\n" +
+              "• Para banir permanentemente, use `/ban`."
+          },
+          { name: "🔒 Permissão necessária", value: "Expulsar Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();

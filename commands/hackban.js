@@ -30,11 +30,42 @@ module.exports = {
       const helpEmbed = new EmbedBuilder()
         .setColor(0xED4245)
         .setAuthor({ name: "Comando: hackban", iconURL: client.user.displayAvatarURL() })
-        .setDescription("Banir um usuário pelo ID, mesmo que ele não esteja no servidor.")
+        .setDescription(
+          `### 🔨 Banir um usuário fora do servidor\n` +
+          `Bane um usuário **somente pelo ID**, mesmo que ele não esteja presente no servidor. Útil para banir membros que já saíram ou para prevenir raids.\n` +
+          `Um pedido de confirmação será exibido antes da ação ser executada.\n\n` +
+          `> ℹ️ **Diferença do /ban:** O hackban funciona mesmo sem o usuário estar no servidor.`
+        )
         .addFields(
-          { name: "📝 Como usar", value: "`d.hackban <@usuário ou ID> [motivo]`" },
-          { name: "📋 Exemplos", value: "`d.hackban 123456789012345678 Raid`\n`d.hackban <@123456789012345678>`" },
-          { name: "🔒 Permissão", value: "Banir Membros", inline: true }
+          { name: "📌 Sintaxe", value: "```\nd.hackban <ID> [motivo]\n```" },
+          {
+            name: "📋 Parâmetros",
+            value:
+              "**`ID`** — ID numérico do usuário (17-20 dígitos). Não é possível usar menção se o usuário não está no servidor. *(obrigatório)*\n" +
+              "**`motivo`** — Razão do banimento, registrada nos logs. *(opcional)*"
+          },
+          {
+            name: "💡 Exemplos",
+            value:
+              "`d.hackban 123456789012345678 Participou de raid`\n" +
+              "`d.hackban 987654321098765432 Conta banida por ToS`\n" +
+              "`d.hackban 123456789012345678` — sem motivo especificado"
+          },
+          {
+            name: "🔍 Como encontrar um ID",
+            value:
+              "• Ative o **Modo Desenvolvedor** nas configurações do Discord.\n" +
+              "• Clique com o botão direito no usuário → **Copiar ID do usuário**."
+          },
+          {
+            name: "📝 Observações",
+            value:
+              "• O banimento impede que o usuário entre no servidor.\n" +
+              "• Para desfazer, use `/unban <ID>`.\n" +
+              "• Para banir alguém que ainda está no servidor, use `/ban`."
+          },
+          { name: "🔒 Permissão necessária", value: "Banir Membros", inline: true },
+          { name: "📁 Categoria", value: "Moderação", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();

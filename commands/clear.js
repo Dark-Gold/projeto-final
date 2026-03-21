@@ -27,12 +27,35 @@ module.exports = {
       const helpEmbed = new EmbedBuilder()
         .setColor(0x5865F2)
         .setAuthor({ name: "Comando: clear", iconURL: interaction.client.user.displayAvatarURL() })
-        .setDescription("Apaga múltiplas mensagens de uma vez.")
+        .setDescription(
+          `### 🧹 Limpar mensagens do canal\n` +
+          `Apaga várias mensagens do canal de uma vez. Você pode filtrar para apagar apenas as mensagens de um usuário específico.\n\n` +
+          `> ⚠️ **Limitação do Discord:** Mensagens com mais de **14 dias** não podem ser apagadas em massa.`
+        )
         .addFields(
-          { name: "📝 Como usar", value: "`d.clear <quantidade> [@usuario]`" },
-          { name: "📋 Exemplos", value: "`d.clear 50`\n`d.clear 20 @usuario`" },
-          { name: "⚠️ Limite", value: "Máximo 100 mensagens (14 dias)", inline: true },
-          { name: "🔒 Permissão", value: "Gerenciar Mensagens", inline: true },
+          { name: "📌 Sintaxe", value: "```\nd.clear <quantidade> [@usuário]\n```" },
+          {
+            name: "📋 Parâmetros",
+            value:
+              "**`quantidade`** — Número de mensagens a apagar, entre `1` e `100`. *(obrigatório)*\n" +
+              "**`@usuário`** — Filtra e apaga apenas as mensagens deste membro. *(opcional)*"
+          },
+          {
+            name: "💡 Exemplos",
+            value:
+              "`d.clear 50` — apaga as últimas 50 mensagens do canal\n" +
+              "`d.clear 100` — apaga as últimas 100 mensagens\n" +
+              "`d.clear 20 @Usuário` — apaga até 20 mensagens do @Usuário\n" +
+              "`d.clear 10 @Spammer` — remove flood de um usuário específico"
+          },
+          {
+            name: "📝 Observações",
+            value:
+              "• Mensagens com mais de 14 dias são ignoradas automaticamente.\n" +
+              "• Ao filtrar por usuário, o bot verifica as últimas 100 mensagens e apaga até `<quantidade>` delas.\n" +
+              "• A confirmação do clear desaparece após 5 segundos."
+          },
+          { name: "🔒 Permissão necessária", value: "Gerenciar Mensagens", inline: true },
           { name: "📁 Categoria", value: "Moderação", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })

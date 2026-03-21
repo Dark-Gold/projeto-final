@@ -19,11 +19,31 @@ module.exports = {
       const helpEmbed = new EmbedBuilder()
         .setColor(0x57F287)
         .setAuthor({ name: "Comando: unmute", iconURL: interaction.client.user.displayAvatarURL() })
-        .setDescription("Remove o silenciamento de um usuário.")
+        .setDescription(
+          `### 🔊 Remover silenciamento de um membro\n` +
+          `Remove o timeout (silenciamento) de um membro antes do prazo expirar, devolvendo sua capacidade de enviar mensagens e participar do servidor normalmente.\n\n` +
+          `> 💡 **Dica:** Se o membro não estiver silenciado, o comando irá informar.`
+        )
         .addFields(
-          { name: "📝 Como usar", value: "`d.unmute @usuario`" },
-          { name: "📋 Exemplos", value: "`d.unmute @usuario`" },
-          { name: "🔒 Permissão", value: "Moderar Membros", inline: true },
+          { name: "📌 Sintaxe", value: "```\nd.unmute <@usuário>\n```" },
+          {
+            name: "📋 Parâmetros",
+            value: "**`@usuário`** — Mencione o membro que terá o silenciamento removido. *(obrigatório)*"
+          },
+          {
+            name: "💡 Exemplos",
+            value:
+              "`d.unmute @Usuário`\n" +
+              "`d.unmute @AlguémSilenciado`"
+          },
+          {
+            name: "📝 Observações",
+            value:
+              "• O usuário recebe uma notificação por DM informando que foi desmutado.\n" +
+              "• Só é possível desmutar membros que estão atualmente silenciados.\n" +
+              "• Para aplicar um silenciamento, use `/mute`."
+          },
+          { name: "🔒 Permissão necessária", value: "Moderar Membros", inline: true },
           { name: "📁 Categoria", value: "Moderação", inline: true }
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
