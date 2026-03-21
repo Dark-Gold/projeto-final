@@ -1,21 +1,11 @@
-const { SlashCommandBuilder, AttachmentBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const { SlashCommandBuilder, AttachmentBuilder } = require("discord.js");
 const { createCanvas, loadImage } = require("canvas");
-const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 function loadEconomy() {
   try {
     if (fs.existsSync("./economy.json")) {
       return JSON.parse(fs.readFileSync("./economy.json", "utf8"));
-    }
-  } catch (e) {}
-  return {};
-}
-
-function loadXP() {
-  try {
-    if (fs.existsSync("./xp.json")) {
-      return JSON.parse(fs.readFileSync("./xp.json", "utf8"));
     }
   } catch (e) {}
   return {};
@@ -218,13 +208,12 @@ async function createRankingCanvas(users, type, client) {
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("rankglobal")
-    .setDescription("🌍 Veja o ranking global de Noxis e XP"),
+    .setDescription("🌍 Veja o ranking global de Noxis"),
 
   async execute(interaction) {
     await interaction.deferReply();
 
     const economy = loadEconomy();
-    const xpData = loadXP();
 
     const noxisRanking = Object.entries(economy)
       .map(([id, data]) => ({
@@ -234,86 +223,9 @@ module.exports = {
       .sort((a, b) => b.total - a.total)
       .slice(0, 5);
 
-    const xpUsers = {};
-    for (const guildId in xpData) {
-      for (const userId in xpData[guildId]) {
-        const userData = xpData[guildId][userId];
-        if (!xpUsers[userId]) {
-          xpUsers[userId] = { level: 0, xp: 0, username: userData.username };
-        }
-        if (userData.level > xpUsers[userId].level) {
-          xpUsers[userId].level = userData.level;
-          xpUsers[userId].xp = userData.xp;
-          xpUsers[userId].username = userData.username;
-        }
-      }
-    }
+    const buffer = await createRankingCanvas(noxisRanking, "noxis", interaction.client);
+    const attachment = new AttachmentBuilder(buffer, { name: "ranking.png" });
 
-    const xpRanking = Object.entries(xpUsers)
-      .map(([id, data]) => ({
-        id,
-        level: data.level || 1,
-        xp: data.xp || 0,
-        username: data.username,
-        totalXP: (data.level * 100 + 50) * (data.level - 1) + data.xp
-      }))
-      .sort((a, b) => b.totalXP - a.totalXP)
-      .slice(0, 5);
-
-    const row = new ActionRowBuilder()
-      .addComponents(
-        new ButtonBuilder()
-          .setCustomId("global_noxis")
-          .setLabel("Riqueza (₦)")
-          .setEmoji("💰")
-          .setStyle(ButtonStyle.Primary),
-        new ButtonBuilder()
-          .setCustomId("global_xp")
-          .setLabel("Nível (XP)")
-          .setEmoji("⭐")
-          .setStyle(ButtonStyle.Secondary)
-      );
-
-    const noxisBuffer = await createRankingCanvas(noxisRanking, "noxis", interaction.client);
-    const attachment = new AttachmentBuilder(noxisBuffer, { name: "ranking.png" });
-
-    const response = await interaction.editReply({ files: [attachment], components: [row] });
-
-    const collector = response.createMessageComponentCollector({ time: 60000 });
-
-    collector.on("collect", async (i) => {
-      if (i.user.id !== interaction.user.id) {
-        return i.reply({ content: `${getEmoji("error")} Apenas quem usou o comando pode interagir!`, ephemeral: true });
-      }
-
-      await i.deferUpdate();
-
-      const newRow = new ActionRowBuilder()
-        .addComponents(
-          new ButtonBuilder()
-            .setCustomId("global_noxis")
-            .setLabel("Riqueza (₦)")
-            .setEmoji("💰")
-            .setStyle(i.customId === "global_noxis" ? ButtonStyle.Primary : ButtonStyle.Secondary),
-          new ButtonBuilder()
-            .setCustomId("global_xp")
-            .setLabel("Nível (XP)")
-            .setEmoji("⭐")
-            .setStyle(i.customId === "global_xp" ? ButtonStyle.Primary : ButtonStyle.Secondary)
-        );
-
-      const type = i.customId === "global_noxis" ? "noxis" : "xp";
-      const data = type === "noxis" ? noxisRanking : xpRanking;
-      const buffer = await createRankingCanvas(data, type, interaction.client);
-      const newAttachment = new AttachmentBuilder(buffer, { name: "ranking.png" });
-
-      await i.editReply({ files: [newAttachment], components: [newRow] });
-    });
-
-    collector.on("end", async () => {
-      try {
-        await response.edit({ components: [] });
-      } catch (e) {}
-    });
+    await interaction.editReply({ files: [attachment] });
   }
 };
