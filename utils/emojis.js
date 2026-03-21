@@ -7,6 +7,7 @@ const emojiNames = {
   noxis:       ['dnx_coins', 'emoji_90', 'denoxis_noxis', 'noxis', 'coins'],
   vip:         ['dnx_vip', 'denoxis_vip', 'emoji_vip', 'vip', 'premium'],
   info:        ['dnx_info', 'denoxis_info', 'emoji_info', 'info'],
+  serverinfo:  ['dnx_serverinfo', 'denoxis_serverinfo', 'emoji_serverinfo', 'serverinfo'],
   denoxis:     ['emoji_36', 'denoxis', 'denoxis_mascot'],
   acolhimento: ['emoji_60', 'denoxis_acolhimento', 'acolhimento'],
   economia:    ['dnx_coins', 'emoji_90', 'denoxis_economia', 'economia'],
