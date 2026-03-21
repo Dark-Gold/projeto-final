@@ -97,6 +97,84 @@ function getGuildConfig(guildId) {
   return config[guildId] || config.default || {};
 }
 
+// ===============================
+// ⚠️ AUTO-WARN + PUNIÇÃO AUTOMÁTICA
+// ===============================
+const WARNS_FILE = "./warns.json";
+
+function loadWarns() {
+  try {
+    if (fs.existsSync(WARNS_FILE)) return JSON.parse(fs.readFileSync(WARNS_FILE, "utf8"));
+  } catch {}
+  return {};
+}
+
+function saveWarns(data) {
+  fs.writeFileSync(WARNS_FILE, JSON.stringify(data, null, 2));
+}
+
+async function autoWarn(guild, member, reason) {
+  const guildId = guild.id;
+  const userId = member.user.id;
+
+  // Registrar warn
+  const warns = loadWarns();
+  if (!warns[guildId]) warns[guildId] = {};
+  if (!warns[guildId][userId]) warns[guildId][userId] = [];
+  warns[guildId][userId].push({
+    id: Date.now().toString(36),
+    reason,
+    moderator: "auto",
+    moderatorTag: "Sistema de Moderação",
+    date: new Date().toISOString(),
+  });
+  saveWarns(warns);
+
+  const warnCount = warns[guildId][userId].length;
+
+  // Verificar punição automática
+  const cfg = getGuildConfig(guildId);
+  const modAction = cfg.modAction || "warn";
+  const warnLimit = cfg.warnLimit || 3;
+  const muteTime = cfg.muteTime || 10;
+
+  if (modAction !== "warn" && warnCount >= warnLimit) {
+    const punishReason = `Punição automática: ${warnCount} avisos acumulados`;
+
+    // DM antes de punir
+    try {
+      const labels = { mute: "silenciado", kick: "expulso", ban: "banido" };
+      await member.user.send({
+        embeds: [new EmbedBuilder()
+          .setColor(0xED4245)
+          .setTitle(`🚨 Você foi ${labels[modAction] || "punido"} automaticamente`)
+          .setDescription(`Servidor: **${guild.name}**`)
+          .addFields(
+            { name: "Motivo", value: `\`${punishReason}\`` },
+            { name: "Avisos acumulados", value: `\`${warnCount}\`` }
+          )
+          .setTimestamp()
+        ]
+      });
+    } catch {}
+
+    try {
+      if (modAction === "mute") {
+        await member.timeout(muteTime * 60 * 1000, punishReason);
+      } else if (modAction === "kick") {
+        await member.kick(punishReason);
+      } else if (modAction === "ban") {
+        await guild.bans.create(userId, { reason: punishReason });
+      }
+      // Resetar warns após punição
+      warns[guildId][userId] = [];
+      saveWarns(warns);
+    } catch {}
+  }
+
+  return warnCount;
+}
+
 async function sendModLog(guild, guildConfig, message) {
   const logChannelId = guildConfig.modLogChannel;
   if (!logChannelId) return;
@@ -139,11 +217,11 @@ client.on("messageCreate", async (message) => {
       if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
         try {
           await message.delete();
-          const warn = await message.channel.send(`⚠️ ${message.author}, links não são permitidos neste servidor!`);
-          setTimeout(() => warn.delete().catch(() => {}), 5000);
-          
-          await sendModLog(message.guild, guildConfig, 
-            `🔗 **Anti-Link** | ${message.author.tag} tentou enviar um link em <#${message.channel.id}>`
+          const warnCount = await autoWarn(message.guild, member, "Envio de link não permitido");
+          const warnMsg = await message.channel.send(`⚠️ ${message.author}, links não são permitidos! (Aviso ${warnCount})`);
+          setTimeout(() => warnMsg.delete().catch(() => {}), 5000);
+          await sendModLog(message.guild, guildConfig,
+            `🔗 **Anti-Link** | ${message.author.tag} tentou enviar um link em <#${message.channel.id}> (Aviso ${warnCount})`
           );
         } catch (e) {}
         return;
@@ -162,11 +240,11 @@ client.on("messageCreate", async (message) => {
       if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
         try {
           await message.delete();
-          const warn = await message.channel.send(`⚠️ ${message.author}, palavras ofensivas não são permitidas!`);
-          setTimeout(() => warn.delete().catch(() => {}), 5000);
-          
-          await sendModLog(message.guild, guildConfig, 
-            `🤬 **Anti-Palavrões** | ${message.author.tag} usou palavras ofensivas em <#${message.channel.id}>`
+          const warnCount = await autoWarn(message.guild, member, "Uso de palavras ofensivas");
+          const warnMsg = await message.channel.send(`⚠️ ${message.author}, palavras ofensivas não são permitidas! (Aviso ${warnCount})`);
+          setTimeout(() => warnMsg.delete().catch(() => {}), 5000);
+          await sendModLog(message.guild, guildConfig,
+            `🤬 **Anti-Palavrões** | ${message.author.tag} usou palavras ofensivas em <#${message.channel.id}> (Aviso ${warnCount})`
           );
         } catch (e) {}
         return;
@@ -234,12 +312,12 @@ client.on("messageCreate", async (message) => {
           await message.delete();
           
           const severity = result.score >= 80 ? "alta" : "média";
-          const warn = await message.channel.send(
-            `⚠️ ${message.author}, sua mensagem foi removida por conteúdo tóxico (${severity}).`
+          const warnCount = await autoWarn(message.guild, member, `Conteúdo tóxico detectado (${severity})`);
+          const warnMsg = await message.channel.send(
+            `⚠️ ${message.author}, sua mensagem foi removida por conteúdo tóxico (${severity}). (Aviso ${warnCount})`
           );
-          setTimeout(() => warn.delete().catch(() => {}), 5000);
+          setTimeout(() => warnMsg.delete().catch(() => {}), 5000);
           
-          const { EmbedBuilder } = require("discord.js");
           const embed = new EmbedBuilder()
             .setColor(result.score >= 80 ? 0xFF0000 : 0xFFA500)
             .setTitle("🧠 Toxicidade Detectada")
@@ -249,6 +327,7 @@ client.on("messageCreate", async (message) => {
               { name: "Score", value: `${result.score}%`, inline: true },
               { name: "Severidade", value: severity, inline: true },
               { name: "Canal", value: `<#${message.channel.id}>`, inline: true },
+              { name: "Avisos", value: `${warnCount}`, inline: true },
               { name: "Categorias", value: result.categories.join(", ") || "N/A" },
               { name: "Mensagem", value: message.content.substring(0, 1024) || "*Vazia*" }
             )
@@ -274,16 +353,16 @@ client.on("messageCreate", async (message) => {
         if (result.flagged && result.severity !== "baixa") {
           await message.delete();
           
-          const warn = await message.channel.send(
-            `⚠️ ${message.author}, sua mensagem contém conteúdo inapropriado e foi removida.`
-          );
-          setTimeout(() => warn.delete().catch(() => {}), 5000);
-          
           const flaggedCategories = Object.entries(result.categories)
             .filter(([_, v]) => v)
             .map(([k, _]) => k);
+
+          const warnCount = await autoWarn(message.guild, member, `Conteúdo inapropriado (${result.severity})`);
+          const warnMsg = await message.channel.send(
+            `⚠️ ${message.author}, sua mensagem contém conteúdo inapropriado e foi removida. (Aviso ${warnCount})`
+          );
+          setTimeout(() => warnMsg.delete().catch(() => {}), 5000);
           
-          const { EmbedBuilder } = require("discord.js");
           const embed = new EmbedBuilder()
             .setColor(result.severity === "alta" ? 0xFF0000 : 0xFFA500)
             .setTitle("🔞 Conteúdo Inapropriado")
@@ -292,6 +371,7 @@ client.on("messageCreate", async (message) => {
               { name: "Usuário", value: message.author.tag, inline: true },
               { name: "Severidade", value: result.severity, inline: true },
               { name: "Canal", value: `<#${message.channel.id}>`, inline: true },
+              { name: "Avisos", value: `${warnCount}`, inline: true },
               { name: "Categorias", value: flaggedCategories.join(", ") || "N/A" },
               { name: "Mensagem", value: message.content.substring(0, 1024) || "*Vazia*" }
             )
