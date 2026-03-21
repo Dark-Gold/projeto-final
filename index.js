@@ -715,6 +715,15 @@ client.on("messageCreate", async (message) => {
           return;
         }
 
+        // Verifica se o usuário tem a permissão necessária para o comando
+        const requiredPerms = slashCommand.data?.default_member_permissions;
+        if (requiredPerms) {
+          const hasPermission = message.member.permissions.has(BigInt(requiredPerms));
+          if (!hasPermission) {
+            return message.reply(`${getEmoji("error")} | Você não tem permissão para usar este comando.`).catch(() => {});
+          }
+        }
+
         const fakeInteraction = createFakeInteraction(message, args, slashCommand);
         await slashCommand.execute(fakeInteraction);
       } catch (error) {
