@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
+const { getEmoji } = require("../utils/emojis");
 const fs = require("fs");
 
 const MARRIAGES_FILE = "./marriages.json";
@@ -23,23 +24,23 @@ module.exports = {
     .setDescription("💍 Sistema de casamento")
     .addSubcommand(sub =>
       sub.setName("pedir")
-        .setDescription("Pedir alguém em casamento")
+        .setDescription("💍 Pedir alguém em casamento")
         .addUserOption(opt =>
           opt.setName("usuario")
-            .setDescription("Com quem você quer casar")
+            .setDescription("💕 Mencione o usuário com quem deseja se casar")
             .setRequired(true)
         )
     )
     .addSubcommand(sub =>
       sub.setName("divorciar")
-        .setDescription("Se divorciar do seu parceiro(a)")
+        .setDescription("💔 Se divorciar do seu parceiro(a)")
     )
     .addSubcommand(sub =>
       sub.setName("ver")
-        .setDescription("Ver o casamento de alguém")
+        .setDescription("💑 Ver o status de casamento de alguém")
         .addUserOption(opt =>
           opt.setName("usuario")
-            .setDescription("Usuário para ver")
+            .setDescription("🎯 Usuário cujo casamento deseja ver (padrão: você)")
             .setRequired(false)
         )
     ),
@@ -51,19 +52,19 @@ module.exports = {
       const target = interaction.options.getUser("usuario");
 
       if (target.id === interaction.user.id) {
-        return interaction.reply({ content: `${getEmoji("error")}} | Você não pode casar consigo mesmo!`, ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")} | Você não pode casar consigo mesmo!`, ephemeral: true });
       }
 
       if (target.bot) {
-        return interaction.reply({ content: `${getEmoji("error")}} | Você não pode casar com bots!`, ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")} | Você não pode casar com bots!`, ephemeral: true });
       }
 
       if (isMarried(interaction.user.id)) {
-        return interaction.reply({ content: `${getEmoji("error")}} | Você já está casado(a)! Divorcie-se primeiro.`, ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")} | Você já está casado(a)! Divorcie-se primeiro.`, ephemeral: true });
       }
 
       if (isMarried(target.id)) {
-        return interaction.reply({ content: `${getEmoji("error")}} | Essa pessoa já está casada!`, ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")} | Essa pessoa já está casada!`, ephemeral: true });
       }
 
       const row = new ActionRowBuilder().addComponents(
@@ -89,7 +90,7 @@ module.exports = {
       const marriage = isMarried(interaction.user.id);
 
       if (!marriage) {
-        return interaction.reply({ content: `${getEmoji("error")}} | Você não está casado(a)!`, ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("error")} | Você não está casado(a)!`, ephemeral: true });
       }
 
       const marriages = loadMarriages();
@@ -110,7 +111,7 @@ module.exports = {
       const marriage = isMarried(target.id);
 
       if (!marriage) {
-        return interaction.reply({ content: `💔 ${target.username} não está casado(a).`, ephemeral: true });
+        return interaction.reply({ content: `${getEmoji("marry")} | ${target.username} não está casado(a).`, ephemeral: true });
       }
 
       const marriedSince = new Date(marriage.date).toLocaleDateString("pt-BR");

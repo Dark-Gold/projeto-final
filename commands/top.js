@@ -6,7 +6,7 @@ module.exports = {
     .setName("top")
     .setDescription("🏆 Veja o ranking de XP do servidor")
     .addIntegerOption(opt =>
-      opt.setName("pagina").setDescription("Número da página").setRequired(false).setMinValue(1)
+      opt.setName("pagina").setDescription("📄 Página do ranking a visualizar (padrão: 1)").setRequired(false).setMinValue(1)
     ),
 
   async execute(interaction) {

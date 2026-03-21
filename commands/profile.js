@@ -25,15 +25,18 @@ async function getPremiumBadges(userId) {
     ]);
     const badges = inventoryResult.rows.map(r => r.product_id);
     const hasActiveSub = subResult.rows.length > 0;
+    console.log(`[Profile] Badges do DB para ${userId}:`, badges, '| Assinante:', hasActiveSub);
     if (hasActiveSub) {
+      if (!badges.includes('badge_subscriber')) badges.unshift('badge_subscriber');
       const today = getTodayRotation();
       if (today && !badges.includes(today.badge)) {
         badges.push(today.badge);
       }
     }
+    console.log(`[Profile] Badges finais para ${userId}:`, badges);
     return badges;
   } catch (e) {
-    console.error('Erro ao buscar badges premium:', e);
+    console.error('[Profile] Erro ao buscar badges premium:', e);
     return [];
   }
 }
@@ -111,7 +114,15 @@ const bannerGradients = {
   fire: ["#dc2626", "#f97316"],
   sakura: ["#f472b6", "#fda4af"],
   galaxy: ["#4c1d95", "#1e1b4b"],
-  rainbow: ["#ef4444", "#eab308", "#22c55e", "#3b82f6", "#a855f7"]
+  rainbow: ["#ef4444", "#eab308", "#22c55e", "#3b82f6", "#a855f7"],
+  sub_cosmic: ["#1a0533", "#4a1a8a", "#7c3aed", "#c084fc"],
+  sub_matrix: ["#001a00", "#003300", "#00cc44", "#00ff55"],
+  sub_mystic: ["#1a0040", "#3d0080", "#7b00d4", "#bf00ff"],
+  sub_ember: ["#1a0500", "#5c1200", "#cc3300", "#ff6600"],
+  sub_crystal: ["#001a3d", "#0033cc", "#00aaff", "#e0f7ff"],
+  sub_void: ["#000000", "#0d0d1a", "#1a0033", "#2d0066"],
+  sub_aurora2: ["#001a3d", "#003380", "#006633", "#00ff99"],
+  sub_prism: ["#ff0080", "#8000ff", "#0080ff", "#00ff80"]
 };
 
 function loadXP() {
@@ -159,6 +170,7 @@ const SHOP_ITEMS = {
   badge_fire: { name: 'Fogo', emoji: 'angry', shape: 'flame', color: '#FF4500', type: 'badge' },
   badge_heart: { name: 'Coração', emoji: 'love', shape: 'heart', color: '#EF4444', type: 'badge' },
   badge_diamond: { name: 'Diamante', emoji: 'noxis', shape: 'diamond', color: '#00BFFF', type: 'badge' },
+  badge_subscriber: { name: 'Assinante', shape: 'star', color: '#F59E0B', type: 'badge' },
   xp_boost: { name: 'XP Boost', symbol: '⚡', color: '#FFE66D', type: 'boost' },
   lottery_ticket: { name: 'Loteria', symbol: '♠', color: '#9B59B6', type: 'consumable' }
 };

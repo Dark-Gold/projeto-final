@@ -1,5 +1,6 @@
 const { SlashCommandBuilder } = require("discord.js");
 const { getEmoji } = require("../utils/emojis");
+const { getActiveSubscription } = require("../subscriptionUtils");
 const fs = require("fs");
 
 const PROFILES_FILE = "./data/profiles.json";
@@ -22,9 +23,9 @@ module.exports = {
     .addStringOption(option =>
       option
         .setName("texto")
-        .setDescription("O texto que aparecerá no seu perfil (máx. 100 caracteres)")
+        .setDescription("O texto que aparecerá no seu perfil (máx. 100 chars | 200 chars para assinantes)")
         .setRequired(true)
-        .setMaxLength(100)
+        .setMaxLength(200)
     ),
 
   async execute(interaction) {
@@ -34,17 +35,27 @@ module.exports = {
       return interaction.reply({ content: `${getEmoji("error")} | Forneça um texto. Uso: \`d.sobremim <texto>\``, ephemeral: true });
     }
 
+    const activeSub = await getActiveSubscription(interaction.user.id);
+    const maxLength = activeSub ? 200 : 100;
+
+    if (texto.length > maxLength) {
+      return interaction.reply({
+        content: `${getEmoji("error")} | Sua bio não pode ter mais de **${maxLength} caracteres**. ${!activeSub ? '⭐ Assinantes podem usar até 200 caracteres!' : ''}`,
+        ephemeral: true
+      });
+    }
+
     const profiles = loadProfiles();
     
     if (!profiles[interaction.user.id]) {
       profiles[interaction.user.id] = {};
     }
     
-    profiles[interaction.user.id].aboutMe = texto;
+    profiles[interaction.user.id].bio = texto;
     saveProfiles(profiles);
     
     await interaction.reply({
-      content: `${getEmoji("success")} | Seu "Sobre Mim" foi atualizado!\n\n**Novo texto:** ${texto}`,
+      content: `${getEmoji("success")} | Seu "Sobre Mim" foi atualizado!\n\n**Novo texto:** ${texto}${activeSub ? '\n\n⭐ Vantagem de assinante: bio estendida até 200 chars!' : ''}`,
       ephemeral: true
     });
   }

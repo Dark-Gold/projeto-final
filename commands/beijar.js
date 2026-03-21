@@ -15,7 +15,7 @@ module.exports = {
     .setDescription("💋 Beijar alguém")
     .addUserOption(opt =>
       opt.setName("usuario")
-        .setDescription("Quem você quer beijar")
+        .setDescription("💋 Mencione o usuário que vai receber o beijo")
         .setRequired(true)
     ),
 

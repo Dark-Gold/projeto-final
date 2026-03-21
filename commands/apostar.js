@@ -19,7 +19,7 @@ module.exports = {
     .setDescription("🎲 Apostar Noxis em um jogo")
     .addStringOption(opt =>
       opt.setName("jogo")
-        .setDescription("Escolha o tipo de jogo (Maior/Menor, Par/Ímpar ou Carta Alta)")
+        .setDescription("🎮 Escolha o tipo de jogo (Maior/Menor, Par/Ímpar ou Carta Alta)")
         .setRequired(true)
         .addChoices(
           { name: "🎯 Maior ou Menor", value: "maiormenor" },
@@ -29,13 +29,13 @@ module.exports = {
     )
     .addIntegerOption(opt =>
       opt.setName("valor")
-        .setDescription("Quanto você quer apostar")
+        .setDescription("💸 Quantidade de Noxis a apostar (mínimo: 50)")
         .setRequired(true)
         .setMinValue(50)
     )
     .addStringOption(opt =>
       opt.setName("escolha")
-        .setDescription("Sua escolha (maior/menor, par/impar)")
+        .setDescription("✅ Sua escolha: maior, menor, par ou impar")
         .setRequired(true)
     ),
 

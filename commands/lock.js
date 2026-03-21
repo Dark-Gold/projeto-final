@@ -7,7 +7,7 @@ module.exports = {
     .setDescription("🔒 Trancar o canal (impedir mensagens)")
     .addStringOption(opt =>
       opt.setName("motivo")
-        .setDescription("Motivo do trancamento")
+        .setDescription("📋 Motivo do trancamento do canal (opcional)")
         .setRequired(false)
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels),

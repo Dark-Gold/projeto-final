@@ -7,14 +7,14 @@ module.exports = {
     .setDescription("🎲 Rolar um dado")
     .addIntegerOption(opt =>
       opt.setName("lados")
-        .setDescription("Número de lados do dado (padrão: 6)")
+        .setDescription("🎲 Número de lados do dado (padrão: 6, mín: 2, máx: 100)")
         .setRequired(false)
         .setMinValue(2)
         .setMaxValue(100)
     )
     .addIntegerOption(opt =>
       opt.setName("quantidade")
-        .setDescription("Quantidade de dados (padrão: 1)")
+        .setDescription("🎲 Quantidade de dados a rolar (padrão: 1, máx: 10)")
         .setRequired(false)
         .setMinValue(1)
         .setMaxValue(10)

@@ -65,7 +65,7 @@ module.exports = {
     .setDescription("🌤️ Ver a previsão do tempo de uma cidade")
     .addStringOption(opt =>
       opt.setName("cidade")
-        .setDescription("Nome da cidade para consultar o clima (ex: São Paulo)")
+        .setDescription("🌍 Nome da cidade para consultar o clima (ex: São Paulo, Rio de Janeiro)")
         .setRequired(true)
     ),
 

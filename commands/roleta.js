@@ -27,11 +27,11 @@ module.exports = {
     .setName("roleta")
     .setDescription("🎡 Gire a roleta e aposte na cor ou número!")
     .addIntegerOption(opt =>
-      opt.setName("aposta").setDescription("Quantidade de Noxis para apostar (mín. 50)").setRequired(true).setMinValue(50)
+      opt.setName("aposta").setDescription("💸 Quantidade de Noxis a apostar na roleta (mínimo: 50)").setRequired(true).setMinValue(50)
     )
     .addStringOption(opt =>
       opt.setName("escolha")
-        .setDescription("Escolha sua aposta")
+        .setDescription("🎯 Escolha onde apostar: cor, par/ímpar ou faixa de número")
         .setRequired(true)
         .addChoices(
           { name: "🔴 Vermelho (2x)", value: "vermelho" },

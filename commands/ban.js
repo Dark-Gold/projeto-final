@@ -7,10 +7,10 @@ module.exports = {
     .setName("ban")
     .setDescription("🔨 Banir um usuário do servidor ou pelo ID")
     .addStringOption(opt =>
-      opt.setName("usuario").setDescription("ID ou menção do usuário").setRequired(false)
+      opt.setName("usuario").setDescription("🎯 Mencione ou informe o ID do usuário a banir").setRequired(false)
     )
     .addStringOption(opt =>
-      opt.setName("motivo").setDescription("Motivo do ban").setRequired(false)
+      opt.setName("motivo").setDescription("📋 Motivo do ban (ex: Comportamento inadequado)").setRequired(false)
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
 

@@ -7,7 +7,7 @@ module.exports = {
     .setDescription("😄 Mostrar emoji em tamanho grande")
     .addStringOption(opt =>
       opt.setName("emoji")
-        .setDescription("O emoji para ampliar (emoji customizado do servidor)")
+        .setDescription("😄 Emoji customizado do servidor para ampliar (ex: :nome_do_emoji:)")
         .setRequired(true)
     ),
 

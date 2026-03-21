@@ -7,7 +7,7 @@ module.exports = {
     .setDescription("🔊 Remover silenciamento de um membro")
     .addUserOption(opt =>
       opt.setName("usuario")
-        .setDescription("Usuário a ser desmutado")
+        .setDescription("🎯 Mencione o usuário para remover o silenciamento")
         .setRequired(true)
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),

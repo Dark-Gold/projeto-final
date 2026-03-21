@@ -26,13 +26,13 @@ module.exports = {
     .addUserOption(option =>
       option
         .setName("user")
-        .setDescription("Usuário para quem você quer enviar dinheiro")
+        .setDescription("🎯 Usuário que receberá os Noxis")
         .setRequired(true)
     )
     .addIntegerOption(option =>
       option
         .setName("quantia")
-        .setDescription("Quantidade de Noxis a enviar (mín: 1)")
+        .setDescription("💸 Quantidade de Noxis a transferir (mínimo: 1)")
         .setRequired(true)
     ),
 

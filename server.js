@@ -1363,28 +1363,39 @@ function saveProfiles(data) {
   fs.writeFileSync(PROFILES_FILE, JSON.stringify(data, null, 2));
 }
 
-app.get("/api/profile", authMiddleware, (req, res) => {
+app.get("/api/profile", authMiddleware, async (req, res) => {
   try {
     const userId = req.userSession.user.id;
     const profiles = loadProfiles();
-    res.json({ profile: profiles[userId] || null });
+    const activeSub = await getActiveSubscription(userId);
+    res.json({ profile: profiles[userId] || null, isPremium: !!activeSub });
   } catch (err) {
     res.status(500).json({ error: "Erro interno" });
   }
 });
 
-app.put("/api/profile", authMiddleware, (req, res) => {
+const SUBSCRIBER_BANNERS = ['sub_cosmic','sub_matrix','sub_mystic','sub_ember','sub_crystal','sub_void','sub_aurora2','sub_prism'];
+
+app.put("/api/profile", authMiddleware, async (req, res) => {
   try {
     const userId = req.userSession.user.id;
     const { color, banner, frame, bio } = req.body;
     const profiles = loadProfiles();
+    
+    const activeSub = await getActiveSubscription(userId);
+    const isPremium = !!activeSub;
+    const maxBio = isPremium ? 200 : 100;
+
+    if (banner && SUBSCRIBER_BANNERS.includes(banner) && !isPremium) {
+      return res.status(403).json({ error: 'Este banner é exclusivo para assinantes Premium.' });
+    }
     
     const existing = profiles[userId] || {};
     profiles[userId] = {
       color: color || '#5865f2',
       banner: banner || 'gradient1',
       frame: frame || 'none',
-      bio: (bio || '').substring(0, 100),
+      bio: (bio || '').substring(0, maxBio),
       settings: existing.settings || {
         hideBalance: false,
         hideLevel: false,
@@ -2495,8 +2506,8 @@ function getDashboardHTML(user, token) {
                             
                             <div class="option-card">
                                 <div class="option-title">&#128196; Sua Bio</div>
-                                <textarea class="bio-input" id="bio-input" maxlength="100" placeholder="Escreva algo sobre você..." oninput="updateBioPreview()"></textarea>
-                                <div class="bio-counter"><span id="bio-count">0</span>/100</div>
+                                <textarea class="bio-input" id="bio-input" maxlength="200" placeholder="Escreva algo sobre você..." oninput="updateBioPreview()"></textarea>
+                                <div class="bio-counter"><span id="bio-count">0</span>/<span id="bio-max">100</span> <span id="bio-premium-hint" style="display:none;color:#f59e0b;font-size:11px;">⭐ 200 chars</span></div>
                             </div>
                             
                             <div class="option-card">
@@ -2527,7 +2538,46 @@ function getDashboardHTML(user, token) {
                                         <span style="font-size:10px;color:#888;">Oceano</span>
                                     </div>
                                 </div>
-                                <div style="margin-top:12px;color:#888;font-size:12px;">&#128081; Mais banners na Loja Premium</div>
+                                <div id="sub-banners-section" style="display:none; margin-top:16px;">
+                                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+                                        <span style="font-size:13px;font-weight:600;color:#f59e0b;">⭐ Banners Exclusivos de Assinante</span>
+                                    </div>
+                                    <div class="banner-grid">
+                                        <div class="banner-option" data-banner="sub_cosmic" onclick="selectBanner('sub_cosmic')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #1a0533, #7c3aed, #c084fc);"></div>
+                                            <span style="font-size:10px;color:#c084fc;">Cósmico</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="sub_matrix" onclick="selectBanner('sub_matrix')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #001a00, #003300, #00cc44);"></div>
+                                            <span style="font-size:10px;color:#00cc44;">Matrix</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="sub_mystic" onclick="selectBanner('sub_mystic')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #1a0040, #7b00d4, #bf00ff);"></div>
+                                            <span style="font-size:10px;color:#bf00ff;">Místico</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="sub_ember" onclick="selectBanner('sub_ember')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #1a0500, #cc3300, #ff6600);"></div>
+                                            <span style="font-size:10px;color:#ff6600;">Brasa</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="sub_crystal" onclick="selectBanner('sub_crystal')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #001a3d, #0080ff, #e0f7ff);"></div>
+                                            <span style="font-size:10px;color:#00aaff;">Cristal</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="sub_void" onclick="selectBanner('sub_void')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #000000, #0d0d1a, #2d0066);"></div>
+                                            <span style="font-size:10px;color:#9966ff;">Vazio</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="sub_aurora2" onclick="selectBanner('sub_aurora2')">
+                                            <div class="banner-preview" style="background: linear-gradient(135deg, #001a3d, #006633, #00ff99);"></div>
+                                            <span style="font-size:10px;color:#00ff99;">Aurora</span>
+                                        </div>
+                                        <div class="banner-option" data-banner="sub_prism" onclick="selectBanner('sub_prism')">
+                                            <div class="banner-preview" style="background: linear-gradient(90deg, #ff0080, #8000ff, #0080ff, #00ff80);"></div>
+                                            <span style="font-size:10px;color:#ff80ff;">Prisma</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="sub-banners-locked" style="margin-top:12px;color:#888;font-size:12px;">&#128081; <a href="/premium" style="color:#a855f7;text-decoration:none;">Assine o Premium</a> para desbloquear 8 banners exclusivos</div>
                             </div>
                             
                             <div class="option-card">
@@ -4214,7 +4264,15 @@ function getDashboardHTML(user, token) {
                 fire: "linear-gradient(135deg, #7f1d1d 0%, #dc2626 35%, #f97316 65%, #fbbf24 100%)",
                 sakura: "linear-gradient(135deg, #fce7f3 0%, #f9a8d4 30%, #f472b6 70%, #ec4899 100%)",
                 galaxy: "linear-gradient(135deg, #0f0f23 0%, #1e1b4b 30%, #4c1d95 60%, #7c3aed 100%)",
-                rainbow: "linear-gradient(90deg, #ef4444 0%, #f97316 17%, #eab308 33%, #22c55e 50%, #14b8a6 67%, #3b82f6 83%, #a855f7 100%)"
+                rainbow: "linear-gradient(90deg, #ef4444 0%, #f97316 17%, #eab308 33%, #22c55e 50%, #14b8a6 67%, #3b82f6 83%, #a855f7 100%)",
+                sub_cosmic: "linear-gradient(135deg, #1a0533 0%, #4a1a8a 40%, #7c3aed 70%, #c084fc 100%)",
+                sub_matrix: "linear-gradient(135deg, #001a00 0%, #003300 40%, #00cc44 80%, #00ff55 100%)",
+                sub_mystic: "linear-gradient(135deg, #1a0040 0%, #3d0080 40%, #7b00d4 70%, #bf00ff 100%)",
+                sub_ember: "linear-gradient(135deg, #1a0500 0%, #5c1200 40%, #cc3300 70%, #ff6600 100%)",
+                sub_crystal: "linear-gradient(135deg, #001a3d 0%, #0033cc 40%, #00aaff 70%, #e0f7ff 100%)",
+                sub_void: "linear-gradient(135deg, #000000 0%, #0d0d1a 40%, #1a0033 70%, #2d0066 100%)",
+                sub_aurora2: "linear-gradient(135deg, #001a3d 0%, #003380 35%, #006633 65%, #00ff99 100%)",
+                sub_prism: "linear-gradient(90deg, #ff0080 0%, #8000ff 33%, #0080ff 66%, #00ff80 100%)"
             };
             
             function selectColor(color) {
@@ -4262,6 +4320,13 @@ function getDashboardHTML(user, token) {
                 try {
                     const res = await fetch('/api/profile?token=' + getToken());
                     const data = await res.json();
+                    if (data.isPremium) {
+                        document.getElementById('sub-banners-section').style.display = 'block';
+                        document.getElementById('sub-banners-locked').style.display = 'none';
+                        document.getElementById('bio-input').maxLength = 200;
+                        document.getElementById('bio-max').textContent = '200';
+                        document.getElementById('bio-premium-hint').style.display = 'inline';
+                    }
                     if (data.profile) {
                         if (data.profile.color) selectColor(data.profile.color);
                         if (data.profile.banner) selectBanner(data.profile.banner);
@@ -4290,7 +4355,8 @@ function getDashboardHTML(user, token) {
                         status.className = 'profile-status success';
                         status.textContent = 'Perfil salvo com sucesso!';
                     } else {
-                        throw new Error();
+                        status.className = 'profile-status error';
+                        status.textContent = data.error || 'Erro ao salvar perfil';
                     }
                 } catch (err) {
                     status.className = 'profile-status error';

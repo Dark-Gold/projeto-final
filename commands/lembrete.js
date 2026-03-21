@@ -20,12 +20,12 @@ module.exports = {
     .setDescription("⏰ Definir um lembrete")
     .addStringOption(opt =>
       opt.setName("tempo")
-        .setDescription("Tempo (ex: 10m, 1h, 2d)")
+        .setDescription("⏰ Tempo para o lembrete (ex: 10m, 1h, 2d — máx 7 dias)")
         .setRequired(true)
     )
     .addStringOption(opt =>
       opt.setName("mensagem")
-        .setDescription("O que você quer lembrar")
+        .setDescription("📝 Mensagem que será enviada quando o lembrete disparar")
         .setRequired(true)
     ),
 

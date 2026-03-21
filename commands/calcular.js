@@ -28,7 +28,7 @@ module.exports = {
     .setDescription("🧮 Calculadora matemática")
     .addStringOption(opt =>
       opt.setName("expressao")
-        .setDescription("Expressão matemática (ex: 2+2, 10*5, 100/4)")
+        .setDescription("🧮 Expressão matemática a calcular (ex: 2+2, 10*5, 100/4, 2^8)")
         .setRequired(true)
     ),
 

@@ -25,7 +25,7 @@ module.exports = {
     .setDescription("🎰 Tentar a sorte na loteria")
     .addIntegerOption(opt =>
       opt.setName("aposta")
-        .setDescription("Quanto você quer apostar (mín: 100)")
+        .setDescription("💸 Quantidade de Noxis a apostar na loteria (mínimo: 100)")
         .setRequired(true)
         .setMinValue(100)
     ),

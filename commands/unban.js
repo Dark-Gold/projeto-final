@@ -7,7 +7,7 @@ module.exports = {
     .setDescription("✅ Desbanir um usuário")
     .addStringOption(opt =>
       opt.setName("id")
-        .setDescription("ID numérico do usuário a ser desbanido (ex: 123456789012345678)")
+        .setDescription("🆔 ID numérico do usuário banido (17-20 dígitos)")
         .setRequired(true)
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),

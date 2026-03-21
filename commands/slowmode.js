@@ -7,7 +7,7 @@ module.exports = {
     .setDescription("⏱️ Definir modo lento no canal")
     .addIntegerOption(opt =>
       opt.setName("segundos")
-        .setDescription("Intervalo entre mensagens (0 = desativar)")
+        .setDescription("⏱️ Segundos de espera entre mensagens (0 para desativar, máx 21600)")
         .setRequired(true)
         .setMinValue(0)
         .setMaxValue(21600)

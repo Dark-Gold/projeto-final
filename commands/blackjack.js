@@ -58,7 +58,7 @@ module.exports = {
     .setName("blackjack")
     .setDescription("🃏 Jogue Blackjack contra o dealer!")
     .addIntegerOption(opt =>
-      opt.setName("aposta").setDescription("Quantidade de Noxis para apostar (mín. 50)").setRequired(true).setMinValue(50)
+      opt.setName("aposta").setDescription("💸 Quantidade de Noxis a apostar no Blackjack (mínimo: 50)").setRequired(true).setMinValue(50)
     ),
 
   async execute(interaction) {

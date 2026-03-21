@@ -53,7 +53,7 @@ module.exports = {
     .addStringOption(opt =>
       opt
         .setName("usuario")
-        .setDescription("Mencione ou informe o ID do usuário")
+        .setDescription("🎯 Mencione ou informe o ID do usuário (padrão: você)")
         .setRequired(false)
     ),
 
@@ -191,7 +191,7 @@ module.exports = {
       if (i.customId.startsWith("banner_")) {
         if (!user.banner) {
           return i.reply({
-            content: `${getEmoji("error")} Este usuário não possui banner.`,
+            content: `${getEmoji("error")} | Este usuário não possui banner.`,
             ephemeral: true
           });
         }

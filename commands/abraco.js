@@ -15,7 +15,7 @@ module.exports = {
     .setDescription("🤗 Dar um abraço em alguém")
     .addUserOption(opt =>
       opt.setName("usuario")
-        .setDescription("Quem você quer abraçar")
+        .setDescription("🤗 Mencione o usuário que vai receber o abraço")
         .setRequired(true)
     ),
 

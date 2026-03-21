@@ -9,13 +9,13 @@ module.exports = {
     .addStringOption(opt =>
       opt
         .setName("usuario")
-        .setDescription("ID numérico do usuário a ser banido (ex: 123456789012345678)")
+        .setDescription("🆔 ID numérico do usuário a banir, mesmo fora do servidor (17-20 dígitos)")
         .setRequired(false)
     )
     .addStringOption(opt =>
       opt
         .setName("motivo")
-        .setDescription("Motivo do ban")
+        .setDescription("📋 Motivo do hackban (ex: Raid, comportamento inadequado)")
         .setRequired(false)
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),

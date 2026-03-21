@@ -42,7 +42,7 @@ module.exports = {
     .setDescription("🎰 Jogue na caça-níqueis e tente a sorte!")
     .addIntegerOption(opt =>
       opt.setName("aposta")
-        .setDescription("Quantidade de Noxis para apostar (mín. 50)")
+        .setDescription("💸 Quantidade de Noxis a apostar nos slots (mínimo: 50)")
         .setRequired(true)
         .setMinValue(50)
     ),

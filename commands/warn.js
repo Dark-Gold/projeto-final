@@ -21,10 +21,10 @@ module.exports = {
     .setName("warn")
     .setDescription("⚠️ Avisar um usuário do servidor")
     .addStringOption(opt =>
-      opt.setName("usuario").setDescription("Menção ou ID do usuário").setRequired(false)
+      opt.setName("usuario").setDescription("🎯 Mencione ou informe o ID do usuário a avisar").setRequired(false)
     )
     .addStringOption(opt =>
-      opt.setName("motivo").setDescription("Motivo do aviso").setRequired(false)
+      opt.setName("motivo").setDescription("📋 Motivo do aviso (opcional)").setRequired(false)
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 

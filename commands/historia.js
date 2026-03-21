@@ -8,11 +8,11 @@ module.exports = {
     .setDescription("📖 Gera uma história original com IA!")
     .addStringOption(opt =>
       opt.setName("tema")
-        .setDescription("Sobre o que será a história? (ex: dragão perdido, astronauta solitário)")
+        .setDescription("📝 Sobre o que será a história? (ex: dragão perdido, astronauta solitário)")
         .setRequired(true))
     .addStringOption(opt =>
       opt.setName("genero")
-        .setDescription("Gênero da história")
+        .setDescription("🎭 Gênero da história (padrão: Fantasia)")
         .setRequired(false)
         .addChoices(
           { name: "🏰 Fantasia", value: "fantasia" },
@@ -26,7 +26,7 @@ module.exports = {
         ))
     .addStringOption(opt =>
       opt.setName("tamanho")
-        .setDescription("Tamanho da história")
+        .setDescription("📏 Tamanho da história (padrão: Curta)")
         .setRequired(false)
         .addChoices(
           { name: "📄 Curta (2-3 parágrafos)", value: "curta" },

@@ -7,7 +7,7 @@ module.exports = {
     .setDescription("🖼️ Ver o avatar de um usuário em tamanho grande")
     .addUserOption(opt =>
       opt.setName("usuario")
-        .setDescription("Usuário para ver o avatar")
+        .setDescription("🎯 Usuário cujo avatar deseja ver (padrão: você mesmo)")
         .setRequired(false)
     ),
 

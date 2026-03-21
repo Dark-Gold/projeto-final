@@ -7,13 +7,13 @@ module.exports = {
     .setName("mute")
     .setDescription("🔇 Silenciar um membro do servidor")
     .addStringOption(opt =>
-      opt.setName("usuario").setDescription("@menção ou ID do usuário a ser silenciado").setRequired(false)
+      opt.setName("usuario").setDescription("🎯 @menção ou ID do usuário a ser silenciado").setRequired(false)
     )
     .addIntegerOption(opt =>
-      opt.setName("tempo").setDescription("Tempo em minutos (máx 40320 = 28 dias)").setRequired(false).setMinValue(1).setMaxValue(40320)
+      opt.setName("tempo").setDescription("⏱️ Tempo em minutos do silenciamento (máx 40320 = 28 dias)").setRequired(false).setMinValue(1).setMaxValue(40320)
     )
     .addStringOption(opt =>
-      opt.setName("motivo").setDescription("Motivo do silenciamento").setRequired(false)
+      opt.setName("motivo").setDescription("📋 Motivo do silenciamento (opcional)").setRequired(false)
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 

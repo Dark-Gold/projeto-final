@@ -505,7 +505,7 @@ module.exports = {
       }
     }
     
-    await interaction.reply({ content: "🔒 Fechando ticket de compra...", ephemeral: true });
+    await interaction.reply({ content: `${getEmoji("lock")} | Fechando ticket de compra...`, ephemeral: true });
     
     setTimeout(async () => {
       try {

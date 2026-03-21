@@ -7,14 +7,14 @@ module.exports = {
     .setDescription("🧹 Limpar mensagens do canal")
     .addIntegerOption(opt =>
       opt.setName("quantidade")
-        .setDescription("Quantidade de mensagens a apagar (1-100)")
+        .setDescription("🗑️ Quantidade de mensagens a apagar (1-100, máx 14 dias de idade)")
         .setRequired(true)
         .setMinValue(1)
         .setMaxValue(100)
     )
     .addUserOption(opt =>
       opt.setName("usuario")
-        .setDescription("Apagar apenas mensagens deste usuário")
+        .setDescription("🎯 Filtrar e apagar apenas as mensagens deste usuário")
         .setRequired(false)
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),

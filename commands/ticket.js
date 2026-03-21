@@ -48,7 +48,7 @@ module.exports = {
     );
 
     await interaction.reply({
-      content: `✅ Seu ticket foi criado: ${channel}`,
+      content: `${getEmoji("success")} | Seu ticket foi criado: ${channel}`,
       ephemeral: true
     });
   }

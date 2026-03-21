@@ -29,12 +29,12 @@ module.exports = {
     .setDescription("🎁 Dar um presente para alguém")
     .addUserOption(opt =>
       opt.setName("usuario")
-        .setDescription("Quem vai receber o presente")
+        .setDescription("🎁 Mencione o usuário que vai receber o presente")
         .setRequired(true)
     )
     .addStringOption(opt => {
       const option = opt.setName("tipo")
-        .setDescription("Tipo de presente")
+        .setDescription("🎀 Escolha o tipo de presente a enviar")
         .setRequired(true);
       
       gifts.forEach(g => {

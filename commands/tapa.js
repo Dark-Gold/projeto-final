@@ -15,7 +15,7 @@ module.exports = {
     .setDescription("👋 Dar um tapa em alguém")
     .addUserOption(opt =>
       opt.setName("usuario")
-        .setDescription("Quem você quer dar um tapa")
+        .setDescription("👋 Mencione o usuário que vai levar o tapa")
         .setRequired(true)
     ),
 

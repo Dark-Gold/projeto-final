@@ -7,10 +7,10 @@ module.exports = {
     .setName("kick")
     .setDescription("👢 Expulsar um membro do servidor")
     .addUserOption(opt =>
-      opt.setName("usuario").setDescription("Usuário a ser expulso").setRequired(true)
+      opt.setName("usuario").setDescription("🎯 Mencione o usuário a ser expulso do servidor").setRequired(true)
     )
     .addStringOption(opt =>
-      opt.setName("motivo").setDescription("Motivo da expulsão").setRequired(false)
+      opt.setName("motivo").setDescription("📋 Motivo da expulsão (opcional)").setRequired(false)
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers),
 

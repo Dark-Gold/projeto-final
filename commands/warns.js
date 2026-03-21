@@ -25,17 +25,17 @@ module.exports = {
     .setDescription("📋 Ver ou limpar avisos de um membro")
     .addUserOption(opt =>
       opt.setName("usuario")
-        .setDescription("Selecione um usuário do servidor")
+        .setDescription("🎯 Selecione o usuário para verificar os avisos")
         .setRequired(false)
     )
     .addStringOption(opt =>
       opt.setName("id")
-        .setDescription("ID do usuário (caso não esteja no servidor)")
+        .setDescription("🆔 ID do usuário caso não esteja mais no servidor")
         .setRequired(false)
     )
     .addStringOption(opt =>
       opt.setName("acao")
-        .setDescription("Escolha entre ver os avisos ou limpar todos")
+        .setDescription("🔧 Ação a realizar: ver os avisos ou limpar todos")
         .setRequired(false)
         .addChoices(
           { name: "Ver avisos", value: "ver" },

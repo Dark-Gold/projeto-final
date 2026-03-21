@@ -19,7 +19,7 @@ module.exports = {
     .setDescription("💤 Marcar como ausente")
     .addStringOption(opt =>
       opt.setName("motivo")
-        .setDescription("Motivo da ausência")
+        .setDescription("💬 Explique o motivo da sua ausência (opcional)")
         .setRequired(false)
     ),
 

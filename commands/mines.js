@@ -112,8 +112,8 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("mines")
     .setDescription("💣 Jogue Mines e encontre as gemas evitando as bombas!")
-    .addIntegerOption(o => o.setName("aposta").setDescription("Quantidade de Noxis (mín. 50)").setRequired(true).setMinValue(50))
-    .addIntegerOption(o => o.setName("minas").setDescription("Quantidade de minas no campo (1-10, padrão: 3)").setRequired(false).setMinValue(1).setMaxValue(10)),
+    .addIntegerOption(o => o.setName("aposta").setDescription("💸 Quantidade de Noxis a apostar (mínimo: 50)").setRequired(true).setMinValue(50))
+    .addIntegerOption(o => o.setName("minas").setDescription("💣 Quantidade de minas no campo (1-10, padrão: 3)").setRequired(false).setMinValue(1).setMaxValue(10)),
 
   async execute(interaction) {
     const userId = interaction.user.id;

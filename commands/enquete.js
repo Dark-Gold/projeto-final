@@ -7,32 +7,32 @@ module.exports = {
     .setDescription("📊 Criar uma enquete/votação")
     .addStringOption(opt =>
       opt.setName("pergunta")
-        .setDescription("A pergunta da enquete")
+        .setDescription("❓ Qual é a pergunta da sua enquete?")
         .setRequired(true)
     )
     .addStringOption(opt =>
       opt.setName("opcao1")
-        .setDescription("Primeira opção")
+        .setDescription("1️⃣ Primeira opção de resposta")
         .setRequired(true)
     )
     .addStringOption(opt =>
       opt.setName("opcao2")
-        .setDescription("Segunda opção")
+        .setDescription("2️⃣ Segunda opção de resposta")
         .setRequired(true)
     )
     .addStringOption(opt =>
       opt.setName("opcao3")
-        .setDescription("Terceira opção (opcional)")
+        .setDescription("3️⃣ Terceira opção de resposta (opcional)")
         .setRequired(false)
     )
     .addStringOption(opt =>
       opt.setName("opcao4")
-        .setDescription("Quarta opção (opcional)")
+        .setDescription("4️⃣ Quarta opção de resposta (opcional)")
         .setRequired(false)
     )
     .addStringOption(opt =>
       opt.setName("opcao5")
-        .setDescription("Quinta opção (opcional)")
+        .setDescription("5️⃣ Quinta opção de resposta (opcional)")
         .setRequired(false)
     ),
 

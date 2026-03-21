@@ -42,10 +42,10 @@ module.exports = {
   data: new SlashCommandBuilder()
     .setName("crash")
     .setDescription("🚀 Aposte no Crash e saque antes que o foguete exploda!")
-    .addIntegerOption(o => o.setName("aposta").setDescription("Quantidade de Noxis (mín. 50)").setRequired(true).setMinValue(50))
+    .addIntegerOption(o => o.setName("aposta").setDescription("💸 Quantidade de Noxis a apostar no Crash (mínimo: 50)").setRequired(true).setMinValue(50))
     .addStringOption(o =>
       o.setName("saque_automatico")
-        .setDescription("Multiplicador para saque automático (ex: 2.0x)")
+        .setDescription("🎯 Multiplicador para saque automático (ex: 2.0x, 3.0x)")
         .setRequired(false)
         .addChoices(
           { name: "1.2x (seguro)", value: "1.2" },
