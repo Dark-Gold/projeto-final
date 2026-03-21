@@ -15,6 +15,7 @@ require("dotenv").config();
 const { getActiveSubscription } = require("./subscriptionUtils");
 const subCache = new Map();
 const { isBlacklisted, addToBlacklist, scanGuild, formatViolations } = require("./utils/blacklist");
+const { checkAndRecord, isBannedFromBot, checkHarassment, flagUser, FLAG_TYPES } = require("./utils/userWatch");
 const OWNER_ID = "722828613530943569";
 
 // ===============================
@@ -614,6 +615,22 @@ client.on("messageCreate", async (message) => {
     
     if (slashCommand) {
       try {
+        const userId = message.author.id;
+        const username = message.author.tag;
+
+        // === Watchdog: verificar ban + rate limit ===
+        const watch = checkAndRecord(userId, username, resolvedName, true);
+
+        if (!watch.allowed) {
+          if (watch.reason === "banned") {
+            return message.reply("🚫 Você foi bloqueado de usar este bot por violações de uso.").catch(() => {});
+          }
+          if (watch.reason === "rate_limit") {
+            return message.reply("⚠️ Você está enviando comandos rápido demais. Aguarde alguns segundos.").catch(() => {});
+          }
+          return;
+        }
+
         const fakeInteraction = createFakeInteraction(message, args, slashCommand);
         await slashCommand.execute(fakeInteraction);
       } catch (error) {
@@ -1009,7 +1026,46 @@ client.on("interactionCreate", async (interaction) => {
     // SLASH
     if (interaction.isChatInputCommand()) {
       const cmd = client.commands.get(interaction.commandName);
-      if (cmd) await cmd.execute(interaction);
+      if (!cmd) return;
+
+      const userId = interaction.user.id;
+      const username = interaction.user.tag;
+      const cmdName = interaction.commandName;
+
+      // === Verificar se o usuário tem permissão (para comandos com permissão mínima) ===
+      const requiredPerms = cmd.data?.default_member_permissions;
+      let hasPermission = true;
+      if (requiredPerms && interaction.guild && interaction.member) {
+        hasPermission = interaction.member.permissions.has(BigInt(requiredPerms));
+      }
+
+      // === Watchdog: rate limit + padrões suspeitos ===
+      const watch = checkAndRecord(userId, username, cmdName, hasPermission);
+
+      if (!watch.allowed) {
+        if (watch.reason === "banned") {
+          return interaction.reply({
+            content: "🚫 Você foi bloqueado de usar este bot por violações de uso.",
+            ephemeral: true
+          }).catch(() => {});
+        }
+        if (watch.reason === "rate_limit") {
+          return interaction.reply({
+            content: "⚠️ Você está usando comandos rápido demais. Aguarde alguns segundos.",
+            ephemeral: true
+          }).catch(() => {});
+        }
+        return;
+      }
+
+      // === Verificar assédio em comandos sociais ===
+      const SOCIAL_CMDS = ["abraco", "beijar", "tapa", "ship", "casamento"];
+      if (SOCIAL_CMDS.includes(cmdName)) {
+        const targetOpt = interaction.options.getUser("usuário") || interaction.options.getUser("user");
+        if (targetOpt) checkHarassment(userId, username, targetOpt.id);
+      }
+
+      await cmd.execute(interaction);
       return;
     }
 
