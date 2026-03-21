@@ -614,7 +614,7 @@ module.exports = {
 
         const gradientSupported = hasEnhancedColors(interaction.guild);
         if (gradientSupported) {
-          await role.setColors([hexToInt(hex1), hexToInt(hex2)], `VIP gradient — ${interaction.user.username}`);
+          await role.setColors({ primaryColor: hex1, secondaryColor: hex2 }, `VIP gradient — ${interaction.user.username}`);
         } else {
           await role.setColor(hexToInt(hex1), `VIP gradient (fallback) — ${interaction.user.username}`);
         }
