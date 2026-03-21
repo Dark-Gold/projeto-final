@@ -10,8 +10,8 @@ channel = "stable-24_11"
 packages = ["cairo", "libjpeg", "libpng", "libuuid", "pango", "pkg-config"]
 
 [deployment]
-run = ["node", "index.js"]
-deploymentTarget = "autoscale"
+run = ["bash", "-c", "node index.js & node server.js"]
+deploymentTarget = "vm"
 ignorePorts = false
 
 [agent]
