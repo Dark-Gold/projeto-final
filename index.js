@@ -1126,7 +1126,7 @@ function loadCommands(dir) {
     if (fs.lstatSync(full).isDirectory()) loadCommands(full);
     else if (file.endsWith(".js")) {
       const cmd = require(full);
-      if (cmd?.data?.name) client.commands.set(cmd.data.name, cmd);
+      if (cmd?.data?.name && !cmd.disabled) client.commands.set(cmd.data.name, cmd);
     }
   }
 }

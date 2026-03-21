@@ -28,6 +28,12 @@ function loadCommands(dir) {
       continue;
     }
 
+    // 🛑 IGNORA comandos desativados
+    if (command.disabled) {
+      console.log(`⏸️ Desativado (pulando): ${command.data.name}`);
+      continue;
+    }
+
     commands.push(command.data.toJSON());
     console.log(`✅ Slash carregado: ${command.data.name}`);
   }

@@ -516,5 +516,7 @@ module.exports = {
     }, 2000);
     
     return true;
-  }
+  },
+
+  disabled: true
 };
