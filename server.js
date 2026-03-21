@@ -622,7 +622,7 @@ app.put("/api/guilds/:guildId/config", authMiddleware, (req, res) => {
     if (typeof logJoin === 'boolean') config[guildId].logJoin = logJoin;
     if (typeof logDelete === 'boolean') config[guildId].logDelete = logDelete;
     if (typeof logEdit === 'boolean') config[guildId].logEdit = logEdit;
-    if (typeof logChannelGeneral === 'string') config[guildId].logChannel = logChannelGeneral;
+    if (typeof logChannelGeneral === 'string') config[guildId].logChannelGeneral = logChannelGeneral;
     
     // Permissões
     if (typeof immuneRole === 'string') config[guildId].immuneRole = immuneRole;
@@ -3711,7 +3711,7 @@ function getDashboardHTML(user, token) {
                                             <div class="config-label">Canal de Logs Gerais</div>
                                             <div class="config-hint">Canal para logs do servidor</div>
                                         </div>
-                                        \${createChannelSelect('logchannelgeneral-' + server.id, cfg.logChannel, channels)}
+                                        \${createChannelSelect('logchannelgeneral-' + server.id, cfg.logChannelGeneral, channels)}
                                     </div>
                                 </div>
                                 

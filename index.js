@@ -860,7 +860,8 @@ client.on("guildMemberAdd", async (member) => {
   const guildConfig = getGuildConfig(member.guild.id);
   
   // Log de entrada
-  if (guildConfig.logJoin && guildConfig.logChannel) {
+  const joinLogChannelId = guildConfig.logChannelGeneral || guildConfig.logChannel;
+  if (guildConfig.logJoin && joinLogChannelId) {
     const { EmbedBuilder } = require("discord.js");
     const embed = new EmbedBuilder()
       .setColor(0x4ADE80)
@@ -875,7 +876,7 @@ client.on("guildMemberAdd", async (member) => {
       .setFooter({ text: `ID: ${member.id}` })
       .setTimestamp();
     
-    const logChannel = member.guild.channels.cache.get(guildConfig.logChannel);
+    const logChannel = member.guild.channels.cache.get(joinLogChannelId);
     if (logChannel) {
       try {
         await logChannel.send({ embeds: [embed] });
@@ -919,7 +920,8 @@ client.on("guildMemberRemove", async (member) => {
   const guildConfig = getGuildConfig(member.guild.id);
   
   // Log de saída
-  if (guildConfig.logJoin && guildConfig.logChannel) {
+  const leaveLogChannelId = guildConfig.logChannelGeneral || guildConfig.logChannel;
+  if (guildConfig.logJoin && leaveLogChannelId) {
     const { EmbedBuilder } = require("discord.js");
     const embed = new EmbedBuilder()
       .setColor(0xF87171)
@@ -933,7 +935,7 @@ client.on("guildMemberRemove", async (member) => {
       .setFooter({ text: `ID: ${member.id}` })
       .setTimestamp();
     
-    const logChannel = member.guild.channels.cache.get(guildConfig.logChannel);
+    const logChannel = member.guild.channels.cache.get(leaveLogChannelId);
     if (logChannel) {
       try {
         await logChannel.send({ embeds: [embed] });
@@ -1802,7 +1804,7 @@ client.on("interactionCreate", async (interaction) => {
 // ===============================
 async function sendGeneralLog(guild, embed) {
   const guildConfig = getGuildConfig(guild.id);
-  const logChannelId = guildConfig.logChannel;
+  const logChannelId = guildConfig.logChannelGeneral || guildConfig.logChannel;
   if (!logChannelId) return;
   
   const logChannel = guild.channels.cache.get(logChannelId);
