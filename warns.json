@@ -47,9 +47,30 @@
         "moderatorTag": "apenas_samzin",
         "date": "2026-03-21T01:28:05.130Z"
       }
+    ],
+    "722828613530943569": [
+      {
+        "id": "mn0mztre",
+        "reason": "Conteúdo tóxico detectado (alta)",
+        "moderator": "auto",
+        "moderatorTag": "Sistema de Moderação",
+        "date": "2026-03-21T18:03:46.922Z"
+      }
     ]
   },
   "722831862623633488": {
     "1458296414479323249": []
+  },
+  "1468112038810226901": {
+    "1469385924340093060": [],
+    "1191445201030479953": [
+      {
+        "id": "mn0mdljw",
+        "reason": "Conteúdo inapropriado (media)",
+        "moderator": "auto",
+        "moderatorTag": "Sistema de Moderação",
+        "date": "2026-03-21T17:46:29.852Z"
+      }
+    ]
   }
 }

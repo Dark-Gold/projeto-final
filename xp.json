@@ -75,8 +75,8 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/1019580497875189830/edbbd34bc05571c1a1e580823e486d0d.webp?size=128"
     },
     "722828613530943569": {
-      "xp": 1256,
-      "level": 13,
+      "xp": 1520,
+      "level": 16,
       "username": "apenas_samzin",
       "avatarURL": "https://cdn.discordapp.com/avatars/722828613530943569/1504ca734dceb774892903988f14fbc4.webp?size=128"
     },
@@ -93,26 +93,26 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/1048650079214501928/828e104981e185c3adfde19c12d117b3.webp?size=128"
     },
     "1465722587035209801": {
-      "xp": 540,
-      "level": 6,
+      "xp": 675,
+      "level": 7,
       "username": "euphoriayh_",
       "avatarURL": "https://cdn.discordapp.com/avatars/1465722587035209801/ff4dc38b02ce5dcf01894575ee06d24b.webp?size=128"
     },
     "1191445201030479953": {
-      "xp": 15,
+      "xp": 75,
       "level": 1,
       "username": "anderson00__",
       "avatarURL": "https://cdn.discordapp.com/avatars/1191445201030479953/0b09fcca4015682554f9e470cf44f105.webp?size=128"
     },
     "1469385924340093060": {
-      "xp": 120,
-      "level": 2,
+      "xp": 525,
+      "level": 6,
       "username": "deadu.xitos",
       "avatarURL": "https://cdn.discordapp.com/avatars/1469385924340093060/4273a368b41285e61cdb417259d7645d.webp?size=128"
     },
     "1468523842405400672": {
-      "xp": 645,
-      "level": 7,
+      "xp": 900,
+      "level": 10,
       "username": "medleyyang",
       "avatarURL": "https://cdn.discordapp.com/avatars/1468523842405400672/f24e78644f23e4fbb51b31ead938a6c3.webp?size=128"
     },
@@ -129,7 +129,7 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/938127915718168636/5dc021ae6aaa56ce395981c4dcfddbff.webp?size=128"
     },
     "1331672100607627316": {
-      "xp": 15,
+      "xp": 30,
       "level": 1,
       "username": "darkbuapep2009",
       "avatarURL": "https://cdn.discordapp.com/avatars/1331672100607627316/9f962e92a65a56f7a4747ed7c5fcd42d.webp?size=128"
@@ -159,8 +159,8 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/1275218889575497738/0c7c6df9c268ebde5329a1e8adf4c68f.webp?size=128"
     },
     "1155163562994585620": {
-      "xp": 60,
-      "level": 1,
+      "xp": 435,
+      "level": 5,
       "username": "leon_scott_kennedyx",
       "avatarURL": "https://cdn.discordapp.com/avatars/1155163562994585620/7004a0065978149cd7c3d4bd0abb342b.webp?size=128"
     },
@@ -193,7 +193,7 @@
   },
   "1472534485026213888": {
     "722828613530943569": {
-      "xp": 22,
+      "xp": 44,
       "level": 1,
       "username": "apenas_samzin",
       "avatarURL": "https://cdn.discordapp.com/avatars/722828613530943569/1504ca734dceb774892903988f14fbc4.webp?size=128"
@@ -205,7 +205,7 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/853757889038254080/152cdd12cb7173f99ad3a37b0b6fcc37.webp?size=128"
     },
     "1468523842405400672": {
-      "xp": 60,
+      "xp": 90,
       "level": 1,
       "username": "medleyyang",
       "avatarURL": "https://cdn.discordapp.com/avatars/1468523842405400672/f24e78644f23e4fbb51b31ead938a6c3.webp?size=128"
@@ -215,6 +215,12 @@
       "level": 1,
       "username": "kyafluffy",
       "avatarURL": "https://cdn.discordapp.com/avatars/1420524003218554921/dd7ff3013e8cd2d64aeece91cf084baa.webp?size=128"
+    },
+    "1484947355026591851": {
+      "xp": 30,
+      "level": 1,
+      "username": "smktube",
+      "avatarURL": "https://cdn.discordapp.com/avatars/1484947355026591851/6eeba97fbc97c5e045db3107375aac70.webp?size=128"
     }
   }
 }

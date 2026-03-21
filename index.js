@@ -301,8 +301,12 @@ client.on("messageCreate", async (message) => {
     }
   }
   
+  // Pula análise de IA para tentativas de comando com prefixo
+  const _botPrefix = (guildConfig.prefix || 'd.').toLowerCase();
+  const _isCommandAttempt = message.content.toLowerCase().startsWith(_botPrefix) || message.content.toLowerCase().startsWith('d.');
+
   // IA: Detector de Toxicidade
-  if (guildConfig.toxicityDetector && !aiIgnored) {
+  if (guildConfig.toxicityDetector && !aiIgnored && !_isCommandAttempt) {
     const member = message.member;
     if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
       try {
@@ -344,7 +348,7 @@ client.on("messageCreate", async (message) => {
   }
   
   // IA: Filtro de Conteúdo
-  if (guildConfig.contentFilter && !aiIgnored) {
+  if (guildConfig.contentFilter && !aiIgnored && !_isCommandAttempt) {
     const member = message.member;
     if (member && !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
       try {
