@@ -276,7 +276,7 @@
   "1472534485026213888": {
     "552207083437686803": {
       "messages": {
-        "total": 5,
+        "total": 6,
         "daily": [
           {
             "time": 1774120100472,
@@ -297,6 +297,45 @@
           {
             "time": 1774125436149,
             "count": 1
+          },
+          {
+            "time": 1774127965312,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬︰chat-geral": 6
+      },
+      "voiceChannels": {}
+    },
+    "1468523842405400672": {
+      "messages": {
+        "total": 5,
+        "daily": [
+          {
+            "time": 1774127861330,
+            "count": 1
+          },
+          {
+            "time": 1774127936522,
+            "count": 1
+          },
+          {
+            "time": 1774127941945,
+            "count": 1
+          },
+          {
+            "time": 1774128073827,
+            "count": 1
+          },
+          {
+            "time": 1774128087359,
+            "count": 1
           }
         ]
       },
@@ -306,6 +345,68 @@
       },
       "channels": {
         "💬︰chat-geral": 5
+      },
+      "voiceChannels": {}
+    },
+    "1482372019101106368": {
+      "messages": {
+        "total": 6,
+        "daily": [
+          {
+            "time": 1774127907419,
+            "count": 1
+          },
+          {
+            "time": 1774127908933,
+            "count": 1
+          },
+          {
+            "time": 1774127931713,
+            "count": 1
+          },
+          {
+            "time": 1774127969496,
+            "count": 1
+          },
+          {
+            "time": 1774127970953,
+            "count": 1
+          },
+          {
+            "time": 1774127974316,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬︰chat-geral": 6
+      },
+      "voiceChannels": {}
+    },
+    "722828613530943569": {
+      "messages": {
+        "total": 2,
+        "daily": [
+          {
+            "time": 1774127971560,
+            "count": 1
+          },
+          {
+            "time": 1774128126841,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬︰chat-geral": 2
       },
       "voiceChannels": {}
     }
@@ -363,7 +464,7 @@
   "722831862623633488": {
     "722828613530943569": {
       "messages": {
-        "total": 3,
+        "total": 4,
         "daily": [
           {
             "time": 1774126051573,
@@ -376,6 +477,10 @@
           {
             "time": 1774126403393,
             "count": 1
+          },
+          {
+            "time": 1774127643572,
+            "count": 1
           }
         ]
       },
@@ -384,7 +489,7 @@
         "daily": []
       },
       "channels": {
-        "seqsu": 3
+        "seqsu": 4
       },
       "voiceChannels": {}
     }
