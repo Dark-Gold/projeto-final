@@ -1,21 +1,16 @@
-const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require("discord.js");
+const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } = require("discord.js");
 const { getEmoji } = require("../utils/emojis");
+const { addConfirmation, getConfirmation, removeConfirmation } = require("../utils/confirmations");
 
 module.exports = {
   data: new SlashCommandBuilder()
     .setName("ban")
     .setDescription("Banir um usuário do servidor ou pelo ID")
     .addStringOption(opt =>
-      opt
-        .setName("usuario")
-        .setDescription("ID ou menção do usuário")
-        .setRequired(false)
+      opt.setName("usuario").setDescription("ID ou menção do usuário").setRequired(false)
     )
     .addStringOption(opt =>
-      opt
-        .setName("motivo")
-        .setDescription("Motivo do ban")
-        .setRequired(false)
+      opt.setName("motivo").setDescription("Motivo do ban").setRequired(false)
     )
     .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
 
@@ -24,7 +19,6 @@ module.exports = {
     let userInput = interaction.options.getString("usuario");
     const motivo = interaction.options.getString("motivo") || "Nenhum motivo inserido.";
 
-    // ================= HELP =================
     if (!userInput) {
       const helpEmbed = new EmbedBuilder()
         .setColor(0xED4245)
@@ -37,18 +31,23 @@ module.exports = {
         )
         .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
-
       return interaction.reply({ embeds: [helpEmbed] });
     }
 
-    // ================= PEGAR ID =================
-    const userId = userInput.replace(/[<@!>]/g, ""); // remove <@!> se for menção
+    const userId = userInput.replace(/[<@!>]/g, "");
 
     if (!/^\d{17,20}$/.test(userId)) {
       return interaction.reply({ content: `${getEmoji("error")} | ID inválido.`, ephemeral: true });
     }
 
-    // ================= BUSCAR USUÁRIO =================
+    if (userId === interaction.user.id) {
+      return interaction.reply({ content: `${getEmoji("error")} | Você não pode se banir.`, ephemeral: true });
+    }
+
+    if (userId === client.user.id) {
+      return interaction.reply({ content: `${getEmoji("error")} | Eu não posso me banir.`, ephemeral: true });
+    }
+
     let targetTag = "Usuário desconhecido";
     let avatarURL = client.user.displayAvatarURL();
 
@@ -60,38 +59,90 @@ module.exports = {
       }
     } catch {}
 
-    // ================= VERIFICAÇÕES =================
-    if (userId === interaction.user.id) {
-      return interaction.reply({ content: `${getEmoji("error")} | Você não pode se banir.`, ephemeral: true });
+    // ========== CONFIRMAÇÃO ==========
+    const confirmId = `modconfirm_ban_${interaction.user.id}_${Date.now()}`;
+
+    addConfirmation(confirmId, {
+      type: "ban",
+      userId,
+      targetTag,
+      avatarURL,
+      motivo,
+      guildId: interaction.guild.id,
+      moderatorTag: interaction.user.tag,
+      moderatorAvatar: interaction.user.displayAvatarURL(),
+    });
+
+    const confirmEmbed = new EmbedBuilder()
+      .setColor(0xED4245)
+      .setAuthor({ name: "Confirmação de Punição", iconURL: client.user.displayAvatarURL() })
+      .setThumbnail(avatarURL)
+      .setDescription(
+        `Tem certeza que deseja **banir** este usuário?\n\n` +
+        `**👤 Usuário:** ${targetTag} (\`${userId}\`)\n` +
+        `**📋 Motivo:** ${motivo}\n` +
+        `**⏳ Duração:** Permanente`
+      )
+      .setFooter({ text: "Esta confirmação expira em 30 segundos" })
+      .setTimestamp();
+
+    const row = new ActionRowBuilder().addComponents(
+      new ButtonBuilder().setCustomId(`${confirmId}_confirm`).setLabel("✅ Confirmar Ban").setStyle(ButtonStyle.Danger),
+      new ButtonBuilder().setCustomId(`${confirmId}_cancel`).setLabel("❌ Cancelar").setStyle(ButtonStyle.Secondary),
+    );
+
+    await interaction.reply({ embeds: [confirmEmbed], components: [row], ephemeral: true });
+
+    // Auto-expirar botões após 30s
+    setTimeout(async () => {
+      if (getConfirmation(confirmId)) {
+        removeConfirmation(confirmId);
+        const expired = new EmbedBuilder()
+          .setColor(0x6b6b80).setDescription("⏰ Confirmação expirada. Nenhuma ação foi tomada.");
+        interaction.editReply({ embeds: [expired], components: [] }).catch(() => {});
+      }
+    }, 30000);
+  },
+
+  async handleButton(interaction, confirmId, action) {
+    const data = getConfirmation(confirmId);
+    if (!data) {
+      return interaction.update({ embeds: [new EmbedBuilder().setColor(0x6b6b80).setDescription("⏰ Confirmação expirada.")], components: [] });
     }
 
-    if (userId === client.user.id) {
-      return interaction.reply({ content: `${getEmoji("error")} | Eu não posso me banir.`, ephemeral: true });
+    removeConfirmation(confirmId);
+
+    if (action === "cancel") {
+      return interaction.update({
+        embeds: [new EmbedBuilder().setColor(0x6b6b80).setDescription("❌ **Ação cancelada.** Nenhum ban foi aplicado.")],
+        components: [],
+      });
     }
 
-    // ================= BAN =================
     try {
-      await interaction.guild.members.ban(userId, { reason: `${motivo} | Por: ${interaction.user.tag}` });
+      const guild = interaction.guild;
+      await guild.members.ban(data.userId, { reason: `${data.motivo} | Por: ${data.moderatorTag}` });
 
       const embed = new EmbedBuilder()
         .setColor(0xED4245)
-        .setAuthor({ name: "Sistema de Punições", iconURL: client.user.displayAvatarURL() })
-        .setThumbnail(avatarURL)
+        .setAuthor({ name: "Sistema de Punições", iconURL: interaction.client.user.displayAvatarURL() })
+        .setThumbnail(data.avatarURL)
         .setDescription(
-          `**${getEmoji("ban")} | Usuário banido**\n${targetTag}\n` +
-          `**🆔 | ID do usuário**\n\`${userId}\`\n` +
-          `**🛡️ | Banido por**\n${interaction.user.tag}\n` +
+          `**${getEmoji("ban")} | Usuário banido**\n${data.targetTag}\n` +
+          `**🆔 | ID do usuário**\n\`${data.userId}\`\n` +
+          `**🛡️ | Banido por**\n${data.moderatorTag}\n` +
           `**⏳ | Tempo**\nPermanente\n` +
-          `**📋 | Motivo**\n${motivo}`
+          `**📋 | Motivo**\n${data.motivo}`
         )
-        .setFooter({ text: `Solicitado por ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() })
         .setTimestamp();
 
-      await interaction.reply({ embeds: [embed] });
-
+      await interaction.update({ embeds: [embed], components: [] });
     } catch (err) {
       console.error(err);
-      await interaction.reply({ content: `${getEmoji("error")} | Não foi possível aplicar o ban.`, ephemeral: true });
+      await interaction.update({
+        embeds: [new EmbedBuilder().setColor(0xED4245).setDescription(`${getEmoji("error")} | Não foi possível aplicar o ban.`)],
+        components: [],
+      });
     }
-  }
+  },
 };

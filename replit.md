@@ -42,6 +42,15 @@ Preferred communication style: Simple, everyday language.
   - `inventory.json` - User purchased items from shop
 - Each JSON file has dedicated helper modules (`economy.js`, `levels.js`) with CRUD operations
 
+### Moderation Commands (with Confirmation)
+- Commands `ban`, `kick`, and `mute` show an **ephemeral confirmation embed** before executing the action
+- Confirmation embed shows: target user, reason, duration (for mute)
+- Two buttons: **✅ Confirmar** (red for ban, blue for mute) / **❌ Cancelar**
+- 30-second timeout — buttons disable automatically and show "expirado" message
+- Only the moderator who ran the command can confirm or cancel
+- Pending confirmations stored in `utils/confirmations.js` (in-memory Map, auto-cleared after 30s)
+- Button handler prefix: `modconfirm_{type}_{moderatorId}_{timestamp}_{action}` in `index.js`
+
 ### Ticket System
 - Private support channels created per-user for emotional support sessions
 - Channels have restricted permissions (only user, bot, and staff can view)
@@ -52,6 +61,9 @@ Preferred communication style: Simple, everyday language.
 - **Express.js v5** server with Discord OAuth2 authentication
 - Session persistence via localStorage (auto-restore on page refresh)
 - Modern Loritta-inspired design with purple/blue gradient theme
+- **Bot emoji nav icons**: Sidebar navigation uses custom Discord emoji images from the bot's emoji server, loaded dynamically via `/api/bot-emojis`; bot avatar shown at top of sidebar
+  - `emoji_urls.json` is saved by the bot on startup via `utils/emojis.js`
+  - Fallback to Unicode emoji chars if no custom emoji exists for a nav key
 - Dashboard pages organized in sections:
   - **Principal:**
     - **Servidores** - Server configuration management

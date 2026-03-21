@@ -157,6 +157,21 @@ async function loadEmojis(client) {
     });
     
     console.log(`✅ Carregados ${emojiCache.size} emojis do servidor`);
+
+    // Salva URLs dos emojis em arquivo para o dashboard usar
+    const fs = require('fs');
+    const urlMap = {};
+    for (const [name] of emojiCache.entries()) {
+      for (const [type, aliases] of Object.entries(emojiNames)) {
+        if (aliases.map(a => a.toLowerCase()).includes(name)) {
+          const url = getEmojiImageUrl(type);
+          if (url) urlMap[type] = url;
+        }
+      }
+    }
+    // Também salva o avatar do bot
+    if (client.user) urlMap['_botAvatar'] = client.user.displayAvatarURL({ size: 64, format: 'png' });
+    fs.writeFileSync('./emoji_urls.json', JSON.stringify(urlMap, null, 2));
   } catch (error) {
     console.log('⚠️ Não foi possível carregar emojis do servidor:', error.message);
   }

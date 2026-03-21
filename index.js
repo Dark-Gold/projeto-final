@@ -1135,6 +1135,29 @@ client.on("interactionCreate", async (interaction) => {
       return;
     }
 
+    // BOTÕES DE CONFIRMAÇÃO DE MODERAÇÃO (ban, kick, mute)
+    if (interaction.isButton() && interaction.customId.startsWith("modconfirm_")) {
+      // Formato: modconfirm_{type}_{moderatorId}_{timestamp}_{action}
+      const parts = interaction.customId.split("_");
+      // parts: ["modconfirm", type, moderatorId, timestamp, action]
+      const action = parts[parts.length - 1]; // "confirm" ou "cancel"
+      const confirmId = parts.slice(0, -1).join("_"); // tudo exceto o último
+      const type = parts[1]; // "ban", "kick", "mute"
+
+      // Só o moderador que iniciou pode confirmar
+      const moderatorId = parts[2];
+      if (interaction.user.id !== moderatorId) {
+        return interaction.reply({ content: "❌ Apenas o moderador que iniciou esta ação pode confirmar.", ephemeral: true });
+      }
+
+      const cmdName = type; // "ban", "kick" ou "mute"
+      const cmd = client.commands.get(cmdName);
+      if (cmd && cmd.handleButton) {
+        await cmd.handleButton(interaction, confirmId, action);
+      }
+      return;
+    }
+
     // BOTÕES DO MINES
     if (interaction.isButton() && interaction.customId.startsWith("mines_")) {
       const minesCommand = client.commands.get("mines");

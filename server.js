@@ -1479,6 +1479,18 @@ app.delete("/api/partner-servers", authMiddleware, async (req, res) => {
   }
 });
 
+// ================= EMOJIS DO BOT =================
+app.get("/api/bot-emojis", (req, res) => {
+  try {
+    const fs = require("fs");
+    if (!fs.existsSync("./emoji_urls.json")) return res.json({});
+    const data = JSON.parse(fs.readFileSync("./emoji_urls.json", "utf-8"));
+    res.json(data);
+  } catch {
+    res.json({});
+  }
+});
+
 // ================= COMANDOS =================
 app.get("/commands", (req, res) => {
   res.send(`
@@ -1857,7 +1869,8 @@ function getDashboardHTML(user, token) {
             body { font-family: 'Poppins', sans-serif; background: #0f0f23; color: #e1e1e6; min-height: 100vh; display: flex; }
             
             .sidebar { width: 280px; background: linear-gradient(180deg, #1a1a35 0%, #12122a 100%); min-height: 100vh; padding: 0; position: fixed; left: 0; top: 0; border-right: 1px solid rgba(88, 101, 242, 0.2); }
-            .sidebar-header { padding: 1.5rem; background: linear-gradient(135deg, #5865f2 0%, #7c3aed 100%); text-align: center; }
+            .sidebar-header { padding: 1.5rem; background: linear-gradient(135deg, #5865f2 0%, #7c3aed 100%); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+            .sidebar-bot-avatar { width: 64px; height: 64px; border-radius: 50%; border: 3px solid rgba(255,255,255,0.5); object-fit: cover; display: none; }
             .sidebar-logo { font-size: 1.8rem; font-weight: 700; color: white; letter-spacing: 1px; }
             .sidebar-subtitle { font-size: 0.75rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
             
@@ -1872,7 +1885,8 @@ function getDashboardHTML(user, token) {
             .nav-item { display: flex; align-items: center; gap: 12px; padding: 0.85rem 1.25rem; color: #b0b0c0; cursor: pointer; transition: all 0.2s; border-left: 3px solid transparent; }
             .nav-item:hover { background: rgba(88, 101, 242, 0.1); color: white; }
             .nav-item.active { background: rgba(88, 101, 242, 0.15); color: #5865f2; border-left-color: #5865f2; }
-            .nav-icon { font-size: 1.1rem; width: 24px; text-align: center; }
+            .nav-icon { font-size: 1.1rem; width: 24px; text-align: center; display: flex; align-items: center; justify-content: center; }
+            .nav-icon img { width: 22px; height: 22px; object-fit: contain; border-radius: 4px; }
             
             .page { display: none; }
             .page.active { display: block; }
@@ -2069,7 +2083,8 @@ function getDashboardHTML(user, token) {
             @media (max-width: 768px) {
                 body { flex-direction: column; min-height: auto; }
                 .sidebar { width: 100%; height: auto; position: relative; padding: 0; min-height: auto; }
-                .sidebar-header { padding: 0.75rem 1rem; display: flex; align-items: center; justify-content: space-between; }
+                .sidebar-header { padding: 0.75rem 1rem; display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+                .sidebar-bot-avatar { display: none !important; }
                 .sidebar-logo { font-size: 1.2rem; }
                 .sidebar-subtitle { display: none; }
                 .mobile-logout { display: block; background: rgba(239, 68, 68, 0.15); color: #ef4444; border: none; padding: 0.5rem 0.75rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer; }
@@ -2314,6 +2329,7 @@ function getDashboardHTML(user, token) {
     <body>
         <aside class="sidebar">
             <div class="sidebar-header">
+                <img id="bot-avatar-img" class="sidebar-bot-avatar" src="" alt="Denoxis">
                 <div>
                     <div class="sidebar-logo">DENOXIS</div>
                     <div class="sidebar-subtitle">Painel de Controle</div>
@@ -2333,43 +2349,43 @@ function getDashboardHTML(user, token) {
             <nav class="sidebar-nav">
                 <div class="nav-section">Principal</div>
                 <div class="nav-item active" onclick="showPage('servers')">
-                    <span class="nav-icon">&#127968;</span>
+                    <span class="nav-icon" data-emoji-key="info">🏠</span>
                     <span>Servidores</span>
                 </div>
                 <div class="nav-item" onclick="showPage('stats')">
-                    <span class="nav-icon">&#128202;</span>
+                    <span class="nav-icon" data-emoji-key="stats">📊</span>
                     <span>Estatísticas</span>
                 </div>
                 <div class="nav-item" onclick="showPage('daily')">
-                    <span class="nav-icon">&#127873;</span>
+                    <span class="nav-icon" data-emoji-key="noxis">🎁</span>
                     <span>Recompensa Diária</span>
                 </div>
                 
                 <div class="nav-section">Comunidade</div>
                 <div class="nav-item" onclick="showPage('ranking')">
-                    <span class="nav-icon">&#127942;</span>
+                    <span class="nav-icon" data-emoji-key="xp">🏆</span>
                     <span>Ranking</span>
                 </div>
                 <div class="nav-item" onclick="showPage('achievements')">
-                    <span class="nav-icon">&#127941;</span>
+                    <span class="nav-icon" data-emoji-key="progressao">🎖️</span>
                     <span>Conquistas</span>
                 </div>
                 <div class="nav-item" onclick="showPage('partners')">
-                    <span class="nav-icon">🤝</span>
+                    <span class="nav-icon" data-emoji-key="social">🤝</span>
                     <span>Servidores Parceiros</span>
                 </div>
                 
                 <div class="nav-section">Extras</div>
                 <div class="nav-item" onclick="showPage('premium')">
-                    <span class="nav-icon">&#11088;</span>
+                    <span class="nav-icon" data-emoji-key="vip">⭐</span>
                     <span>Premium</span>
                 </div>
                 <div class="nav-item" onclick="showPage('profile')">
-                    <span class="nav-icon">&#127912;</span>
+                    <span class="nav-icon" data-emoji-key="denoxis">🎨</span>
                     <span>Personalização</span>
                 </div>
                 <div class="nav-item" onclick="window.open('/commands', '_blank')">
-                    <span class="nav-icon">&#128196;</span>
+                    <span class="nav-icon" data-emoji-key="acolhimento">📄</span>
                     <span>Comandos</span>
                 </div>
                 
@@ -4642,6 +4658,30 @@ function getDashboardHTML(user, token) {
                 });
             }
             
+            async function loadNavEmojis() {
+                try {
+                    const res = await fetch('/api/bot-emojis');
+                    const emojis = await res.json();
+                    // Atualiza ícones do nav com emojis do bot
+                    document.querySelectorAll('.nav-icon[data-emoji-key]').forEach(span => {
+                        const key = span.getAttribute('data-emoji-key');
+                        const url = emojis[key];
+                        if (url) {
+                            span.innerHTML = '<img src="' + url + '" alt="' + key + '">';
+                        }
+                    });
+                    // Exibe avatar do bot no cabeçalho da sidebar
+                    if (emojis['_botAvatar']) {
+                        const avatarEl = document.getElementById('bot-avatar-img');
+                        if (avatarEl) {
+                            avatarEl.src = emojis['_botAvatar'];
+                            avatarEl.style.display = 'block';
+                        }
+                    }
+                } catch(e) {}
+            }
+            loadNavEmojis();
+
             function showPage(pageName) {
                 document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
                 document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
