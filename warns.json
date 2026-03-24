@@ -71,6 +71,71 @@
         "moderatorTag": "Sistema de Moderação",
         "date": "2026-03-21T17:46:29.852Z"
       }
+    ],
+    "1481732022287204548": [
+      {
+        "id": "mn2jx1r1",
+        "reason": "Conteúdo inapropriado (alta)",
+        "moderator": "auto",
+        "moderatorTag": "Sistema de Moderação",
+        "date": "2026-03-23T02:13:10.813Z"
+      }
+    ],
+    "1155163562994585620": [],
+    "1485030062846640470": [
+      {
+        "id": "mn3tgtx5",
+        "reason": "Uso de palavras ofensivas",
+        "moderator": "auto",
+        "moderatorTag": "Sistema de Moderação",
+        "date": "2026-03-23T23:28:16.505Z"
+      },
+      {
+        "id": "mn3ua3bx",
+        "reason": "Conteúdo tóxico detectado (alta)",
+        "moderator": "auto",
+        "moderatorTag": "Sistema de Moderação",
+        "date": "2026-03-23T23:51:01.725Z"
+      },
+      {
+        "id": "mn3ubsj7",
+        "reason": "Conteúdo tóxico detectado (média)",
+        "moderator": "auto",
+        "moderatorTag": "Sistema de Moderação",
+        "date": "2026-03-23T23:52:21.043Z"
+      }
+    ],
+    "765310301012230154": [
+      {
+        "id": "mn3txq0s",
+        "reason": "Conteúdo tóxico detectado (alta)",
+        "moderator": "auto",
+        "moderatorTag": "Sistema de Moderação",
+        "date": "2026-03-23T23:41:24.604Z"
+      },
+      {
+        "id": "mn3ub11n",
+        "reason": "Conteúdo tóxico detectado (média)",
+        "moderator": "auto",
+        "moderatorTag": "Sistema de Moderação",
+        "date": "2026-03-23T23:51:45.419Z"
+      },
+      {
+        "id": "mn3uc416",
+        "reason": "Conteúdo tóxico detectado (média)",
+        "moderator": "auto",
+        "moderatorTag": "Sistema de Moderação",
+        "date": "2026-03-23T23:52:35.946Z"
+      }
+    ],
+    "1062175604088246273": [
+      {
+        "id": "mn3ttkvg",
+        "reason": "Uso de palavras ofensivas",
+        "moderator": "auto",
+        "moderatorTag": "Sistema de Moderação",
+        "date": "2026-03-23T23:38:11.308Z"
+      }
     ]
   },
   "1472534485026213888": {
