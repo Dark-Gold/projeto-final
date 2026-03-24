@@ -975,7 +975,7 @@
     },
     "1468523842405400672": {
       "messages": {
-        "total": 85,
+        "total": 93,
         "daily": [
           {
             "time": 1774124822587,
@@ -1316,6 +1316,38 @@
           {
             "time": 1774373695590,
             "count": 1
+          },
+          {
+            "time": 1774378955591,
+            "count": 1
+          },
+          {
+            "time": 1774378988569,
+            "count": 1
+          },
+          {
+            "time": 1774378996682,
+            "count": 1
+          },
+          {
+            "time": 1774379022415,
+            "count": 1
+          },
+          {
+            "time": 1774379032886,
+            "count": 1
+          },
+          {
+            "time": 1774379047026,
+            "count": 1
+          },
+          {
+            "time": 1774379065533,
+            "count": 1
+          },
+          {
+            "time": 1774379093739,
+            "count": 1
           }
         ]
       },
@@ -1324,18 +1356,19 @@
         "daily": []
       },
       "channels": {
-        "💬・bate-papo": 48,
+        "💬・bate-papo": 55,
         "🎫・campos_259-1003126121979711559": 3,
         "🔨・chat-staff": 8,
         "moderator-only": 1,
         "🤖・comandos": 18,
-        "atendimento-722828613530943569": 7
+        "atendimento-722828613530943569": 7,
+        "📫・chat-lideres": 1
       },
       "voiceChannels": {}
     },
     "1155163562994585620": {
       "messages": {
-        "total": 52,
+        "total": 56,
         "daily": [
           {
             "time": 1774125018545,
@@ -1544,6 +1577,22 @@
           {
             "time": 1774371173240,
             "count": 1
+          },
+          {
+            "time": 1774375872812,
+            "count": 1
+          },
+          {
+            "time": 1774375886206,
+            "count": 1
+          },
+          {
+            "time": 1774375903408,
+            "count": 1
+          },
+          {
+            "time": 1774375924269,
+            "count": 1
           }
         ]
       },
@@ -1555,13 +1604,14 @@
         "🤝・alianças": 2,
         "🎫・campos_259-1003126121979711559": 10,
         "💬・bate-papo": 36,
-        "🌟・chat-promotores": 4
+        "🌟・chat-promotores": 4,
+        "🎫・bell_partners-1390658316526682112": 4
       },
       "voiceChannels": {}
     },
     "1019580497875189830": {
       "messages": {
-        "total": 178,
+        "total": 185,
         "daily": [
           {
             "time": 1774128365532,
@@ -2274,6 +2324,34 @@
           {
             "time": 1774373790029,
             "count": 1
+          },
+          {
+            "time": 1774378930769,
+            "count": 1
+          },
+          {
+            "time": 1774379005258,
+            "count": 1
+          },
+          {
+            "time": 1774379021302,
+            "count": 1
+          },
+          {
+            "time": 1774379051220,
+            "count": 1
+          },
+          {
+            "time": 1774379072808,
+            "count": 1
+          },
+          {
+            "time": 1774379093455,
+            "count": 1
+          },
+          {
+            "time": 1774379117452,
+            "count": 1
           }
         ]
       },
@@ -2282,10 +2360,10 @@
         "daily": []
       },
       "channels": {
-        "📫・chat-lideres": 34,
+        "📫・chat-lideres": 35,
         "🎫・campos_259-1003126121979711559": 1,
         "🔨・chat-staff": 3,
-        "💬・bate-papo": 101,
+        "💬・bate-papo": 107,
         "⚔️・punições-staff": 2,
         "🌟・chat-promotores": 2,
         "🤝・alianças": 1,
@@ -4762,6 +4840,75 @@
         "💬・bate-papo": 3
       },
       "voiceChannels": {}
+    },
+    "1466096710483837049": {
+      "messages": {
+        "total": 1,
+        "daily": [
+          {
+            "time": 1774377128034,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬・bate-papo": 1
+      },
+      "voiceChannels": {}
+    },
+    "1327796851344281600": {
+      "messages": {
+        "total": 3,
+        "daily": [
+          {
+            "time": 1774378945087,
+            "count": 1
+          },
+          {
+            "time": 1774378965681,
+            "count": 1
+          },
+          {
+            "time": 1774379037790,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬・bate-papo": 3
+      },
+      "voiceChannels": {}
+    },
+    "1280296402722885726": {
+      "messages": {
+        "total": 2,
+        "daily": [
+          {
+            "time": 1774379022505,
+            "count": 1
+          },
+          {
+            "time": 1774379031213,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬・bate-papo": 2
+      },
+      "voiceChannels": {}
     }
   },
   "1472534485026213888": {
@@ -5436,6 +5583,53 @@
       "channels": {
         "〚📫〛submissões": 1,
         "〚🛠️〛testes-bots": 1
+      },
+      "voiceChannels": {}
+    },
+    "1428371101465186354": {
+      "messages": {
+        "total": 2,
+        "daily": [
+          {
+            "time": 1774377047729,
+            "count": 1
+          },
+          {
+            "time": 1774377053821,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "〚💬〛chat-geral": 1,
+        "〚🧪〛laboratório¹": 1
+      },
+      "voiceChannels": {}
+    },
+    "1389627576955306166": {
+      "messages": {
+        "total": 2,
+        "daily": [
+          {
+            "time": 1774377120341,
+            "count": 1
+          },
+          {
+            "time": 1774377125189,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "〚💬〛chat-geral": 2
       },
       "voiceChannels": {}
     }

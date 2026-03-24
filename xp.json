@@ -69,7 +69,7 @@
   },
   "1468112038810226901": {
     "1019580497875189830": {
-      "xp": 3210,
+      "xp": 3285,
       "level": 33,
       "username": "yukizinha._.",
       "avatarURL": "https://cdn.discordapp.com/avatars/1019580497875189830/a_cea2a274a12df9669a1b591b3d7206be.gif?size=128"
@@ -111,7 +111,7 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/1469385924340093060/4273a368b41285e61cdb417259d7645d.webp?size=128"
     },
     "1468523842405400672": {
-      "xp": 1830,
+      "xp": 1890,
       "level": 19,
       "username": "yangx3d",
       "avatarURL": "https://cdn.discordapp.com/avatars/1468523842405400672/e743ab1e599361f866ce8bcba0df164c.webp?size=128"
@@ -159,8 +159,8 @@
       "avatarURL": "https://cdn.discordapp.com/avatars/1275218889575497738/0c7c6df9c268ebde5329a1e8adf4c68f.webp?size=128"
     },
     "1155163562994585620": {
-      "xp": 885,
-      "level": 9,
+      "xp": 915,
+      "level": 10,
       "username": "leon_scott_kennedyx",
       "avatarURL": "https://cdn.discordapp.com/avatars/1155163562994585620/98b6b6a664a8d886f08e7324c19790b2.webp?size=128"
     },
@@ -235,6 +235,24 @@
       "level": 1,
       "username": ".0dinossauro_loko0.",
       "avatarURL": "https://cdn.discordapp.com/avatars/1214680871186206811/f4216495eb8e1d96ac4f2c932d4ad71b.webp?size=128"
+    },
+    "1466096710483837049": {
+      "xp": 15,
+      "level": 1,
+      "username": "halo_xbox360",
+      "avatarURL": "https://cdn.discordapp.com/avatars/1466096710483837049/f4b009155ce19877964acf7a9a2916ed.webp?size=128"
+    },
+    "1327796851344281600": {
+      "xp": 30,
+      "level": 1,
+      "username": "comedor_balas._60175",
+      "avatarURL": "https://cdn.discordapp.com/avatars/1327796851344281600/81372d6d1ee77a94e48e6a1813e5b329.webp?size=128"
+    },
+    "1280296402722885726": {
+      "xp": 15,
+      "level": 1,
+      "username": "aleatoridade_",
+      "avatarURL": "https://cdn.discordapp.com/avatars/1280296402722885726/e57fa035faf82933c39e035a621332e6.webp?size=128"
     }
   },
   "722831862623633488": {
@@ -321,6 +339,18 @@
       "level": 1,
       "username": "nathanlc",
       "avatarURL": "https://cdn.discordapp.com/avatars/463421520686088192/79ab64ef8c248aa0c2a18534ab552173.webp?size=128"
+    },
+    "1428371101465186354": {
+      "xp": 15,
+      "level": 1,
+      "username": "nathanprof",
+      "avatarURL": "https://cdn.discordapp.com/embed/avatars/3.png"
+    },
+    "1389627576955306166": {
+      "xp": 15,
+      "level": 1,
+      "username": "ragnarlothbrokofc",
+      "avatarURL": "https://cdn.discordapp.com/avatars/1389627576955306166/1827b8347a250d6ebd66330743093ab4.webp?size=128"
     }
   }
 }
