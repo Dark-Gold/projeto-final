@@ -283,7 +283,7 @@
     },
     "722828613530943569": {
       "messages": {
-        "total": 102,
+        "total": 103,
         "daily": [
           {
             "time": 1774119704628,
@@ -692,6 +692,10 @@
           {
             "time": 1774371399533,
             "count": 1
+          },
+          {
+            "time": 1774373783144,
+            "count": 1
           }
         ]
       },
@@ -701,7 +705,7 @@
       },
       "channels": {
         "📫・chat-lideres": 24,
-        "💬・bate-papo": 45,
+        "💬・bate-papo": 46,
         "🔨・chat-staff": 10,
         "🤖・comandos": 4,
         "🍃・aesthetic": 2,
@@ -1557,7 +1561,7 @@
     },
     "1019580497875189830": {
       "messages": {
-        "total": 177,
+        "total": 178,
         "daily": [
           {
             "time": 1774128365532,
@@ -2266,6 +2270,10 @@
           {
             "time": 1774372966654,
             "count": 1
+          },
+          {
+            "time": 1774373790029,
+            "count": 1
           }
         ]
       },
@@ -2277,7 +2285,7 @@
         "📫・chat-lideres": 34,
         "🎫・campos_259-1003126121979711559": 1,
         "🔨・chat-staff": 3,
-        "💬・bate-papo": 100,
+        "💬・bate-papo": 101,
         "⚔️・punições-staff": 2,
         "🌟・chat-promotores": 2,
         "🤝・alianças": 1,
@@ -4727,6 +4735,33 @@
         "💬・bate-papo": 1
       },
       "voiceChannels": {}
+    },
+    "1214680871186206811": {
+      "messages": {
+        "total": 3,
+        "daily": [
+          {
+            "time": 1774373931897,
+            "count": 1
+          },
+          {
+            "time": 1774373942123,
+            "count": 1
+          },
+          {
+            "time": 1774373947391,
+            "count": 1
+          }
+        ]
+      },
+      "voice": {
+        "total": 0,
+        "daily": []
+      },
+      "channels": {
+        "💬・bate-papo": 3
+      },
+      "voiceChannels": {}
     }
   },
   "1472534485026213888": {
@@ -5382,10 +5417,14 @@
   "1457208979015995505": {
     "463421520686088192": {
       "messages": {
-        "total": 1,
+        "total": 2,
         "daily": [
           {
             "time": 1774373625056,
+            "count": 1
+          },
+          {
+            "time": 1774373855229,
             "count": 1
           }
         ]
@@ -5395,7 +5434,8 @@
         "daily": []
       },
       "channels": {
-        "〚📫〛submissões": 1
+        "〚📫〛submissões": 1,
+        "〚🛠️〛testes-bots": 1
       },
       "voiceChannels": {}
     }

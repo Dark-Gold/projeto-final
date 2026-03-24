@@ -34,5 +34,17 @@
       "dmNotifications": true,
       "levelUpNotifications": true
     }
+  },
+  "463421520686088192": {
+    "color": "#ef4444",
+    "banner": "gradient3",
+    "frame": "fire",
+    "bio": "",
+    "settings": {
+      "hideBalance": true,
+      "hideLevel": true,
+      "dmNotifications": true,
+      "levelUpNotifications": true
+    }
   }
 }
